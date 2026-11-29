@@ -7,13 +7,19 @@ export function addCharacterOptions(command: SlashCommandBuilder) {
       option.setName(name).setDescription(description).setMaxLength(100),
     );
   }
-  return command.addBooleanOption((option) =>
-    option
-      .setName("heterochromia")
-      .setDescription(
-        "Choose whether the character has two different eye colors",
-      ),
-  );
+  return command
+    .addBooleanOption((option) =>
+      option
+        .setName("heterochromia")
+        .setDescription(
+          "Choose whether the character has two different eye colors",
+        ),
+    )
+    .addBooleanOption((option) =>
+      option
+        .setName("random_hex")
+        .setDescription("Use random hex colors for unspecified hair and eyes"),
+    );
 }
 
 function optionalText(value: string | null): string | undefined {
@@ -32,5 +38,6 @@ export function getCharacterOptions(interaction: ChatInputCommandInteraction) {
     eyeColor: optionalText(interaction.options.getString("eye_color")),
     lifeStatus: optionalText(interaction.options.getString("life_status")),
     heterochromia: interaction.options.getBoolean("heterochromia"),
+    randomHex: interaction.options.getBoolean("random_hex") ?? false,
   };
 }

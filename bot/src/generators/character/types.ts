@@ -8,5 +8,6 @@ export interface CharacterOptions {
   eyeColor?: string;
   lifeStatus?: string;
   heterochromia?: boolean | null;
+  randomHex?: boolean;
   omit?: string;
 }

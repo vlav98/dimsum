@@ -477,6 +477,8 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
     assert.equal(paletteCommand.options[0].name, "count");
     assert.equal(paletteCommand.options[0].min_value, 2);
     assert.equal(paletteCommand.options[0].max_value, 8);
+    assert.ok(paletteCommand.options.find((option) => option.name === "harmony").choices.some((choice) => choice.value === "Triadic"));
+    assert.ok(commands.find((command) => command.name === "ocgen").options.some((option) => option.name === "random_hex"));
     for (const name of ["emoji-oc", "emoji-palette", "emoji-scene"])
       assert.equal(commands.find((command) => command.name === name).category, "antiArtBlock");
     const emojiOC = commands.find((command) => command.name === "emoji-oc");

@@ -51,11 +51,12 @@ test("/palette responds with matching swatches and hex codes", async (t) => {
     random.mock.mockImplementation(() => randomValue);
     let response;
     await command.run({
-      options: { getInteger: () => count },
+      options: { getInteger: () => count, getString: () => null },
       reply: async (value) => {
         response = value;
       },
     });
+
     const embed = response.embeds[0].toJSON();
     const colors = embed.description.match(/#[0-9A-F]{6}/g);
     assert.equal(colors.length, expected);
@@ -73,5 +74,65 @@ test("/palette responds with matching swatches and hex codes", async (t) => {
         color.slice(1),
       );
     });
+  }
+});
+
+test("selected harmonies are honored and expand two-color requests when necessary", async (t) => {
+  const command = CommandList.find((entry) => entry.data.name === "palette");
+  const harmonies = command.data
+    .toJSON()
+    .options.find((option) => option.name === "harmony");
+  assert.deepEqual(
+    harmonies.choices.map((choice) => choice.value),
+    [
+      "Monochromatic",
+      "Analogous",
+      "Complementary",
+      "Split-complementary",
+      "Triadic",
+    ],
+  );
+  t.mock.method(Math, "random", () => 0);
+  for (const harmony of harmonies.choices) {
+    let response;
+    await command.run({
+      options: { getInteger: () => 2, getString: () => harmony.value },
+      reply: async (value) => {
+        response = value;
+      },
+    });
+    const embed = response.embeds[0].toJSON();
+    assert.equal(embed.title, `${harmony.value} palette`);
+    const expected = ["Analogous", "Split-complementary", "Triadic"].includes(
+      harmony.value,
+    )
+      ? 3
+      : 2;
+    assert.equal(embed.description.match(/#[0-9A-F]{6}/g).length, expected);
+    if (expected === 3) assert.match(embed.description, /expanded/);
+    else assert.doesNotMatch(embed.description, /expanded/);
+  }
+  assert.throws(() => generatePalette(3, "unknown"), RangeError);
+});
+
+test("random palette size respects the selected harmony", async (t) => {
+  const command = CommandList.find((entry) => entry.data.name === "palette");
+  const random = t.mock.method(Math, "random", () => 0);
+  for (const [value, expected] of [
+    [0, 3],
+    [0.999, 8],
+  ]) {
+    random.mock.mockImplementation(() => value);
+    let response;
+    await command.run({
+      options: { getInteger: () => null, getString: () => "Triadic" },
+      reply: async (result) => {
+        response = result;
+      },
+    });
+    assert.equal(
+      response.embeds[0].toJSON().description.match(/#[0-9A-F]{6}/g).length,
+      expected,
+    );
   }
 });

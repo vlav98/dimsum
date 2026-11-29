@@ -89,7 +89,7 @@ button and type filters in `/savedprompts` and the dashboard.
 | Command | Options and behavior |
 | --- | --- |
 | `/prompt` | Optional `universe` (fantasy, modern, sci-fi, historical, supernatural), `mood`, and `trope`. Filters shape the scenario, rather than only adding labels. |
-| `/ocgen` | Optional property overrides; leave any blank to randomize. Leave `style` and `section` blank for a quick random OC, or set either for a styled character sheet. Set `omit:true` to choose properties to leave out before generating. Life status is randomized from alive, deceased, undead, missing, or unknown. |
+| `/ocgen` | Optional property overrides; leave any blank to randomize. Set `random_hex:true` to generate hex colors for unspecified hair and eyes instead of named colors; explicit colors take precedence. Leave `style` and `section` blank for a quick random OC, or set either for a styled character sheet. Set `omit:true` to choose properties to leave out before generating. Life status is randomized from alive, deceased, undead, missing, or unknown. |
 | `/tag` | Optional `count` from 1–5; draws distinct evocative keywords. |
 | `/twist` | Draws a plot twist for a work in progress. |
 | `/name` | Optional `style`, `count` from 1–5, and `nickname:true`. Returns distinct suggestions. |
@@ -100,7 +100,7 @@ button and type filters in `/savedprompts` and the dashboard.
 | `/group-prompt` | Posts one shared scenario in the server's manager-configured writing channel. |
 | `/roulette` | Mixes a trope, location, object, and absurd constraint. |
 | `/pose` | Shows a random pose reference photo from Unsplash, with photographer credit. Requires `UNSPLASH_ACCESS_KEY` from [Unsplash](https://unsplash.com/developers). Uses Unsplash's strict content filter, which cannot guarantee non-nude or AI-free results. |
-| `/palette` | Generates a color-harmony palette with swatches and hex codes. Optional `count` from 2–8; omitted counts are random. No external service is needed. |
+| `/palette` | Generates a color-harmony palette with swatches and hex codes. Optional `count` from 2–8 and `harmony`; omitted values are random. Harmonies needing three colors expand a two-color request to three. No external service is needed. |
 | `/oc-art-vibe` | Generates an OC concept, palette swatches, and a short color-use script. |
 | `/emoji-oc` | Rolls 3–4 character design emojis. Optionally choose `genre` (fantasy, modern, sci-fi, gothic) and `count` (3 or 4). |
 | `/emoji-palette` | Rolls a curated two-emoji, five-color palette with a 70/30 color-use suggestion. |
@@ -115,6 +115,8 @@ Examples:
 /ocgen omit:true
 /name style:mysterious count:3 nickname:true
 /palette count:8
+/palette count:2 harmony:Triadic
+/ocgen random_hex:true heterochromia:true
 /draw-this-in-palette view_minutes:10 submit_minutes:60
 /oc-duel first:Aster, a stubborn gardener second:Vale, a shy archivist situation:debate
 ```

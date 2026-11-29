@@ -12,6 +12,14 @@ import { lifeStatuses } from "../../config/generatorOptions";
 import { generateNames } from "../names";
 import { pick } from "../random";
 import type { CharacterOptions } from "./types";
+import { randomizeNumberOfHairColours } from "./randomHairColor";
+
+const hexColor = (value: number): string =>
+  `#${value.toString(16).padStart(6, "0").toUpperCase()}`;
+
+function randomHexColor(): number {
+  return Math.floor(Math.random() * 0x1000000);
+}
 
 export function characterTraits(
   style?: string,
@@ -22,7 +30,13 @@ export function characterTraits(
   const species =
     options.species ?? (style === "modern" ? "Human" : randomizeSpecies());
   const sexuality = options.sexuality ?? randomizeSexuality();
-  const hairColor = options.hairColor ?? randomizeHairColor().join(", ");
+  const hairColor =
+    options.hairColor ??
+    (options.randomHex
+      ? Array.from({ length: randomizeNumberOfHairColours() }, () =>
+          hexColor(randomHexColor()),
+        ).join(", ")
+      : randomizeHairColor().join(", "));
   const hairLength = options.hairLength ?? randomizeHairLength();
   const lifeStatus = options.lifeStatus ?? pick(lifeStatuses);
   let heterochromia: Heterochromia | "Custom";
@@ -43,8 +57,19 @@ export function characterTraits(
           ? Heterochromia.YES
           : Heterochromia.NO;
     heterochromia = eyeType;
-    const colors = randomizeEyeColor(eyeType);
-    eyeColor = Array.isArray(colors) ? colors.join(" & ") : colors;
+    if (options.randomHex) {
+      const first = randomHexColor();
+      if (eyeType === Heterochromia.YES) {
+        let second = Math.floor(Math.random() * 0xffffff);
+        if (second >= first) second++;
+        eyeColor = `${hexColor(first)} & ${hexColor(second)}`;
+      } else {
+        eyeColor = hexColor(first);
+      }
+    } else {
+      const colors = randomizeEyeColor(eyeType);
+      eyeColor = Array.isArray(colors) ? colors.join(" & ") : colors;
+    }
   }
 
   return {

@@ -73,8 +73,10 @@ daily posts in the dashboard.
 `/pose` retrieves a random drawing reference from Unsplash and requires an
 `UNSPLASH_ACCESS_KEY` in `bot/.env`; get one from [Unsplash](https://unsplash.com/developers).
 Its strict content filter cannot guarantee non-nude or AI-free results.
-`/palette` generates a color-harmony palette locally; set `count` from 2 to 8
-or leave it blank for a random size.
+`/palette` generates a color-harmony palette locally; choose a `harmony` and
+set `count` from 2 to 8 or leave either random. Harmonies needing three colors
+expand two-color requests to three.
+`/ocgen random_hex:true` generates hex codes for unspecified hair and eye colors.
 `/oc-art-vibe` combines an OC concept with a palette and color-use suggestions.
 `/emoji-oc`, `/emoji-palette`, and `/emoji-scene` provide curated emoji-based
 character, color, and composition challenges.

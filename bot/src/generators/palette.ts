@@ -1,12 +1,12 @@
 import { PNG } from "pngjs";
 
-const harmonies = [
+export const harmonies = [
   { name: "Monochromatic", offsets: [0] },
   { name: "Analogous", offsets: [0, 30, 60] },
   { name: "Complementary", offsets: [0, 180] },
   { name: "Split-complementary", offsets: [0, 150, 210] },
   { name: "Triadic", offsets: [0, 120, 240] },
-];
+] as const;
 
 function hslToHex(hue: number, saturation: number, lightness: number): string {
   const s = saturation / 100;
@@ -36,7 +36,10 @@ function hslToHex(hue: number, saturation: number, lightness: number): string {
     .toUpperCase()}`;
 }
 
-export function generatePalette(count: number): {
+export function generatePalette(
+  count: number,
+  selectedHarmony?: string | null,
+): {
   harmony: string;
   colors: string[];
 } {
@@ -46,14 +49,19 @@ export function generatePalette(count: number): {
   const choices = harmonies.filter(
     (harmony) => harmony.offsets.length <= count,
   );
-  const harmony = choices[Math.floor(Math.random() * choices.length)];
+  const harmony =
+    selectedHarmony !== undefined && selectedHarmony !== null
+      ? harmonies.find((entry) => entry.name === selectedHarmony)
+      : choices[Math.floor(Math.random() * choices.length)];
+  if (!harmony) throw new RangeError("Unknown palette harmony.");
+  const size = Math.max(count, harmony.offsets.length);
   const hue = Math.floor(Math.random() * 360);
   const saturation = 50 + Math.floor(Math.random() * 31);
-  const colors = Array.from({ length: count }, (_, index) =>
+  const colors = Array.from({ length: size }, (_, index) =>
     hslToHex(
       (hue + harmony.offsets[index % harmony.offsets.length]) % 360,
       saturation,
-      28 + (48 * index) / (count - 1),
+      28 + (48 * index) / (size - 1),
     ),
   );
   return { harmony: harmony.name, colors };

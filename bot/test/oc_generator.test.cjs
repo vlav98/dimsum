@@ -175,7 +175,8 @@ test("OC generator multiselect omits selected properties and groups hair and eye
     options: {
       getString: (name) =>
         name === "name" ? "Mira" : name === "hair_color" ? "silver" : null,
-      getBoolean: (name) => (name === "omit" ? true : null),
+      getBoolean: (name) =>
+        ["omit", "random_hex", "heterochromia"].includes(name) ? true : null,
     },
     user: { id: "writer" },
     editReply: async (value) => {
@@ -229,6 +230,7 @@ test("OC generator multiselect omits selected properties and groups hair and eye
   assert.ok(!Object.hasOwn(fields, "Sexuality"));
   assert.match(fields.Hair, /^Length: /);
   assert.match(fields.Eyes, /^Color: .+/);
+  assert.match(fields.Eyes, /^Color: #[0-9A-F]{6} & #[0-9A-F]{6}/);
 });
 
 test("OC generator exposes unified options and omission is opt-in", async () => {
@@ -249,6 +251,7 @@ test("OC generator exposes unified options and omission is opt-in", async () => 
     "eye_color",
     "life_status",
     "heterochromia",
+    "random_hex",
     "style",
     "section",
     "omit",
@@ -271,6 +274,7 @@ test("OC generator exposes unified options and omission is opt-in", async () => 
       response = value;
     },
   });
+
   assert.equal(deferred, false);
   assert.equal(response.embeds[0].toJSON().title, "Random OC Generator");
   assert.equal(response.components.length, 1);
@@ -281,6 +285,70 @@ test("OC generator exposes unified options and omission is opt-in", async () => 
       .autocomplete,
     true,
   );
+});
+
+test("random hex colors respect heterochromia, custom overrides, and both OC modes", async (t) => {
+  t.mock.method(Math, "random", () => 0);
+  for (const [style, section] of [
+    [null, null],
+    ["modern", "full"],
+  ]) {
+    let response;
+    await RandomOCGenerator.run({
+      options: {
+        getString: (name) =>
+          ({ style, section, name: "Mira", species: "human" })[name] ?? null,
+        getBoolean: (name) =>
+          name === "random_hex" || name === "heterochromia" ? true : null,
+      },
+      reply: async (value) => {
+        response = value;
+      },
+    });
+    const fields = Object.fromEntries(
+      response.embeds[0]
+        .toJSON()
+        .fields.map(({ name, value }) => [name, value]),
+    );
+    assert.match(fields.Hair, /Color: #000000/);
+    assert.match(fields.Eyes, /Color: #000000 & #000001/);
+    assert.match(fields.Eyes, /Heterochromia: YES/);
+  }
+  const embed = generateRandomOC({
+    name: "Mira",
+    species: "human",
+    randomHex: true,
+    hairColor: "silver",
+    eyeColor: "green",
+    heterochromia: false,
+  }).toJSON();
+  const fields = Object.fromEntries(
+    embed.fields.map(({ name, value }) => [name, value]),
+  );
+  assert.match(fields.Hair, /Color: silver/);
+  assert.match(fields.Eyes, /Color: green/);
+  const singleEye = generateRandomOC({
+    name: "Mira",
+    species: "human",
+    randomHex: true,
+    hairColor: "silver",
+    heterochromia: false,
+  }).toJSON();
+  const singleFields = Object.fromEntries(
+    singleEye.fields.map(({ name, value }) => [name, value]),
+  );
+  assert.match(singleFields.Hair, /Color: silver/);
+  assert.match(singleFields.Eyes, /^Color: #000000\nHeterochromia: NO$/);
+  const named = generateRandomOC({
+    name: "Mira",
+    species: "human",
+    heterochromia: false,
+  }).toJSON();
+  const namedFields = Object.fromEntries(
+    named.fields.map(({ name, value }) => [name, value]),
+  );
+  assert.doesNotMatch(namedFields.Hair, /#[0-9A-F]{6}/);
+  assert.doesNotMatch(namedFields.Eyes, /#[0-9A-F]{6}/);
 });
 
 test("heterochromia generates two different eye colors", () => {
