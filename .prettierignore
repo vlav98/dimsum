@@ -1,0 +1,6 @@
+node_modules
+bot/prod
+bot/data
+dashboard/dist
+.env
+**/.env

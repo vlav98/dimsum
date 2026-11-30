@@ -197,33 +197,114 @@ test("drawing challenge persists its deadlines and hides only the reference", as
 
   test("participation counts unique non-bot attachment authors before the deadline", async () => {
     const messages = new Collection([
-      ["1", { id: "1", author: { id: "a", bot: false }, attachments: new Collection([["x", {}]]), createdTimestamp: 10 }],
-      ["2", { id: "2", author: { id: "a", bot: false }, attachments: new Collection([["x", {}]]), createdTimestamp: 11 }],
-      ["3", { id: "3", author: { id: "b", bot: false }, attachments: new Collection(), createdTimestamp: 10 }],
-      ["4", { id: "4", author: { id: "c", bot: true }, attachments: new Collection([["x", {}]]), createdTimestamp: 10 }],
-      ["5", { id: "5", author: { id: "d", bot: false }, attachments: new Collection([["x", {}]]), createdTimestamp: 21 }],
+      [
+        "1",
+        {
+          id: "1",
+          author: { id: "a", bot: false },
+          attachments: new Collection([["x", {}]]),
+          createdTimestamp: 10,
+        },
+      ],
+      [
+        "2",
+        {
+          id: "2",
+          author: { id: "a", bot: false },
+          attachments: new Collection([["x", {}]]),
+          createdTimestamp: 11,
+        },
+      ],
+      [
+        "3",
+        {
+          id: "3",
+          author: { id: "b", bot: false },
+          attachments: new Collection(),
+          createdTimestamp: 10,
+        },
+      ],
+      [
+        "4",
+        {
+          id: "4",
+          author: { id: "c", bot: true },
+          attachments: new Collection([["x", {}]]),
+          createdTimestamp: 10,
+        },
+      ],
+      [
+        "5",
+        {
+          id: "5",
+          author: { id: "d", bot: false },
+          attachments: new Collection([["x", {}]]),
+          createdTimestamp: 21,
+        },
+      ],
     ]);
-    const thread = { guildId: "guild", isThread: () => true, messages: { fetch: async () => messages } };
+    const thread = {
+      guildId: "guild",
+      isThread: () => true,
+      messages: { fetch: async () => messages },
+    };
     const client = { channels: { fetch: async () => thread } };
-    assert.equal(await artChallengeParticipants(client, "guild", "thread", 20), 1);
-    await assert.rejects(artChallengeParticipants(client, "other", "thread", 20), /unavailable/);
+    assert.equal(
+      await artChallengeParticipants(client, "guild", "thread", 20),
+      1,
+    );
+    await assert.rejects(
+      artChallengeParticipants(client, "other", "thread", 20),
+      /unavailable/,
+    );
   });
 
   test("participation counting fetches older pages", async () => {
-    const first = new Collection(Array.from({ length: 100 }, (_, index) => {
-      const id = String(100 - index);
-      return [id, { id, author: { id: "same", bot: false }, attachments: new Collection([["x", {}]]), createdTimestamp: 10 }];
-    }));
-    const older = new Collection([["0", {
-      id: "0", author: { id: "other", bot: false },
-      attachments: new Collection([["x", {}]]), createdTimestamp: 10,
-    }]]);
+    const first = new Collection(
+      Array.from({ length: 100 }, (_, index) => {
+        const id = String(100 - index);
+        return [
+          id,
+          {
+            id,
+            author: { id: "same", bot: false },
+            attachments: new Collection([["x", {}]]),
+            createdTimestamp: 10,
+          },
+        ];
+      }),
+    );
+    const older = new Collection([
+      [
+        "0",
+        {
+          id: "0",
+          author: { id: "other", bot: false },
+          attachments: new Collection([["x", {}]]),
+          createdTimestamp: 10,
+        },
+      ],
+    ]);
     const pages = [];
-    const thread = { guildId: "guild", isThread: () => true, messages: { fetch: async (options) => {
-      pages.push(options);
-      return options.before ? older : first;
-    } } };
-    assert.equal(await artChallengeParticipants({ channels: { fetch: async () => thread } }, "guild", "thread", 20), 2);
+    const thread = {
+      guildId: "guild",
+      isThread: () => true,
+      messages: {
+        fetch: async (options) => {
+          pages.push(options);
+          return options.before ? older : first;
+        },
+      },
+    };
+    assert.equal(
+      await artChallengeParticipants(
+        { channels: { fetch: async () => thread } },
+        "guild",
+        "thread",
+        20,
+      ),
+      2,
+    );
     assert.equal(pages[1].before, "1");
   });
   const originalSend = thread.send;

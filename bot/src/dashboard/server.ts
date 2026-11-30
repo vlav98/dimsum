@@ -879,12 +879,10 @@ export async function startDashboardServer(
           return;
         }
         console.error("Could not count challenge participants:", error);
-        res
-          .status(502)
-          .json({
-            error:
-              "Could not count participants. Check the thread and bot permissions.",
-          });
+        res.status(502).json({
+          error:
+            "Could not count participants. Check the thread and bot permissions.",
+        });
       }
     },
   );

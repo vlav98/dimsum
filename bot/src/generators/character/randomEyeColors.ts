@@ -1,7 +1,4 @@
-import {
-  EyeColors,
-  Heterochromia,
-} from "../../types/character/eyeColors";
+import { EyeColors, Heterochromia } from "../../types/character/eyeColors";
 import { randomizeEnum } from "../../utils";
 
 export function randomizeHeterochromia(): Heterochromia {
@@ -9,7 +6,7 @@ export function randomizeHeterochromia(): Heterochromia {
 }
 
 export function randomizeEyeColor(
-  heterochromia: Heterochromia
+  heterochromia: Heterochromia,
 ): EyeColors | EyeColors[] {
   if (heterochromia === Heterochromia.YES) {
     const firstColor = randomizeEnum(EyeColors);

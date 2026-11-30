@@ -1,7 +1,4 @@
-import {
-  HairColour,
-  HairColours,
-} from "../../types/character/hair";
+import { HairColour, HairColours } from "../../types/character/hair";
 import { randomizeEnum } from "../../utils";
 
 export function randomizeNumberOfHairColours(): number {

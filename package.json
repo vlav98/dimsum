@@ -9,11 +9,15 @@
     "dev": "npm run dev --workspace=bot",
     "build": "npm run build --workspaces --if-present",
     "lint": "npm run lint --workspaces --if-present",
+    "lint:fix": "npm run lint:fix --workspaces --if-present",
+    "format": "prettier --write \"bot/src/**/*.ts\" \"bot/test/**/*.cjs\" bot/eslint.config.mjs \"dashboard/src/**/*.{ts,tsx,css}\" \"dashboard/scripts/**/*.mjs\" dashboard/vite.config.ts dashboard/eslint.config.mjs",
+    "format:check": "prettier --check \"bot/src/**/*.ts\" \"bot/test/**/*.cjs\" bot/eslint.config.mjs \"dashboard/src/**/*.{ts,tsx,css}\" \"dashboard/scripts/**/*.mjs\" dashboard/vite.config.ts dashboard/eslint.config.mjs",
     "type": "npm run type --workspaces --if-present",
     "test": "npm run test --workspaces --if-present"
   },
   "workspaces": ["bot", "dashboard"],
   "devDependencies": {
+    "prettier": "^3.10.1",
     "typescript": "^5.9.3"
   }
 }

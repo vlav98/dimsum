@@ -8,7 +8,7 @@ export const onMessageCommand = async (
 ) => {
   if (message.author.bot) return;
   const prefix = message.guildId
-    ? (await getGuildPrefix(message.guildId)) ?? defaultPrefix
+    ? ((await getGuildPrefix(message.guildId)) ?? defaultPrefix)
     : defaultPrefix;
   if (message.content.startsWith(prefix)) {
     const shortcut = message.content.slice(prefix.length).trim();

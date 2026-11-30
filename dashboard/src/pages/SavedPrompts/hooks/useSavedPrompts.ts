@@ -15,6 +15,7 @@ export function useSavedPrompts(guild?: Guild) {
   const [error, setError] = useState('');
   const [deleting, setDeleting] = useState('');
   const [refreshKey, setRefreshKey] = useState(0);
+  const guildId = guild?.id;
   const base =
     tab === 'server' && guild?.canManage
       ? `/api/guilds/${guild.id}/saved-prompts`
@@ -29,7 +30,9 @@ export function useSavedPrompts(guild?: Guild) {
       .then((data) => {
         if (active)
           setPrompts(
-            guild ? data.filter((prompt) => prompt.guildId === guild.id) : data,
+            guildId !== undefined
+              ? data.filter((prompt) => prompt.guildId === guildId)
+              : data,
           );
       })
       .catch((loadError: unknown) => {
@@ -41,7 +44,7 @@ export function useSavedPrompts(guild?: Guild) {
     return () => {
       active = false;
     };
-  }, [base, guild?.id, refreshKey]);
+  }, [base, guildId, refreshKey]);
 
   async function deletePrompt(prompt: SavedPrompt) {
     if (!window.confirm('Delete this saved prompt? This cannot be undone.'))

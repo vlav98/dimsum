@@ -8,7 +8,10 @@ require("ts-node/register");
 require("tsconfig-paths/register");
 
 const storage = require("../src/storage");
-const { saveGeneratedPrompt, showSavedPrompt } = require("../src/features/savedPrompts/savedPrompts");
+const {
+  saveGeneratedPrompt,
+  showSavedPrompt,
+} = require("../src/features/savedPrompts/savedPrompts");
 const {
   savedPrompts,
 } = require("../src/commands/slashCommands/personalCreations/savedPrompts");
@@ -16,7 +19,10 @@ const { onMessageCommand } = require("../src/events/onMessageCommand");
 const { onInteraction } = require("../src/events/onInteraction");
 const { ChannelType, MessageFlags } = require("discord.js");
 const { setupTestDatabase } = require("./testDatabase.cjs");
-const { closeDatabase, initializeDatabase } = require("../src/storage/database");
+const {
+  closeDatabase,
+  initializeDatabase,
+} = require("../src/storage/database");
 
 test("per-server prefixes and saved prompts persist with private guild scoping", async () => {
   const cleanup = await setupTestDatabase();
@@ -370,15 +376,25 @@ test("archiving a challenge is atomic and only succeeds once", async () => {
   const cleanup = await setupTestDatabase();
   try {
     await storage.saveArtChallenge({
-      guildId: "guild-a", threadId: "thread", referenceMessageId: "ref",
-      hideAt: 100, endAt: 200, hidden: false,
+      guildId: "guild-a",
+      threadId: "thread",
+      referenceMessageId: "ref",
+      hideAt: 100,
+      endAt: 200,
+      hidden: false,
     });
     const results = await Promise.allSettled([
       storage.archiveArtChallenge("thread", "guild-a", 200),
       storage.archiveArtChallenge("thread", "guild-a", 200),
     ]);
-    assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
-    assert.equal(results.filter((result) => result.status === "rejected").length, 1);
+    assert.equal(
+      results.filter((result) => result.status === "fulfilled").length,
+      1,
+    );
+    assert.equal(
+      results.filter((result) => result.status === "rejected").length,
+      1,
+    );
     assert.deepEqual(await storage.listArtChallenges(), []);
     assert.deepEqual(await storage.listArtChallengeHistory("guild-a"), [
       { guildId: "guild-a", threadId: "thread", endedAt: 200 },

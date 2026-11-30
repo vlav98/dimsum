@@ -1,6 +1,9 @@
 import { Interaction } from "discord.js";
 import { CommandList } from "../commands/index";
-import { saveGeneratedPrompt, showSavedPrompt } from "../features/savedPrompts/savedPrompts";
+import {
+  saveGeneratedPrompt,
+  showSavedPrompt,
+} from "../features/savedPrompts/savedPrompts";
 import { handleSavedPromptsButton } from "../commands/slashCommands/personalCreations/savedPrompts";
 import { savedPromptKinds } from "../storage";
 import { adoptOC } from "../features/adoptions/adoptions";

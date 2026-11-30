@@ -12,9 +12,7 @@ test('command themes expose and save the daily schedule', async () => {
   window.location.hash = '#/servers/guild-1/commands';
   const user = userEvent.setup();
   render(<App />);
-  await user.click(
-    await screen.findByRole('tab', { name: 'antiArtBlock' }),
-  );
+  await user.click(await screen.findByRole('tab', { name: 'antiArtBlock' }));
   expect(
     screen.queryByLabelText('Daily posting channel'),
   ).not.toBeInTheDocument();

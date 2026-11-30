@@ -4,7 +4,7 @@ DimSum contains a Discord bot and a separate Vite-based dashboard.
 
 ## Requirements
 
-- Node.js 22.12+ (or 20.19+)
+- Node.js 20.19+ (20.x), 22.13+ (22.x), or 24+
 - npm
 
 ## Install
@@ -270,8 +270,16 @@ docker compose -f compose.yaml -f compose.pgadmin.yaml stop pgadmin
 
 ```bash
 npm run build
-npm run lint
+npm run type          # TypeScript checks
+npm run lint          # ESLint and the dashboard TSX line limit
+npm run lint:fix      # Apply safe ESLint fixes
+npm run format        # Format application code, tests, and tool configs
+npm run format:check  # Check the same files without changing them
 ```
+
+VS Code recommends the ESLint and Prettier extensions. With both installed,
+the workspace formats supported code on save and applies ESLint fixes on
+explicit saves. The bot uses double quotes; dashboard code uses single quotes.
 
 Bot integration tests require `TEST_DATABASE_URL` pointing to a **dedicated
 test database**, where the test user can create and drop schemas. Run

@@ -1,5 +1,9 @@
 import { ButtonInteraction, MessageFlags } from "discord.js";
-import { getSavedPromptForUser, savePrompt, SavedPromptKind } from "../../storage";
+import {
+  getSavedPromptForUser,
+  savePrompt,
+  SavedPromptKind,
+} from "../../storage";
 
 export const promptKindLabels: Record<SavedPromptKind, string> = {
   random: "Random prompt",

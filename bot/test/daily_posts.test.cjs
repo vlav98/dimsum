@@ -5,7 +5,9 @@ require("ts-node/register");
 require("tsconfig-paths/register");
 
 const { ChannelType, Collection } = require("discord.js");
-const { createDailyPostRunner } = require("../src/features/community/dailyPosts");
+const {
+  createDailyPostRunner,
+} = require("../src/features/community/dailyPosts");
 const storage = require("../src/storage");
 const { setupTestDatabase } = require("./testDatabase.cjs");
 
@@ -94,7 +96,10 @@ test("daily posts respect schedules and persist the last posted day", async () =
     assert.deepEqual(sent[1].allowedMentions, { parse: [] });
     assert.equal(await storage.getGuildPrefix("guild"), "??");
     assert.equal(await storage.getWritingChannel("guild"), "channel");
-    assert.equal((await storage.getDailyPostSettings("guild")).lastPostedDate, "2026-11-30");
+    assert.equal(
+      (await storage.getDailyPostSettings("guild")).lastPostedDate,
+      "2026-11-30",
+    );
     await storage.setDailyPostSettings("guild", {
       enabled: false,
       channelId: null,

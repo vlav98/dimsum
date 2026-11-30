@@ -7,7 +7,7 @@ export const Hello: Command = {
     .setDescription("Returns a greeting")
     .addStringOption(
       (option) =>
-        option.setName("yourname").setDescription("Returns a greeting.")
+        option.setName("yourname").setDescription("Returns a greeting."),
       // .setRequired(true)
     ),
   run: async (interaction: ChatInputCommandInteraction) => {

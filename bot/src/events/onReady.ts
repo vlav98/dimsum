@@ -8,7 +8,7 @@ export const onReady = async (client: Client) => {
   console.log(`${client.user.username} is online`);
 
   const rest = new REST({ version: "10" }).setToken(
-    process.env.DISCORD_TOKEN as string
+    process.env.DISCORD_TOKEN as string,
   );
 
   const commandData = CommandList.map((command) => command.data.toJSON());
@@ -17,9 +17,9 @@ export const onReady = async (client: Client) => {
   await rest.put(
     Routes.applicationGuildCommands(
       client.user?.id || "missing id",
-      process.env.GUILD_ID as string
+      process.env.GUILD_ID as string,
     ),
-    { body: [] }
+    { body: [] },
   );
 
   // GLOBAL COMMANDS

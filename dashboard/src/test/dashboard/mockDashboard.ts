@@ -52,16 +52,30 @@ export function mockDashboard(hasManagedServers = true) {
     },
   ];
   let challenges = [
-    { threadId: 'thread-1', hideAt: 2000000000000, endAt: 2000003600000, hidden: false },
+    {
+      threadId: 'thread-1',
+      hideAt: 2000000000000,
+      endAt: 2000003600000,
+      hidden: false,
+    },
   ];
   vi.mocked(fetch).mockImplementation(async (input, init) => {
     const url = String(input);
     const method = init?.method ?? 'GET';
-    if (url.startsWith('/api/guilds/guild-1/art-challenges/') && method === 'POST') {
-      const [, id, action] = url.match(/art-challenges\/([^/]+)\/(hide|end)$/) ?? [];
-      challenges = action === 'end'
-        ? challenges.filter((challenge) => challenge.threadId !== id)
-        : challenges.map((challenge) => challenge.threadId === id ? { ...challenge, hidden: true } : challenge);
+    if (
+      url.startsWith('/api/guilds/guild-1/art-challenges/') &&
+      method === 'POST'
+    ) {
+      const [, id, action] =
+        url.match(/art-challenges\/([^/]+)\/(hide|end)$/) ?? [];
+      challenges =
+        action === 'end'
+          ? challenges.filter((challenge) => challenge.threadId !== id)
+          : challenges.map((challenge) =>
+              challenge.threadId === id
+                ? { ...challenge, hidden: true }
+                : challenge,
+            );
       return jsonResponse(null, 204);
     }
     if (method === 'DELETE' && url.includes('/saved-prompts/')) {
@@ -160,7 +174,15 @@ export function mockDashboard(hasManagedServers = true) {
           name: 'palette',
           description: 'Generate a harmonious color palette',
           category: 'antiArtBlock',
-          options: [{ name: 'count', description: 'Number of colors (2–8; random if omitted)', type: 4, min_value: 2, max_value: 8 }],
+          options: [
+            {
+              name: 'count',
+              description: 'Number of colors (2–8; random if omitted)',
+              type: 4,
+              min_value: 2,
+              max_value: 8,
+            },
+          ],
         },
         {
           name: 'oc-art-vibe',
@@ -183,8 +205,20 @@ export function mockDashboard(hasManagedServers = true) {
           description: 'Start a timed community drawing challenge in a thread',
           category: 'antiArtBlock',
           options: [
-            { name: 'view_minutes', description: 'Reference viewing time in minutes (default 10)', type: 4, min_value: 1, max_value: 720 },
-            { name: 'submit_minutes', description: 'Submission time after viewing ends (default 60)', type: 4, min_value: 1, max_value: 720 },
+            {
+              name: 'view_minutes',
+              description: 'Reference viewing time in minutes (default 10)',
+              type: 4,
+              min_value: 1,
+              max_value: 720,
+            },
+            {
+              name: 'submit_minutes',
+              description: 'Submission time after viewing ends (default 60)',
+              type: 4,
+              min_value: 1,
+              max_value: 720,
+            },
           ],
         },
       ],

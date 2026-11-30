@@ -6,10 +6,10 @@ export const react: Command = {
     .setName("react")
     .setDescription("Put a reaction")
     .addStringOption((option) =>
-      option.setName("message").setDescription("Put your message here.")
+      option.setName("message").setDescription("Put your message here."),
     )
     .addStringOption((option) =>
-      option.setName("emoji").setDescription("Put your emoji here.")
+      option.setName("emoji").setDescription("Put your emoji here."),
     ),
   run: async (interaction: ChatInputCommandInteraction) => {
     const { user, options } = interaction;

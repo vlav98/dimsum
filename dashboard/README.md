@@ -115,5 +115,7 @@ hidden from assistive technology; icon-only buttons still need an accessible lab
 
 Every dashboard `.tsx` file, including tests, is limited to **100 lines**.
 Extract coherent subcomponents or hooks rather than compressing formatting.
-`npm run lint` from the repository root enforces the limit alongside bot
-linting; `npm run lint --workspace=dashboard` checks just the dashboard.
+`npm run lint` from the repository root runs ESLint for both workspaces and
+enforces this limit; `npm run lint --workspace=dashboard` checks just the
+dashboard. Use `npm run lint:fix` for ESLint fixes and `npm run format` for
+Prettier formatting.

@@ -10,9 +10,7 @@ export function randomizeSpecies(): string {
       secondHalf = randomizeEnum(HalfSpecies);
     }
 
-    return [firstHalf, secondHalf]
-      .map(capitalizeFirstLetter)
-      .join(" & ");
+    return [firstHalf, secondHalf].map(capitalizeFirstLetter).join(" & ");
   }
 
   return capitalizeFirstLetter(species);

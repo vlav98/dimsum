@@ -25,4 +25,9 @@ export default [
       ...tsPlugin.configs.recommended.rules,
     },
   },
+  {
+    files: ["test/**/*.cjs", "eslint.config.mjs"],
+    languageOptions: { globals: globals.node },
+    rules: { ...js.configs.recommended.rules },
+  },
 ];

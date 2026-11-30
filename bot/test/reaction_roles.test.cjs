@@ -4,11 +4,10 @@ const { test } = require("node:test");
 require("ts-node/register");
 require("tsconfig-paths/register");
 
+const { PermissionFlagsBits, PermissionsBitField } = require("discord.js");
 const {
-  PermissionFlagsBits,
-  PermissionsBitField,
-} = require("discord.js");
-const { canBeReactionAssigned } = require("../src/features/reactionRoles/reactionRoles");
+  canBeReactionAssigned,
+} = require("../src/features/reactionRoles/reactionRoles");
 
 function makeRole(rolePermissions, roleId = "role-1") {
   return {

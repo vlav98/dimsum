@@ -1,0 +1,8 @@
+{
+  "overrides": [
+    {
+      "files": "dashboard/**/*.{js,mjs,cjs,ts,tsx}",
+      "options": { "singleQuote": true }
+    }
+  ]
+}

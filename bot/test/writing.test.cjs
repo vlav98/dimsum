@@ -208,9 +208,16 @@ test("concurrent adoption claims remain exclusive after save deletion", async ()
   await withStore(async () => {
     await storage.setGuildPrefix("guild", "??");
     await storage.savePrompt({
-      id: "existing:save", userId: "existing", sourceMessageId: "save",
-      username: "existing", displayName: "Existing", guildId: null, guildName: null,
-      kind: "oc", content: "An existing OC", createdAt: "2026-01-01T00:00:00Z",
+      id: "existing:save",
+      userId: "existing",
+      sourceMessageId: "save",
+      username: "existing",
+      displayName: "Existing",
+      guildId: null,
+      guildName: null,
+      kind: "oc",
+      content: "An existing OC",
+      createdAt: "2026-01-01T00:00:00Z",
     });
     assert.equal(await storage.getGuildPrefix("guild"), "??");
     assert.equal(
@@ -241,7 +248,10 @@ test("concurrent adoption claims remain exclusive after save deletion", async ()
       storage.claimAdoption("offer", "guild", user("first")),
       storage.claimAdoption("offer", "guild", user("second")),
     ]);
-    assert.deepEqual(claims.map((claim) => claim.status).sort(), ["already-claimed", "claimed"]);
+    assert.deepEqual(claims.map((claim) => claim.status).sort(), [
+      "already-claimed",
+      "claimed",
+    ]);
     const winner = claims[0].status === "claimed" ? "first" : "second";
     const loser = winner === "first" ? "second" : "first";
     assert.equal(
