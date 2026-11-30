@@ -284,3 +284,17 @@ explicit saves. The bot uses double quotes; dashboard code uses single quotes.
 Bot integration tests require `TEST_DATABASE_URL` pointing to a **dedicated
 test database**, where the test user can create and drop schemas. Run
 `TEST_DATABASE_URL=... npm test`; tests do not use `DATABASE_URL` for fixtures.
+
+To run tests with coverage:
+
+```bash
+npm run test:coverage --workspace=dashboard
+TEST_DATABASE_URL=... npm run test:coverage --workspace=bot
+TEST_DATABASE_URL=... npm run test:coverage  # both workspaces
+```
+
+Each command prints a coverage summary and creates an HTML report at
+`dashboard/coverage/index.html` or `bot/coverage/index.html`. Coverage includes
+untested source files and excludes tests and TypeScript declaration files.
+The bot's report may also mark type-only `.ts` files as uncovered, even though
+they contain no executable code.

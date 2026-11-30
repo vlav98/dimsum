@@ -9,6 +9,7 @@
     "lint:fix": "eslint \"src/**/*.{ts,tsx}\" \"scripts/**/*.mjs\" vite.config.ts eslint.config.mjs --fix && node scripts/check-tsx-lines.mjs",
     "build": "tsc --noEmit && vite build",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "type": "tsc --noEmit"
   },
   "dependencies": {
@@ -27,6 +28,7 @@
     "@types/node": "^24.19.4",
     "@types/react": "^19.3.2",
     "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "^5.1.2",
     "jsdom": "^31.0.1",
     "eslint": "^10.15.0",
     "eslint-plugin-react-hooks": "^7.1.1",

@@ -11,6 +11,8 @@ node_modules/
 /bot/prod/
 /bot/data/
 /dashboard/dist/
+/bot/coverage/
+/dashboard/coverage/
 
 # Optional eslint cache
 .eslintcache
