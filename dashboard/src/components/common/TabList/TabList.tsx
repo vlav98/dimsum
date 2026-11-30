@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react';
+import './TabList.css';
 
 type Tab<Value extends string> = {
   value: Value;

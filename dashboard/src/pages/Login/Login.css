@@ -1,0 +1,36 @@
+.welcome-card {
+  width: min(100%, 480px);
+  padding: 44px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+}
+.welcome-card h1 {
+  font-size: 38px;
+  line-height: 1.15;
+}
+.brand-mark {
+  display: grid;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 28px;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--pink);
+  font-size: 28px;
+  font-weight: 800;
+}
+.privacy-note {
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+@media (max-width: 420px) {
+  .welcome-card {
+    padding: 28px;
+  }
+  .welcome-card h1 {
+    font-size: 32px;
+  }
+}

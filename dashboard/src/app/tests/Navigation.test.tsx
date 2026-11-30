@@ -45,7 +45,9 @@ test('Overview links to managed servers and the full server card opens settings'
   );
   await user.click(navigation.getByRole('link', { name: 'My servers' }));
   await screen.findByRole('heading', { name: 'Your servers' });
-  expect(screen.queryByText('Member Server')).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('link', { name: 'Open Member Server' }),
+  ).not.toBeInTheDocument();
   expect(
     screen.getByRole('button', { name: 'Absent Server: bot not added' }),
   ).toBeDisabled();
@@ -54,7 +56,7 @@ test('Overview links to managed servers and the full server card opens settings'
     'page',
   );
   const serverCard = screen.getByRole('link', { name: 'Open Test Server' });
-  expect(screen.getByText('Test Server').closest('a')).toBe(serverCard);
+  expect(within(serverCard).getByText('Test Server')).toBeInTheDocument();
   expect(within(serverCard).getByText('Manage server')).toBeInTheDocument();
   serverCard.focus();
   await user.keyboard('{Enter}');
@@ -83,6 +85,10 @@ test('My servers supports direct navigation and an empty managed-server list', a
       'No servers where you have Administrator or Manage Server permission were found.',
     ),
   ).toBeInTheDocument();
-  expect(screen.queryByText('Test Server')).not.toBeInTheDocument();
-  expect(screen.queryByText('Member Server')).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('link', { name: 'Open Test Server' }),
+  ).not.toBeInTheDocument();
+  expect(
+    screen.queryByRole('link', { name: 'Open Member Server' }),
+  ).not.toBeInTheDocument();
 });

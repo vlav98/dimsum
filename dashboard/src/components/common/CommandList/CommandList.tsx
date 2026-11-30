@@ -1,5 +1,6 @@
 import type { DashboardData } from '../../../types/dashboard';
 import CommandOptions from './CommandOptions';
+import './CommandList.css';
 
 export default function CommandList({
   commands,

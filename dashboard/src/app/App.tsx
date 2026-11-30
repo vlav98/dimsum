@@ -5,6 +5,7 @@ import AppHeader from './components/AppHeader/AppHeader';
 import AppSidebar from './components/AppSidebar/AppSidebar';
 import { useDashboard } from './hooks/useDashboard';
 import { useHashRoute } from './hooks/useHashRoute';
+import '../styles/controls.css';
 import './App.css';
 
 export default function App() {
@@ -27,7 +28,13 @@ export default function App() {
   if (!user) return <Login error={error} />;
   return (
     <main className="dashboard-shell">
-      <AppHeader user={user} onLogout={() => void logout()} />
+      <AppHeader
+        user={user}
+        guilds={dashboard?.guilds}
+        guild={guild}
+        serverPage={serverPage}
+        onLogout={() => void logout()}
+      />
       <div className="dashboard-layout">
         <AppSidebar route={route} guild={guild} serverPage={serverPage} />
         <div className="dashboard-content">

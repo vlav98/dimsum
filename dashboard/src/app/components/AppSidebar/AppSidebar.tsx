@@ -1,6 +1,7 @@
 import { Book, Community, HomeSimple } from 'iconoir-react';
 import type { Guild } from '../../../lib/api';
 import ServerNavigation from '../ServerNavigation/ServerNavigation';
+import './AppSidebar.css';
 
 export default function AppSidebar({
   route,

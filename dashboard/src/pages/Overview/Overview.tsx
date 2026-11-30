@@ -1,6 +1,7 @@
 import type { DashboardData, User } from '../../types/dashboard';
 import ContentCard from '../../components/common/ContentCard/ContentCard';
 import CommandList from '../../components/common/CommandList/CommandList';
+import './Overview.css';
 
 function formatUptime(uptimeMs: number | null) {
   if (uptimeMs === null) return 'Unavailable';

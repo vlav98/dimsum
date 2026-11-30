@@ -1,0 +1,53 @@
+.command-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.command-group + .command-group {
+  margin-top: 24px;
+}
+.command-group h3 {
+  margin-bottom: 12px;
+  color: var(--text);
+}
+.command-item {
+  display: grid;
+  grid-template-columns: minmax(125px, 0.7fr) 1.3fr;
+  gap: 18px;
+  padding: 14px 0;
+  border-top: 1px solid var(--border);
+}
+.command-item code {
+  color: var(--accent);
+  font-size: 13px;
+}
+.command-item span {
+  color: var(--muted);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.command-options {
+  grid-column: 1 / -1;
+  color: var(--muted);
+  font-size: 12px;
+}
+.command-options summary {
+  cursor: pointer;
+}
+.command-option-list {
+  margin: 8px 0;
+  padding-left: 22px;
+}
+.command-option-list li {
+  margin: 8px 0;
+}
+.command-option-list p {
+  margin: 3px 0;
+}
+@media (max-width: 420px) {
+  .command-item {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+}

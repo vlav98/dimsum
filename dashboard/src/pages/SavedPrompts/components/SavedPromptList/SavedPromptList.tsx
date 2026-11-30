@@ -1,4 +1,5 @@
 import { kindLabels, type SavedPrompt } from '../../../../lib/api';
+import './SavedPromptList.css';
 
 export default function SavedPromptList({
   prompts,

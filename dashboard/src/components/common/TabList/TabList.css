@@ -1,0 +1,31 @@
+.command-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+.command-tabs [aria-selected="true"] {
+  border-color: var(--accent);
+  background: var(--mint);
+  color: var(--text);
+}
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0 22px;
+  border-bottom: 1px solid var(--border);
+}
+.tabs button {
+  padding: 12px 16px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+}
+.tabs button[aria-selected="true"] {
+  border-bottom-color: var(--accent);
+  background: var(--pink-orchid);
+  color: var(--text);
+}

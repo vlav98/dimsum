@@ -1,3 +1,5 @@
+import './Login.css';
+
 export default function Login({ error }: { error: string }) {
   return (
     <main className="page-shell">
