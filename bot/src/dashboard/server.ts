@@ -384,14 +384,7 @@ export async function startDashboardServer(
     throw new Error("DASHBOARD_ORIGIN must use HTTPS except on localhost.");
   }
   const secureCookie = dashboardUrl.protocol === "https:";
-  const sessionDirectory = path.join(
-    process.env.DIMSUM_DATA_DIR ?? path.resolve(__dirname, "../../data"),
-    "sessions",
-  );
-  const store = new DashboardSessionStore(
-    sessionDirectory,
-    sessionMaxAgeMs / 1000,
-  );
+  const store = new DashboardSessionStore(sessionMaxAgeMs / 1000);
   const refreshing = new Map<string, Promise<DiscordTokens>>();
   const app = express();
   app.set("trust proxy", secureCookie);

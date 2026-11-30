@@ -1,0 +1,15 @@
+{
+  "Servers": {
+    "1": {
+      "Name": "DimSum",
+      "Group": "Servers",
+      "Host": "postgres",
+      "Port": 5432,
+      "MaintenanceDB": "dimsum",
+      "Username": "dimsum",
+      "ConnectionParameters": {
+        "sslmode": "prefer"
+      }
+    }
+  }
+}

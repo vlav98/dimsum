@@ -15,11 +15,11 @@ const {
 const { onMessageCommand } = require("../src/events/onMessageCommand");
 const { onInteraction } = require("../src/events/onInteraction");
 const { ChannelType, MessageFlags } = require("discord.js");
+const { setupTestDatabase } = require("./testDatabase.cjs");
+const { closeDatabase, initializeDatabase } = require("../src/storage/database");
 
 test("per-server prefixes and saved prompts persist with private guild scoping", async () => {
-  const dataDirectory = await mkdtemp(path.join(os.tmpdir(), "dimsum-store-"));
-  const previousDirectory = process.env.DIMSUM_DATA_DIR;
-  process.env.DIMSUM_DATA_DIR = dataDirectory;
+  const cleanup = await setupTestDatabase();
 
   try {
     assert.equal(await storage.getGuildPrefix("guild-a"), null);
@@ -137,18 +137,12 @@ test("per-server prefixes and saved prompts persist with private guild scoping",
     await storage.setGuildPrefix("guild-a", null);
     assert.equal(await storage.getGuildPrefix("guild-a"), null);
   } finally {
-    if (previousDirectory === undefined) delete process.env.DIMSUM_DATA_DIR;
-    else process.env.DIMSUM_DATA_DIR = previousDirectory;
-    await rm(dataDirectory, { recursive: true, force: true });
+    await cleanup();
   }
 });
 
 test("saved prompt buttons filter, paginate, and delete only the owner's saved copy", async () => {
-  const dataDirectory = await mkdtemp(
-    path.join(os.tmpdir(), "dimsum-browser-"),
-  );
-  const previousDirectory = process.env.DIMSUM_DATA_DIR;
-  process.env.DIMSUM_DATA_DIR = dataDirectory;
+  const cleanup = await setupTestDatabase();
 
   try {
     const basePrompt = {
@@ -291,18 +285,17 @@ test("saved prompt buttons filter, paginate, and delete only the owner's saved c
     assert.match(response.embeds[0].toJSON().description, /no saves/);
     assert.equal(button("Delete").disabled, true);
   } finally {
-    if (previousDirectory === undefined) delete process.env.DIMSUM_DATA_DIR;
-    else process.env.DIMSUM_DATA_DIR = previousDirectory;
-    await rm(dataDirectory, { recursive: true, force: true });
+    await cleanup();
   }
 });
 
-test("migrates existing version-one saved prompts without data loss", async () => {
+test("starts fresh without importing the old file and persists after reconnecting", async () => {
   const dataDirectory = await mkdtemp(
     path.join(os.tmpdir(), "dimsum-migrate-"),
   );
   const previousDirectory = process.env.DIMSUM_DATA_DIR;
   process.env.DIMSUM_DATA_DIR = dataDirectory;
+  const cleanup = await setupTestDatabase();
 
   try {
     await writeFile(
@@ -327,18 +320,19 @@ test("migrates existing version-one saved prompts without data loss", async () =
       }),
     );
 
-    const prompts = await storage.listSavedPromptsForUser("user-1");
-    assert.equal(prompts[0].content, "An older saved prompt");
-    assert.equal(prompts[0].kind, "other");
-    assert.equal(await storage.getGuildPrefix("guild-a"), "?");
-
+    assert.deepEqual(await storage.listSavedPromptsForUser("user-1"), []);
+    assert.equal(await storage.getGuildPrefix("guild-a"), null);
     await storage.setGuildPrefix("guild-b", "!");
-    const migratedData = JSON.parse(
+    await closeDatabase();
+    await initializeDatabase();
+    assert.equal(await storage.getGuildPrefix("guild-b"), "!");
+    const originalData = JSON.parse(
       await readFile(path.join(dataDirectory, "dashboard-data.json"), "utf8"),
     );
-    assert.equal(migratedData.version, 5);
-    assert.equal(migratedData.savedPrompts[0].kind, "other");
+    assert.equal(originalData.version, 1);
+    assert.equal(originalData.savedPrompts[0].content, "An older saved prompt");
   } finally {
+    await cleanup();
     if (previousDirectory === undefined) delete process.env.DIMSUM_DATA_DIR;
     else process.env.DIMSUM_DATA_DIR = previousDirectory;
     await rm(dataDirectory, { recursive: true, force: true });
@@ -346,9 +340,7 @@ test("migrates existing version-one saved prompts without data loss", async () =
 });
 
 test("message commands use the configured prefix length for their server", async () => {
-  const dataDirectory = await mkdtemp(path.join(os.tmpdir(), "dimsum-prefix-"));
-  const previousDirectory = process.env.DIMSUM_DATA_DIR;
-  process.env.DIMSUM_DATA_DIR = dataDirectory;
+  const cleanup = await setupTestDatabase();
 
   try {
     await storage.setGuildPrefix("guild-a", "??");
@@ -370,8 +362,29 @@ test("message commands use the configured prefix length for their server", async
     assert.equal(response, null);
     assert.equal(await storage.getGuildPrefix("guild-a"), "??");
   } finally {
-    if (previousDirectory === undefined) delete process.env.DIMSUM_DATA_DIR;
-    else process.env.DIMSUM_DATA_DIR = previousDirectory;
-    await rm(dataDirectory, { recursive: true, force: true });
+    await cleanup();
+  }
+});
+
+test("archiving a challenge is atomic and only succeeds once", async () => {
+  const cleanup = await setupTestDatabase();
+  try {
+    await storage.saveArtChallenge({
+      guildId: "guild-a", threadId: "thread", referenceMessageId: "ref",
+      hideAt: 100, endAt: 200, hidden: false,
+    });
+    const results = await Promise.allSettled([
+      storage.archiveArtChallenge("thread", "guild-a", 200),
+      storage.archiveArtChallenge("thread", "guild-a", 200),
+    ]);
+    assert.equal(results.filter((result) => result.status === "fulfilled").length, 1);
+    assert.equal(results.filter((result) => result.status === "rejected").length, 1);
+    assert.deepEqual(await storage.listArtChallenges(), []);
+    assert.deepEqual(await storage.listArtChallengeHistory("guild-a"), [
+      { guildId: "guild-a", threadId: "thread", endedAt: 200 },
+    ]);
+    assert.deepEqual(await storage.listArtChallengeHistory("guild-b"), []);
+  } finally {
+    await cleanup();
   }
 });

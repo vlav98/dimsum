@@ -1,7 +1,4 @@
 const assert = require("node:assert/strict");
-const { mkdtemp, rm, stat } = require("node:fs/promises");
-const os = require("node:os");
-const path = require("node:path");
 const { test } = require("node:test");
 
 require("ts-node/register");
@@ -9,6 +6,8 @@ require("tsconfig-paths/register");
 
 const { startDashboardServer } = require("../src/dashboard/server");
 const { DashboardSessionStore } = require("../src/dashboard/sessionStore");
+const { setupTestDatabase } = require("./testDatabase.cjs");
+const { closeDatabase, initializeDatabase, database } = require("../src/storage/database");
 const { CommandGroups } = require("../src/commands");
 const {
   savePrompt,
@@ -37,12 +36,11 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
     "DASHBOARD_PORT",
     "DASHBOARD_ORIGIN",
     "NODE_ENV",
-    "DIMSUM_DATA_DIR",
   ];
   const previousEnv = Object.fromEntries(
     envKeys.map((key) => [key, process.env[key]]),
   );
-  const dataDirectory = await mkdtemp(path.join(os.tmpdir(), "dimsum-api-"));
+  const cleanup = await setupTestDatabase();
   Object.assign(process.env, {
     APP_ID: "test-app-id",
     DISCORD_CLIENT_SECRET: "test-client-secret",
@@ -51,7 +49,6 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
     DASHBOARD_PORT: "0",
     DASHBOARD_ORIGIN: "http://localhost:5173",
     NODE_ENV: "test",
-    DIMSUM_DATA_DIR: dataDirectory,
   });
 
   const originalFetch = globalThis.fetch;
@@ -771,7 +768,7 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
     }
-    await rm(dataDirectory, { recursive: true, force: true });
+    await cleanup();
   }
 });
 
@@ -784,12 +781,11 @@ test("dashboard sessions survive restart, refresh tokens, and end on logout", as
     "DASHBOARD_PORT",
     "DASHBOARD_ORIGIN",
     "NODE_ENV",
-    "DIMSUM_DATA_DIR",
   ];
   const previous = Object.fromEntries(
     keys.map((key) => [key, process.env[key]]),
   );
-  const directory = await mkdtemp(path.join(os.tmpdir(), "dimsum-session-"));
+  const cleanup = await setupTestDatabase();
   Object.assign(process.env, {
     APP_ID: "test-app-id",
     DISCORD_CLIENT_SECRET: "test-client-secret",
@@ -798,7 +794,6 @@ test("dashboard sessions survive restart, refresh tokens, and end on logout", as
     DASHBOARD_PORT: "0",
     DASHBOARD_ORIGIN: "http://localhost:3001",
     NODE_ENV: "production",
-    DIMSUM_DATA_DIR: directory,
   });
 
   const originalFetch = globalThis.fetch;
@@ -852,10 +847,6 @@ test("dashboard sessions survive restart, refresh tokens, and end on logout", as
   const baseUrl = () => `http://127.0.0.1:${server.address().port}`;
   try {
     server = await startDashboardServer(client);
-    assert.equal(
-      (await stat(path.join(directory, "sessions"))).mode & 0o777,
-      0o700,
-    );
     const login = await request(`${baseUrl()}/api/auth/login`, {
       redirect: "manual",
     });
@@ -877,7 +868,10 @@ test("dashboard sessions survive restart, refresh tokens, and end on logout", as
     );
     assert.equal(callback.status, 302);
     const cookie = callback.headers.get("set-cookie").split(";")[0];
+    assert.doesNotMatch(cookie, /access-initial|refresh-initial/);
     await close();
+    await closeDatabase();
+    await initializeDatabase();
     server = await startDashboardServer(client);
 
     const responses = await Promise.all(
@@ -950,14 +944,14 @@ test("dashboard sessions survive restart, refresh tokens, and end on logout", as
       if (value === undefined) delete process.env[key];
       else process.env[key] = value;
     }
-    await rm(directory, { recursive: true, force: true });
+    await cleanup();
   }
 });
 
 test("a stale request cannot restore a destroyed dashboard session", async () => {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "dimsum-store-"));
+  const cleanup = await setupTestDatabase();
   try {
-    const store = new DashboardSessionStore(directory, 60);
+    const store = new DashboardSessionStore(60);
     const set = () =>
       new Promise((resolve, reject) =>
         store.set("session-id", { cookie: {} }, (error) =>
@@ -970,8 +964,34 @@ test("a stale request cannot restore a destroyed dashboard session", async () =>
         error ? reject(error) : resolve(),
       ),
     );
-    await assert.rejects(set(), /destroyed dashboard session/);
+    await assert.rejects(set(), /destroyed or expired dashboard session/);
+    const anotherStore = new DashboardSessionStore(60);
+    await assert.rejects(
+      new Promise((resolve, reject) =>
+        anotherStore.set("session-id", { cookie: {} }, (error) =>
+          error ? reject(error) : resolve(),
+        ),
+      ),
+      /destroyed or expired dashboard session/,
+    );
+    await new Promise((resolve, reject) =>
+      anotherStore.get("session-id", (error, data) =>
+        error ? reject(error) : resolve(data),
+      ),
+    ).then((value) => assert.equal(value, null));
+    await database().query(
+      "INSERT INTO dashboard_sessions (sid, data, expires_at) VALUES ($1, $2, now() - interval '1 minute')",
+      ["expired-id", { cookie: {} }],
+    );
+    await assert.rejects(
+      new Promise((resolve, reject) =>
+        anotherStore.set("expired-id", { cookie: {} }, (error) =>
+          error ? reject(error) : resolve(),
+        ),
+      ),
+      /destroyed or expired dashboard session/,
+    );
   } finally {
-    await rm(directory, { recursive: true, force: true });
+    await cleanup();
   }
 });

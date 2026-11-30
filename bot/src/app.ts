@@ -8,6 +8,7 @@ import { startDashboardServer } from "./dashboard/server";
 import { applyReactionRole } from "./features/reactionRoles/reactionRoles";
 import { startDailyPosts } from "./features/community/dailyPosts";
 import { startArtChallenges } from "./features/community/artChallenges";
+import { initializeDatabase } from "./storage/database";
 
 (async () => {
   if (!process.env.DISCORD_TOKEN) {
@@ -17,6 +18,7 @@ import { startArtChallenges } from "./features/community/artChallenges";
     throw new Error("GUILD_ID is required. Configure bot/.env first.");
   }
 
+  await initializeDatabase();
   const client = new Client({
     intents: IntentOptions,
     partials: [Partials.Channel, Partials.Message, Partials.Reaction],

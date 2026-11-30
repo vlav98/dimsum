@@ -1,5 +1,4 @@
-import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
-import path from "node:path";
+import { database } from "./database";
 
 export interface ReactionRoleMapping {
   emoji: string;
@@ -54,18 +53,6 @@ export interface AdoptionOffer {
   claimedBy: string | null;
 }
 
-interface StoredData {
-  version: 5;
-  guildPrefixes: Record<string, string>;
-  reactionRoleMessages: ReactionRoleMessage[];
-  savedPrompts: SavedPrompt[];
-  guildWritingChannels: Record<string, string>;
-  adoptionOffers: AdoptionOffer[];
-  guildDailyPosts: Record<string, DailyPostSettings>;
-  artChallenges: ArtChallenge[];
-  artChallengeHistory?: ArtChallengeHistory[];
-}
-
 export interface ArtChallengeHistory {
   guildId: string;
   threadId: string;
@@ -89,332 +76,173 @@ export interface DailyPostSettings {
   lastPostedDate: string | null;
 }
 
-type StoredDataV4 = Omit<StoredData, "version" | "artChallenges"> & {
-  version: 4;
-};
-
-type StoredDataV3 = Omit<
-  StoredData,
-  "version" | "guildDailyPosts" | "artChallenges"
-> & {
-  version: 3;
-};
-
-type StoredDataV2 = Omit<
-  StoredData,
-  | "version"
-  | "guildWritingChannels"
-  | "adoptionOffers"
-  | "guildDailyPosts"
-  | "artChallenges"
-> & { version: 2 };
-
-interface StoredDataV1 {
-  version: 1;
-  guildPrefixes: Record<string, string>;
-  reactionRoleMessages: ReactionRoleMessage[];
-  savedPrompts: Omit<SavedPrompt, "kind">[];
-}
-
-const emptyData = (): StoredData => ({
-  version: 5,
-  guildPrefixes: {},
-  reactionRoleMessages: [],
-  savedPrompts: [],
-  guildWritingChannels: {},
-  adoptionOffers: [],
-  guildDailyPosts: {},
-  artChallenges: [],
-});
-
-let pendingWrite: Promise<void> = Promise.resolve();
-
 export function getDefaultPrefix(): string {
   return process.env.PREFIX?.trim() || "!";
 }
 
-function dataFilePath(): string {
-  const dataDirectory =
-    process.env.DIMSUM_DATA_DIR ?? path.resolve(__dirname, "../../data");
-  return path.join(dataDirectory, "dashboard-data.json");
-}
-
-async function readData(): Promise<StoredData> {
-  try {
-    const raw = await readFile(dataFilePath(), "utf8");
-    const data = JSON.parse(raw) as
-      StoredData | StoredDataV1 | StoredDataV2 | StoredDataV3 | StoredDataV4;
-    if (
-      ![1, 2, 3, 4, 5].includes(data.version) ||
-      !data.guildPrefixes ||
-      typeof data.guildPrefixes !== "object" ||
-      Array.isArray(data.guildPrefixes) ||
-      !Array.isArray(data.reactionRoleMessages) ||
-      !Array.isArray(data.savedPrompts)
-    ) {
-      throw new Error("Dashboard data file has an unsupported format.");
-    }
-    if (data.version === 1) {
-      return {
-        ...data,
-        version: 5,
-        guildWritingChannels: {},
-        adoptionOffers: [],
-        guildDailyPosts: {},
-        artChallenges: [],
-        savedPrompts: data.savedPrompts.map((prompt) => ({
-          ...prompt,
-          kind: "other",
-        })),
-      };
-    }
-    if (data.version === 2) {
-      return {
-        ...data,
-        version: 5,
-        guildWritingChannels: {},
-        adoptionOffers: [],
-        guildDailyPosts: {},
-        artChallenges: [],
-      };
-    }
-    if (
-      !data.guildWritingChannels ||
-      typeof data.guildWritingChannels !== "object" ||
-      Array.isArray(data.guildWritingChannels) ||
-      !Array.isArray(data.adoptionOffers)
-    ) {
-      throw new Error("Dashboard data file has an unsupported format.");
-    }
-    if (data.version === 3) {
-      return { ...data, version: 5, guildDailyPosts: {}, artChallenges: [] };
-    }
-    if (
-      !data.guildDailyPosts ||
-      typeof data.guildDailyPosts !== "object" ||
-      Array.isArray(data.guildDailyPosts)
-    ) {
-      throw new Error("Dashboard data file has an unsupported format.");
-    }
-    if (data.version === 4) return { ...data, version: 5, artChallenges: [] };
-    if (
-      !Array.isArray(data.artChallenges) ||
-      data.artChallenges.some(
-        (challenge) =>
-          !challenge ||
-          (challenge.guildId !== undefined &&
-            typeof challenge.guildId !== "string") ||
-          typeof challenge.threadId !== "string" ||
-          typeof challenge.referenceMessageId !== "string" ||
-          !Number.isFinite(challenge.hideAt) ||
-          !Number.isFinite(challenge.endAt) ||
-          challenge.endAt <= challenge.hideAt ||
-          typeof challenge.hidden !== "boolean",
-      )
-    ) {
-      throw new Error("Dashboard data file has an unsupported format.");
-    }
-    if (
-      data.artChallengeHistory !== undefined &&
-      (!Array.isArray(data.artChallengeHistory) ||
-        data.artChallengeHistory.some(
-          (entry) =>
-            !entry ||
-            typeof entry.guildId !== "string" ||
-            typeof entry.threadId !== "string" ||
-            !Number.isFinite(entry.endedAt),
-        ))
-    ) {
-      throw new Error("Dashboard data file has an unsupported format.");
-    }
-    return data;
-  } catch (error) {
-    if (
-      error &&
-      typeof error === "object" &&
-      "code" in error &&
-      error.code === "ENOENT"
-    ) {
-      return emptyData();
-    }
-    throw error;
-  }
-}
-
-function updateData<T>(update: (data: StoredData) => T): Promise<T> {
-  const operation = pendingWrite.then(async () => {
-    const data = await readData();
-    const result = update(data);
-    const filePath = dataFilePath();
-    const directory = path.dirname(filePath);
-    await mkdir(directory, { recursive: true });
-    const temporaryPath = `${filePath}.${process.pid}.tmp`;
-    await writeFile(temporaryPath, JSON.stringify(data, null, 2), {
-      encoding: "utf8",
-      mode: 0o600,
-    });
-    await rename(temporaryPath, filePath);
-    return result;
-  });
-  pendingWrite = operation.then(
-    () => undefined,
-    () => undefined,
-  );
-  return operation;
-}
-
-async function currentData(): Promise<StoredData> {
-  await pendingWrite;
-  return readData();
-}
-
 export async function getGuildPrefix(guildId: string): Promise<string | null> {
-  const data = await currentData();
-  return data.guildPrefixes[guildId] ?? null;
+  const result = await database().query<{ prefix: string }>(
+    "SELECT prefix FROM guild_prefixes WHERE guild_id = $1",
+    [guildId],
+  );
+  return result.rows[0]?.prefix ?? null;
 }
 
-export function setGuildPrefix(
+export async function setGuildPrefix(
   guildId: string,
   prefix: string | null,
 ): Promise<void> {
-  return updateData((data) => {
-    if (prefix === null) delete data.guildPrefixes[guildId];
-    else data.guildPrefixes[guildId] = prefix;
-  });
+  if (prefix === null)
+    await database().query("DELETE FROM guild_prefixes WHERE guild_id = $1", [
+      guildId,
+    ]);
+  else
+    await database().query(
+      "INSERT INTO guild_prefixes VALUES ($1, $2) ON CONFLICT (guild_id) DO UPDATE SET prefix = EXCLUDED.prefix",
+      [guildId, prefix],
+    );
 }
 
 export async function listReactionRoleMessages(
   guildId: string,
 ): Promise<ReactionRoleMessage[]> {
-  const data = await currentData();
-  return data.reactionRoleMessages.filter((entry) => entry.guildId === guildId);
+  const result = await database().query<{ data: ReactionRoleMessage }>(
+    "SELECT data FROM reaction_roles WHERE guild_id = $1 ORDER BY data->>'createdAt', message_id",
+    [guildId],
+  );
+  return result.rows.map(({ data }) => data);
 }
 
-export function findReactionRoleMessage(
+export async function findReactionRoleMessage(
   messageId: string,
 ): Promise<ReactionRoleMessage | null> {
-  return currentData().then(
-    (data) =>
-      data.reactionRoleMessages.find(
-        (entry) => entry.messageId === messageId,
-      ) ?? null,
+  const result = await database().query<{ data: ReactionRoleMessage }>(
+    "SELECT data FROM reaction_roles WHERE message_id = $1",
+    [messageId],
+  );
+  return result.rows[0]?.data ?? null;
+}
+
+export async function saveReactionRoleMessage(
+  message: ReactionRoleMessage,
+): Promise<void> {
+  await database().query(
+    "INSERT INTO reaction_roles (message_id, guild_id, data) VALUES ($1, $2, $3) ON CONFLICT (message_id) DO UPDATE SET guild_id = EXCLUDED.guild_id, data = EXCLUDED.data",
+    [message.messageId, message.guildId, message],
   );
 }
 
-export function saveReactionRoleMessage(
-  message: ReactionRoleMessage,
+export async function removeReactionRoleMessage(
+  messageId: string,
 ): Promise<void> {
-  return updateData((data) => {
-    data.reactionRoleMessages = data.reactionRoleMessages.filter(
-      (entry) => entry.messageId !== message.messageId,
-    );
-    data.reactionRoleMessages.push(message);
-  });
+  await database().query("DELETE FROM reaction_roles WHERE message_id = $1", [
+    messageId,
+  ]);
 }
 
-export function removeReactionRoleMessage(messageId: string): Promise<void> {
-  return updateData((data) => {
-    data.reactionRoleMessages = data.reactionRoleMessages.filter(
-      (entry) => entry.messageId !== messageId,
-    );
-  });
-}
-
-export function savePrompt(prompt: SavedPrompt): Promise<boolean> {
-  return updateData((data) => {
-    if (data.savedPrompts.some((entry) => entry.id === prompt.id)) {
-      return false;
-    }
-    data.savedPrompts.push(prompt);
-    return true;
-  });
+export async function savePrompt(prompt: SavedPrompt): Promise<boolean> {
+  const result = await database().query(
+    "INSERT INTO saved_prompts (id, user_id, guild_id, kind, created_at, data) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO NOTHING",
+    [
+      prompt.id,
+      prompt.userId,
+      prompt.guildId,
+      prompt.kind,
+      prompt.createdAt,
+      prompt,
+    ],
+  );
+  return result.rowCount === 1;
 }
 
 export async function listSavedPromptsForUser(
   userId: string,
   kind?: SavedPromptKind,
 ): Promise<SavedPrompt[]> {
-  const data = await currentData();
-  return data.savedPrompts
-    .filter(
-      (prompt) =>
-        prompt.userId === userId &&
-        (kind === undefined || prompt.kind === kind),
-    )
-    .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
+  const result = await database().query<{ data: SavedPrompt }>(
+    "SELECT data FROM saved_prompts WHERE user_id = $1 AND ($2::text IS NULL OR kind = $2) ORDER BY created_at DESC, id",
+    [userId, kind ?? null],
+  );
+  return result.rows.map(({ data }) => data);
 }
 
 export async function getSavedPromptForUser(
   userId: string,
   promptId: string,
 ): Promise<SavedPrompt | null> {
-  const data = await currentData();
-  return (
-    data.savedPrompts.find(
-      (prompt) => prompt.userId === userId && prompt.id === promptId,
-    ) ?? null
+  const result = await database().query<{ data: SavedPrompt }>(
+    "SELECT data FROM saved_prompts WHERE user_id = $1 AND id = $2",
+    [userId, promptId],
   );
+  return result.rows[0]?.data ?? null;
 }
 
-export function deleteSavedPromptForUser(
+export async function deleteSavedPromptForUser(
   userId: string,
   promptId: string,
 ): Promise<boolean> {
-  return updateData((data) => {
-    const index = data.savedPrompts.findIndex(
-      (prompt) => prompt.userId === userId && prompt.id === promptId,
-    );
-    if (index === -1) return false;
-    data.savedPrompts.splice(index, 1);
-    return true;
-  });
+  const result = await database().query(
+    "DELETE FROM saved_prompts WHERE user_id = $1 AND id = $2",
+    [userId, promptId],
+  );
+  return result.rowCount === 1;
 }
 
-export function deleteSavedPromptForGuild(
+export async function deleteSavedPromptForGuild(
   guildId: string,
   promptId: string,
 ): Promise<boolean> {
-  return updateData((data) => {
-    const index = data.savedPrompts.findIndex(
-      (prompt) => prompt.guildId === guildId && prompt.id === promptId,
-    );
-    if (index === -1) return false;
-    data.savedPrompts.splice(index, 1);
-    return true;
-  });
+  const result = await database().query(
+    "DELETE FROM saved_prompts WHERE guild_id = $1 AND id = $2",
+    [guildId, promptId],
+  );
+  return result.rowCount === 1;
 }
 
 export async function listSavedPromptsForGuild(
   guildId: string,
 ): Promise<SavedPrompt[]> {
-  const data = await currentData();
-  return data.savedPrompts
-    .filter((prompt) => prompt.guildId === guildId)
-    .sort((left, right) => right.createdAt.localeCompare(left.createdAt));
+  const result = await database().query<{ data: SavedPrompt }>(
+    "SELECT data FROM saved_prompts WHERE guild_id = $1 ORDER BY created_at DESC, id",
+    [guildId],
+  );
+  return result.rows.map(({ data }) => data);
 }
 
 export async function getWritingChannel(
   guildId: string,
 ): Promise<string | null> {
-  return (await currentData()).guildWritingChannels[guildId] ?? null;
+  const result = await database().query<{ channel_id: string }>(
+    "SELECT channel_id FROM writing_channels WHERE guild_id = $1",
+    [guildId],
+  );
+  return result.rows[0]?.channel_id ?? null;
 }
 
-export function setWritingChannel(
+export async function setWritingChannel(
   guildId: string,
   channelId: string | null,
 ): Promise<void> {
-  return updateData((data) => {
-    if (channelId === null) delete data.guildWritingChannels[guildId];
-    else data.guildWritingChannels[guildId] = channelId;
-  });
+  if (channelId === null)
+    await database().query("DELETE FROM writing_channels WHERE guild_id = $1", [
+      guildId,
+    ]);
+  else
+    await database().query(
+      "INSERT INTO writing_channels VALUES ($1, $2) ON CONFLICT (guild_id) DO UPDATE SET channel_id = EXCLUDED.channel_id",
+      [guildId, channelId],
+    );
 }
 
 export async function getDailyPostSettings(
   guildId: string,
 ): Promise<DailyPostSettings> {
-  const data = await currentData();
+  const result = await database().query<{ data: DailyPostSettings }>(
+    "SELECT data FROM daily_posts WHERE guild_id = $1",
+    [guildId],
+  );
   return (
-    data.guildDailyPosts[guildId] ?? {
+    result.rows[0]?.data ?? {
       enabled: false,
       channelId: null,
       time: "09:00",
@@ -424,114 +252,113 @@ export async function getDailyPostSettings(
   );
 }
 
-export function setDailyPostSettings(
+export async function setDailyPostSettings(
   guildId: string,
   settings: Omit<DailyPostSettings, "lastPostedDate">,
 ): Promise<DailyPostSettings> {
-  return updateData((data) => {
-    const result = {
-      ...settings,
-      lastPostedDate: data.guildDailyPosts[guildId]?.lastPostedDate ?? null,
-    };
-    data.guildDailyPosts[guildId] = result;
-    return result;
-  });
+  const result = await database().query<{ data: DailyPostSettings }>(
+    `INSERT INTO daily_posts (guild_id, data) VALUES ($1, $2::jsonb || '{"lastPostedDate":null}'::jsonb)
+     ON CONFLICT (guild_id) DO UPDATE SET data = $2::jsonb || jsonb_build_object('lastPostedDate', daily_posts.data->'lastPostedDate') RETURNING data`,
+    [guildId, settings],
+  );
+  return result.rows[0].data;
 }
 
-export async function listDailyPostSettings() {
-  return Object.entries((await currentData()).guildDailyPosts);
+export async function listDailyPostSettings(): Promise<
+  [string, DailyPostSettings][]
+> {
+  const result = await database().query<{
+    guild_id: string;
+    data: DailyPostSettings;
+  }>("SELECT guild_id, data FROM daily_posts ORDER BY guild_id");
+  return result.rows.map(({ guild_id, data }) => [guild_id, data]);
 }
 
-export function markDailyPostSent(
+export async function markDailyPostSent(
   guildId: string,
   date: string,
 ): Promise<void> {
-  return updateData((data) => {
-    const settings = data.guildDailyPosts[guildId];
-    if (settings) settings.lastPostedDate = date;
-  });
+  await database().query(
+    "UPDATE daily_posts SET data = jsonb_set(data, '{lastPostedDate}', to_jsonb($2::text)) WHERE guild_id = $1",
+    [guildId, date],
+  );
 }
 
 export async function listArtChallenges(): Promise<ArtChallenge[]> {
-  return (await currentData()).artChallenges;
+  const result = await database().query<{ data: ArtChallenge }>(
+    "SELECT data FROM art_challenges ORDER BY thread_id",
+  );
+  return result.rows.map(({ data }) => data);
 }
 
-export function saveArtChallenge(challenge: ArtChallenge): Promise<void> {
-  return updateData((data) => {
-    if (
-      data.artChallenges.some((entry) => entry.threadId === challenge.threadId)
-    ) {
-      throw new Error("An art challenge already exists for this thread.");
-    }
-    data.artChallenges.push(challenge);
-  });
+export async function saveArtChallenge(challenge: ArtChallenge): Promise<void> {
+  const result = await database().query(
+    "INSERT INTO art_challenges (thread_id, data) VALUES ($1, $2) ON CONFLICT DO NOTHING",
+    [challenge.threadId, challenge],
+  );
+  if (result.rowCount !== 1)
+    throw new Error("An art challenge already exists for this thread.");
 }
 
-export function markArtChallengeHidden(threadId: string): Promise<void> {
-  return updateData((data) => {
-    const challenge = data.artChallenges.find(
-      (entry) => entry.threadId === threadId,
-    );
-    if (challenge) challenge.hidden = true;
-  });
+export async function markArtChallengeHidden(threadId: string): Promise<void> {
+  await database().query(
+    "UPDATE art_challenges SET data = jsonb_set(data, '{hidden}', 'true'::jsonb) WHERE thread_id = $1",
+    [threadId],
+  );
 }
 
-export function updateArtChallengeDeadlines(
+export async function updateArtChallengeDeadlines(
   threadId: string,
   hideAt: number,
   endAt: number,
 ): Promise<void> {
-  return updateData((data) => {
-    const challenge = data.artChallenges.find(
-      (entry) => entry.threadId === threadId,
-    );
-    if (!challenge) throw new Error("Challenge not found.");
-    challenge.hideAt = hideAt;
-    challenge.endAt = endAt;
-  });
+  const result = await database().query(
+    "UPDATE art_challenges SET data = data || jsonb_build_object('hideAt', $2::float8, 'endAt', $3::float8) WHERE thread_id = $1",
+    [threadId, hideAt, endAt],
+  );
+  if (result.rowCount !== 1) throw new Error("Challenge not found.");
 }
 
-export function removeArtChallenge(threadId: string): Promise<void> {
-  return updateData((data) => {
-    data.artChallenges = data.artChallenges.filter(
-      (entry) => entry.threadId !== threadId,
-    );
-  });
+export async function removeArtChallenge(threadId: string): Promise<void> {
+  await database().query("DELETE FROM art_challenges WHERE thread_id = $1", [
+    threadId,
+  ]);
 }
 
 export async function listArtChallengeHistory(
   guildId: string,
 ): Promise<ArtChallengeHistory[]> {
-  return ((await currentData()).artChallengeHistory ?? []).filter(
-    (entry) => entry.guildId === guildId,
+  const result = await database().query<{ data: ArtChallengeHistory }>(
+    "SELECT data FROM art_challenge_history WHERE guild_id = $1 ORDER BY id",
+    [guildId],
   );
+  return result.rows.map(({ data }) => data);
 }
 
-export function archiveArtChallenge(
+export async function archiveArtChallenge(
   threadId: string,
   guildId: string,
   endedAt: number,
 ): Promise<void> {
-  return updateData((data) => {
-    if (!data.artChallenges.some((entry) => entry.threadId === threadId))
-      throw new Error("Challenge not found.");
-    (data.artChallengeHistory ??= []).push({ guildId, threadId, endedAt });
-    data.artChallenges = data.artChallenges.filter(
-      (entry) => entry.threadId !== threadId,
-    );
-  });
+  const result = await database().query(
+    `WITH removed AS (DELETE FROM art_challenges WHERE thread_id = $1 RETURNING thread_id)
+     INSERT INTO art_challenge_history (guild_id, data)
+     SELECT $2, jsonb_build_object('threadId', thread_id, 'guildId', $2::text, 'endedAt', $3::float8) FROM removed`,
+    [threadId, guildId, endedAt],
+  );
+  if (result.rowCount !== 1) throw new Error("Challenge not found.");
 }
 
-export function createAdoptionOffer(offer: AdoptionOffer): Promise<void> {
-  return updateData((data) => {
-    if (data.adoptionOffers.some((entry) => entry.id === offer.id)) {
-      throw new Error("An adoption offer already exists for this message.");
-    }
-    data.adoptionOffers.push(offer);
-  });
+export async function createAdoptionOffer(offer: AdoptionOffer): Promise<void> {
+  const result = await database().query(
+    "INSERT INTO adoption_offers (id, guild_id, claimed_by, data) VALUES ($1, $2, $3, $4) ON CONFLICT DO NOTHING",
+    [offer.id, offer.guildId, offer.claimedBy, offer],
+  );
+  if (result.rowCount !== 1)
+    throw new Error("An adoption offer already exists for this message.");
 }
 
-export function claimAdoption(
+export async function claimAdoption(
   offerId: string,
   guildId: string,
   user: Pick<SavedPrompt, "userId" | "username" | "displayName">,
@@ -540,27 +367,56 @@ export function claimAdoption(
   | { status: "already-claimed"; ownerId: string }
   | { status: "missing" }
 > {
-  return updateData((data) => {
-    const offer = data.adoptionOffers.find(
-      (entry) => entry.id === offerId && entry.guildId === guildId,
+  const client = await database().connect();
+  try {
+    await client.query("BEGIN");
+    const result = await client.query<{
+      data: AdoptionOffer;
+      claimed_by: string | null;
+    }>(
+      "SELECT data, claimed_by FROM adoption_offers WHERE id = $1 AND guild_id = $2 FOR UPDATE",
+      [offerId, guildId],
     );
-    if (!offer) return { status: "missing" } as const;
-    if (offer.claimedBy)
-      return { status: "already-claimed", ownerId: offer.claimedBy } as const;
-    offer.claimedBy = user.userId;
-    const id = `${user.userId}:${offer.id}`;
-    if (!data.savedPrompts.some((prompt) => prompt.id === id)) {
-      data.savedPrompts.push({
-        ...user,
-        id,
-        sourceMessageId: offer.id,
-        guildId: offer.guildId,
-        guildName: offer.guildName,
-        kind: "oc",
-        content: offer.content,
-        createdAt: new Date().toISOString(),
-      });
+    const offer = result.rows[0];
+    if (!offer) {
+      await client.query("COMMIT");
+      return { status: "missing" };
     }
-    return { status: "claimed" } as const;
-  });
+    if (offer.claimed_by) {
+      await client.query("COMMIT");
+      return { status: "already-claimed", ownerId: offer.claimed_by };
+    }
+    const prompt: SavedPrompt = {
+      ...user,
+      id: `${user.userId}:${offerId}`,
+      sourceMessageId: offerId,
+      guildId: offer.data.guildId,
+      guildName: offer.data.guildName,
+      kind: "oc",
+      content: offer.data.content,
+      createdAt: new Date().toISOString(),
+    };
+    await client.query(
+      "UPDATE adoption_offers SET claimed_by = $2 WHERE id = $1",
+      [offerId, user.userId],
+    );
+    await client.query(
+      "INSERT INTO saved_prompts (id, user_id, guild_id, kind, created_at, data) VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO NOTHING",
+      [
+        prompt.id,
+        prompt.userId,
+        prompt.guildId,
+        prompt.kind,
+        prompt.createdAt,
+        prompt,
+      ],
+    );
+    await client.query("COMMIT");
+    return { status: "claimed" };
+  } catch (error) {
+    await client.query("ROLLBACK");
+    throw error;
+  } finally {
+    client.release();
+  }
 }

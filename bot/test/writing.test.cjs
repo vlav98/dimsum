@@ -1,8 +1,5 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { mkdtemp, readFile, rm, writeFile } = require("node:fs/promises");
-const os = require("node:os");
-const path = require("node:path");
 
 require("ts-node/register");
 require("tsconfig-paths/register");
@@ -22,6 +19,7 @@ const {
   writingChallenge,
 } = require("../src/generators/writing");
 const storage = require("../src/storage");
+const { setupTestDatabase } = require("./testDatabase.cjs");
 
 async function invoke(name, values = {}, context = {}) {
   let response;
@@ -47,15 +45,11 @@ async function invoke(name, values = {}, context = {}) {
 }
 
 async function withStore(run) {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "dimsum-writing-"));
-  const previous = process.env.DIMSUM_DATA_DIR;
-  process.env.DIMSUM_DATA_DIR = directory;
+  const cleanup = await setupTestDatabase();
   try {
-    await run(directory);
+    await run();
   } finally {
-    if (previous === undefined) delete process.env.DIMSUM_DATA_DIR;
-    else process.env.DIMSUM_DATA_DIR = previous;
-    await rm(directory, { recursive: true, force: true });
+    await cleanup();
   }
 }
 
@@ -210,30 +204,14 @@ test("daily challenges are stable throughout a UTC day and change at its boundar
   );
 });
 
-test("version-two data migrates and concurrent adoption claims remain exclusive after save deletion", async () => {
-  await withStore(async (directory) => {
-    await writeFile(
-      path.join(directory, "dashboard-data.json"),
-      JSON.stringify({
-        version: 2,
-        guildPrefixes: { guild: "??" },
-        reactionRoleMessages: [],
-        savedPrompts: [
-          {
-            id: "existing:save",
-            userId: "existing",
-            sourceMessageId: "save",
-            username: "existing",
-            displayName: "Existing",
-            guildId: null,
-            guildName: null,
-            kind: "oc",
-            content: "An existing OC",
-            createdAt: "2026-01-01T00:00:00Z",
-          },
-        ],
-      }),
-    );
+test("concurrent adoption claims remain exclusive after save deletion", async () => {
+  await withStore(async () => {
+    await storage.setGuildPrefix("guild", "??");
+    await storage.savePrompt({
+      id: "existing:save", userId: "existing", sourceMessageId: "save",
+      username: "existing", displayName: "Existing", guildId: null, guildName: null,
+      kind: "oc", content: "An existing OC", createdAt: "2026-01-01T00:00:00Z",
+    });
     assert.equal(await storage.getGuildPrefix("guild"), "??");
     assert.equal(
       (await storage.listSavedPromptsForUser("existing"))[0].kind,
@@ -263,26 +241,19 @@ test("version-two data migrates and concurrent adoption claims remain exclusive 
       storage.claimAdoption("offer", "guild", user("first")),
       storage.claimAdoption("offer", "guild", user("second")),
     ]);
-    assert.deepEqual(
-      claims.map((claim) => claim.status),
-      ["claimed", "already-claimed"],
-    );
+    assert.deepEqual(claims.map((claim) => claim.status).sort(), ["already-claimed", "claimed"]);
+    const winner = claims[0].status === "claimed" ? "first" : "second";
+    const loser = winner === "first" ? "second" : "first";
     assert.equal(
-      (await storage.listSavedPromptsForUser("first", "oc")).length,
+      (await storage.listSavedPromptsForUser(winner, "oc")).length,
       1,
     );
-    assert.equal((await storage.listSavedPromptsForUser("second")).length, 0);
-    await storage.deleteSavedPromptForUser("first", "first:offer");
+    assert.equal((await storage.listSavedPromptsForUser(loser)).length, 0);
+    await storage.deleteSavedPromptForUser(winner, `${winner}:offer`);
     assert.equal(
-      (await storage.claimAdoption("offer", "guild", user("second"))).status,
+      (await storage.claimAdoption("offer", "guild", user(loser))).status,
       "already-claimed",
     );
-    const stored = JSON.parse(
-      await readFile(path.join(directory, "dashboard-data.json"), "utf8"),
-    );
-    assert.equal(stored.adoptionOffers[0].claimedBy, "first");
-    assert.equal(stored.version, 5);
-
     const response = await invoke("savedprompts", { kind: "tag" });
     assert.ok(response.components.length <= 5);
     assert.ok(

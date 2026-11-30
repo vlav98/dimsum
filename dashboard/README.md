@@ -62,13 +62,12 @@ The bot needs Manage Roles and the appropriate channel permissions to publish
 reaction-role messages, plus Read Message History for editing. Its highest role must be above the offered roles;
 administrator and moderation roles are excluded from self-assignment.
 Per-server prefixes, reaction-role mappings, saved prompts, writing channels,
-and exclusive OC adoption claims persist in
-`bot/data/dashboard-data.json` (ignored by Git). Back up that file if you want
-to retain the data.
+and exclusive OC adoption claims persist in PostgreSQL. Back up the database
+as described in the root README.
 
 Build it with `npm run build --workspace=dashboard`; with `NODE_ENV=production`,
 the bot API serves the built `dashboard/dist` files. API sessions persist in
-`bot/data/sessions` for 30 days of inactivity and support one bot process.
+PostgreSQL for 30 days of inactivity; run only one bot process.
 `npm test` runs the dashboard tests from the repository root.
 
 ## Source layout

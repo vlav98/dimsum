@@ -10,6 +10,7 @@ Install dependencies from the repository root with `npm install`. Copy
 - `APP_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`, and
   `SESSION_SECRET`: required to enable the optional Discord dashboard
 - `DASHBOARD_PORT` and `DASHBOARD_ORIGIN`: optional dashboard settings
+- `DATABASE_URL`: PostgreSQL connection for runs outside Docker Compose
 
 Keep the bot token private. Start the bot from the repository root with
 `npm start`; use `npm run dev` for automatic restarts while developing.
@@ -20,13 +21,11 @@ Portal. Without those settings, the bot still runs and logs that the dashboard
 is disabled. See the root README for dashboard startup, feature permissions,
 and deployment details.
 
-The dashboard stores per-server prefixes, reaction-role message mappings, and
-saved prompts in `bot/data/dashboard-data.json`. Keep this file private and
-back it up if you need to preserve those settings. Manage Server permission is
-required to change a server's dashboard settings.
-Login sessions are stored in `bot/data/sessions` for 30 days of inactivity.
-These files contain Discord tokens and must be kept private. The session store
-supports a single bot process; keep `SESSION_SECRET` unchanged across restarts.
+The bot stores runtime data and dashboard sessions in PostgreSQL. Database
+backups contain Discord tokens and must be kept private. Existing JSON data and
+file sessions are not imported. Manage Server permission is required to change
+a server's dashboard settings. Keep `SESSION_SECRET` unchanged across restarts
+and run only one bot instance.
 The dashboard's **My servers** page lists servers where a user has Administrator
 or Manage Server permission. Server-wide saved prompts and settings remain
 restricted to managers. Managers may delete saves from their
@@ -77,8 +76,7 @@ Edit lists there and rebuild/restart the bot (or use the development watcher).
 Keep prompt order and intentional duplicates when preserving existing random
 weighting. The daily challenge also depends on the challenge list's order and
 length. Adding a name style or universe requires its matching data entries;
-TypeScript checks those mappings. Persistent server data stays in `bot/data/`
-or `DIMSUM_DATA_DIR`.
+TypeScript checks those mappings. Persistent server data stays in PostgreSQL.
 
 ## Writing tools
 
@@ -148,11 +146,9 @@ not an intellectual-property ownership system. Find the adopted sheet through
 `/savedprompts kind:oc` or the dashboard. An unclaimed offer has no ordinary
 Save button.
 
-Storage now also includes dedicated writing channels, adoption offers,
-daily-post schedules, active drawing challenges, and completed challenge history. Existing version-1 through
-version-4 files migrate to version 5 without losing prefixes,
-reaction-role mappings, or saved prompts. Keep a backup of
-`bot/data/dashboard-data.json`.
+Storage also includes dedicated writing channels, adoption offers, daily-post
+schedules, active drawing challenges, and completed challenge history. Back up
+the PostgreSQL database as described in the root README.
 
 ### Drawing challenges
 

@@ -1,8 +1,5 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { mkdtemp, rm, writeFile } = require("node:fs/promises");
-const path = require("node:path");
-const os = require("node:os");
 const { ChannelType, Collection, EmbedBuilder } = require("discord.js");
 
 require("ts-node/register");
@@ -17,6 +14,7 @@ const {
   manageArtChallenge,
 } = require("../src/features/community/artChallenges");
 const storage = require("../src/storage");
+const { setupTestDatabase } = require("./testDatabase.cjs");
 
 test("OC art vibe includes a concept, palette and usable color script", async () => {
   const command = CommandList.find((item) => item.data.name === "oc-art-vibe");
@@ -44,32 +42,17 @@ test("OC art vibe includes a concept, palette and usable color script", async ()
 });
 
 test("drawing challenge persists its deadlines and hides only the reference", async (t) => {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "dimsum-art-"));
-  const previousDirectory = process.env.DIMSUM_DATA_DIR;
+  const cleanup = await setupTestDatabase();
   const previousKey = process.env.UNSPLASH_ACCESS_KEY;
   const previousFetch = global.fetch;
   t.after(async () => {
-    if (previousDirectory === undefined) delete process.env.DIMSUM_DATA_DIR;
-    else process.env.DIMSUM_DATA_DIR = previousDirectory;
     if (previousKey === undefined) delete process.env.UNSPLASH_ACCESS_KEY;
     else process.env.UNSPLASH_ACCESS_KEY = previousKey;
     global.fetch = previousFetch;
-    await rm(directory, { recursive: true, force: true });
+    await cleanup();
   });
-  process.env.DIMSUM_DATA_DIR = directory;
   process.env.UNSPLASH_ACCESS_KEY = "test-key";
-  await writeFile(
-    path.join(directory, "dashboard-data.json"),
-    JSON.stringify({
-      version: 4,
-      guildPrefixes: { guild: "??" },
-      reactionRoleMessages: [],
-      savedPrompts: [],
-      guildWritingChannels: {},
-      adoptionOffers: [],
-      guildDailyPosts: {},
-    }),
-  );
+  await storage.setGuildPrefix("guild", "??");
   const now = 1800000000000;
   t.mock.method(Date, "now", () => now);
   global.fetch = async (url) => {

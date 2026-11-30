@@ -22,6 +22,11 @@ application ID, OAuth client secret, callback URL, and a long random session
 secret. Keep both bot and OAuth secrets private; the `.env` file is ignored by
 Git.
 
+The bot also needs PostgreSQL. Follow **Run with Docker** to configure and
+start the database, then set `DATABASE_URL` in `bot/.env` to the local database
+connection before using `npm start` or `npm run dev`. The example assumes
+port 5432 and the same password as `POSTGRES_PASSWORD`.
+
 Enable the **Message Content Intent** for the bot in the Discord Developer
 Portal if you want to use prefix-based message commands.
 
@@ -50,7 +55,7 @@ with component styles and tests beside it. The app shell lives in `src/app/`.
 The bot keeps themed commands under `bot/src/commands/`, reusable generators
 under `src/generators/`, and community services under `src/features/`.
 Curated lists live in `bot/src/data/`; generator choices and static policies
-live in `bot/src/config/`, separate from runtime storage in `bot/data/`.
+live in `bot/src/config/`, separate from PostgreSQL runtime storage.
 Its dashboard API and sessions live in `src/dashboard/`, persistence in
 `src/storage/`, and reusable Discord message components in `src/components/common/`.
 See the workspace READMEs for details.
@@ -172,13 +177,14 @@ the private browser shows one prompt per page, with type-filter buttons,
 **Previous**/**Next** navigation, and **Delete** to remove your current save.
 Deleting a save leaves the original generated message intact.
 The bot privately confirms visibility when a
-prompt is saved. Prefixes, reaction-role mappings, and saved prompts are stored
-in the ignored `bot/data/dashboard-data.json` file.
+prompt is saved. Prefixes, reaction-role mappings, saved prompts, schedules, and
+drawing challenges are stored in PostgreSQL.
 
-Dashboard sessions persist in `bot/data/sessions` for 30 days of inactivity.
-Signing out or revoking Discord access ends a session. The session directory
-contains Discord tokens: keep it private, and keep `SESSION_SECRET` stable
-across restarts. The file store supports one bot process, not multiple instances.
+Dashboard sessions persist in PostgreSQL for 30 days of inactivity. The browser
+holds only a signed session ID cookie; Discord tokens remain in the database.
+Protect database access and backups, and keep `SESSION_SECRET` stable across
+restarts. Signing out or revoking Discord access ends a session. Run one bot
+instance: the Discord schedulers are not coordinated across multiple instances.
 In production, use HTTPS and set `DISCORD_REDIRECT_URI` and `DASHBOARD_ORIGIN` to
 your public HTTPS URLs and build the frontend with
 `npm run build --workspace=dashboard`; the bot API serves `dashboard/dist`
@@ -190,9 +196,12 @@ Install Docker with the Compose plugin, then configure the bot environment:
 
 ```bash
 cp bot/.env.example bot/.env
+cp .env.example .env
 ```
 
-Set `DISCORD_TOKEN` and `GUILD_ID`. To enable the dashboard, also set the
+Set a unique, long `POSTGRES_PASSWORD` in the root `.env` (for example, generate
+one with `openssl rand -hex 32`); keep it private. Set `DISCORD_TOKEN` and
+`GUILD_ID` in `bot/.env`. To enable the dashboard, also set the
 Discord OAuth values (`APP_ID`, `DISCORD_CLIENT_SECRET`,
 `DISCORD_REDIRECT_URI`, and `SESSION_SECRET`). Register
 `http://localhost:3001/api/auth/callback` in the Discord Developer Portal for
@@ -210,17 +219,60 @@ docker compose up --build -d
 docker compose logs -f
 ```
 
+For local bot development, start only the database with
+`docker compose up -d postgres` and set `DATABASE_URL` in `bot/.env`.
+Do not run the local and Docker bot instances simultaneously.
+
 The dashboard is available at <http://localhost:3001> when its OAuth settings
-are configured. Compose stores dashboard data and login sessions in the
-`dimsum-data` volume, so they survive container rebuilds and restarts. Protect
-the volume and do not share its session files. Stop the service with
-`docker compose down`; the data volume is preserved. Keep `bot/.env` private
-and do not add it to the image.
+are configured. PostgreSQL uses the `postgres-data` volume and is accessible
+only on the Docker network and localhost (`POSTGRES_PORT`, default 5432).
+The database starts empty: old JSON data and file sessions are not imported.
+They remain untouched, including the old Docker `dimsum-data` volume, and
+users must sign in again.
+
+Stop with `docker compose down`; the database volume is preserved. Do not use
+`docker compose down -v` unless you intend to delete it. Back up the database
+and protect backups because they include Discord OAuth tokens:
+
+```bash
+docker compose exec -T postgres pg_dump -U dimsum -d dimsum > dimsum-backup.sql
+```
+
+Changing `POSTGRES_PASSWORD` after initial setup also requires changing the
+database role's password; changing the environment file alone does not rotate it.
+Keep both `.env` files private and out of the image.
+
+### Optional: browse PostgreSQL with pgAdmin
+
+Add `PGADMIN_DEFAULT_EMAIL` and a separate strong `PGADMIN_DEFAULT_PASSWORD`
+to the root `.env`, then start the optional service:
+
+```bash
+docker compose -f compose.yaml -f compose.pgadmin.yaml up -d pgadmin
+```
+
+Open <http://localhost:5050> and sign in with those pgAdmin credentials. Select
+the preconfigured **DimSum** server and enter `POSTGRES_PASSWORD` when prompted
+for the database password. The browser port can be changed with `PGADMIN_PORT`.
+pgAdmin is bound to localhost; do not expose it publicly. It can view and change
+all data, including OAuth tokens.
+
+pgAdmin saves its settings in the `pgadmin-data` volume. The initial login
+credentials and server definition are loaded only when that volume is first
+initialized; changing the `.env` values later does not change the existing
+account. Stop pgAdmin without stopping the bot with:
+
+```bash
+docker compose -f compose.yaml -f compose.pgadmin.yaml stop pgadmin
+```
 
 ## Other checks
 
 ```bash
 npm run build
-npm test
 npm run lint
 ```
+
+Bot integration tests require `TEST_DATABASE_URL` pointing to a **dedicated
+test database**, where the test user can create and drop schemas. Run
+`TEST_DATABASE_URL=... npm test`; tests do not use `DATABASE_URL` for fixtures.

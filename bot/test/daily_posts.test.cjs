@@ -1,8 +1,5 @@
 const assert = require("node:assert/strict");
 const { test } = require("node:test");
-const { mkdtemp, rm, writeFile, readFile } = require("node:fs/promises");
-const os = require("node:os");
-const path = require("node:path");
 
 require("ts-node/register");
 require("tsconfig-paths/register");
@@ -10,11 +7,10 @@ require("tsconfig-paths/register");
 const { ChannelType, Collection } = require("discord.js");
 const { createDailyPostRunner } = require("../src/features/community/dailyPosts");
 const storage = require("../src/storage");
+const { setupTestDatabase } = require("./testDatabase.cjs");
 
-test("daily posts migrate storage, respect schedules, and persist the last posted day", async () => {
-  const directory = await mkdtemp(path.join(os.tmpdir(), "dimsum-daily-"));
-  const previous = process.env.DIMSUM_DATA_DIR;
-  process.env.DIMSUM_DATA_DIR = directory;
+test("daily posts respect schedules and persist the last posted day", async () => {
+  const cleanup = await setupTestDatabase();
   const sent = [];
   let canPost = true;
   const channel = {
@@ -40,17 +36,8 @@ test("daily posts migrate storage, respect schedules, and persist the last poste
     },
   };
   try {
-    await writeFile(
-      path.join(directory, "dashboard-data.json"),
-      JSON.stringify({
-        version: 3,
-        guildPrefixes: { guild: "??" },
-        savedPrompts: [],
-        reactionRoleMessages: [],
-        guildWritingChannels: { guild: "channel" },
-        adoptionOffers: [],
-      }),
-    );
+    await storage.setGuildPrefix("guild", "??");
+    await storage.setWritingChannel("guild", "channel");
     assert.equal((await storage.getDailyPostSettings("guild")).enabled, false);
     await storage.setDailyPostSettings("guild", {
       enabled: true,
@@ -105,13 +92,9 @@ test("daily posts migrate storage, respect schedules, and persist the last poste
     assert.equal(sent.length, 3);
     assert.match(sent[1].embeds[0].toJSON().title, /Daily story prompt/);
     assert.deepEqual(sent[1].allowedMentions, { parse: [] });
-    const stored = JSON.parse(
-      await readFile(path.join(directory, "dashboard-data.json"), "utf8"),
-    );
-    assert.equal(stored.version, 5);
-    assert.equal(stored.guildPrefixes.guild, "??");
-    assert.equal(stored.guildWritingChannels.guild, "channel");
-    assert.equal(stored.guildDailyPosts.guild.lastPostedDate, "2026-11-30");
+    assert.equal(await storage.getGuildPrefix("guild"), "??");
+    assert.equal(await storage.getWritingChannel("guild"), "channel");
+    assert.equal((await storage.getDailyPostSettings("guild")).lastPostedDate, "2026-11-30");
     await storage.setDailyPostSettings("guild", {
       enabled: false,
       channelId: null,
@@ -121,8 +104,6 @@ test("daily posts migrate storage, respect schedules, and persist the last poste
     await run(new Date("2026-12-01T12:00:00Z"));
     assert.equal(sent.length, 3);
   } finally {
-    if (previous === undefined) delete process.env.DIMSUM_DATA_DIR;
-    else process.env.DIMSUM_DATA_DIR = previous;
-    await rm(directory, { recursive: true, force: true });
+    await cleanup();
   }
 });
