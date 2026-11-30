@@ -5,6 +5,7 @@ import AppHeader from './components/AppHeader/AppHeader';
 import AppSidebar from './components/AppSidebar/AppSidebar';
 import { useDashboard } from './hooks/useDashboard';
 import { useHashRoute } from './hooks/useHashRoute';
+import '../styles/base.css';
 import '../styles/controls.css';
 import './App.css';
 
