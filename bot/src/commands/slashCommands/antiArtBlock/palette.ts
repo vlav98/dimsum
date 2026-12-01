@@ -12,7 +12,7 @@ import { Command } from "../../../interfaces/Command";
 
 export const palette: Command = {
   data: new SlashCommandBuilder()
-    .setName("palette")
+    .setName("art-draw-palette")
     .setDescription("Generate a harmonious color palette")
     .addIntegerOption((option) =>
       option

@@ -111,11 +111,11 @@ function matchupCommand(commandName: string) {
   return command;
 }
 
-export const ocDuel = matchupCommand("oc-duel");
-export const matchup = matchupCommand("matchup");
+export const ocDuel = matchupCommand("game-oc-duel");
+export const matchup = matchupCommand("game-oc-matchup");
 export const roulette = generatedCommand(
   new SlashCommandBuilder()
-    .setName("roulette")
+    .setName("game-write-roulette")
     .setDescription(
       "Mix a trope, location, object, and absurd writing constraint",
     ),

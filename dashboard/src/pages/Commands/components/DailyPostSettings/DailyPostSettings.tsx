@@ -17,9 +17,9 @@ export default function DailyPostSettings({
     <ContentCard className="feature-card">
       <h2>Automatic daily posts</h2>
       <p className="form-description">
-        Post a story prompt or the /daily challenge automatically. Times are
-        UTC. After downtime, today's post is sent when the bot returns if its
-        time has passed; older days are skipped.
+        Post a story prompt or the /community-write-daily challenge
+        automatically. Times are UTC. After downtime, today's post is sent when
+        the bot returns if its time has passed; older days are skipped.
       </p>
       <Feedback error={model.error} notice={model.notice} />
       {!model.settings ? (

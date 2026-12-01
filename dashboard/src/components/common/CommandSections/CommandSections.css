@@ -1,0 +1,7 @@
+.command-subcategory + .command-subcategory {
+  margin-top: 20px;
+}
+.command-subcategory h4 {
+  margin-bottom: 12px;
+  font-size: 14px;
+}

@@ -15,8 +15,8 @@ export default function WritingChannelSettings({
       <div>
         <h2>Community writing channel</h2>
         <p className="form-description">
-          /group-prompt posts here, never in an arbitrary channel. The bot needs
-          View Channel, Send Messages, and Embed Links.
+          /community-write-group-prompt posts here, never in an arbitrary
+          channel. The bot needs View Channel, Send Messages, and Embed Links.
         </p>
         <form onSubmit={(event) => void model.save(event)}>
           <ChannelCombobox

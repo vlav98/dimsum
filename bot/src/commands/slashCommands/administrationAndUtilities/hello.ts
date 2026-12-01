@@ -3,7 +3,7 @@ import { Command } from "../../../interfaces/Command";
 
 export const Hello: Command = {
   data: new SlashCommandBuilder()
-    .setName("hello")
+    .setName("utility-fun-hello")
     .setDescription("Returns a greeting")
     .addStringOption(
       (option) =>

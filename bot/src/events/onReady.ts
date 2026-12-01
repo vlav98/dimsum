@@ -1,6 +1,6 @@
 import { REST } from "@discordjs/rest";
 import { Client, Routes } from "discord.js";
-import { CommandList } from "../commands/index";
+import { getRegistrationCommandData } from "../commands/slashCommands/registration";
 
 export const onReady = async (client: Client) => {
   if (!client.user || !client.application) return;
@@ -11,7 +11,7 @@ export const onReady = async (client: Client) => {
     process.env.DISCORD_TOKEN as string,
   );
 
-  const commandData = CommandList.map((command) => command.data.toJSON());
+  const commandData = getRegistrationCommandData();
 
   // SERVER COMMANDS
   await rest.put(

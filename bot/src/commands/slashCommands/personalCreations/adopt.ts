@@ -18,7 +18,7 @@ import {
 
 export const adopt: Command = {
   data: new SlashCommandBuilder()
-    .setName("adopt")
+    .setName("library-oc-adopt")
     .setDescription("Offer a new OC for the first member to adopt")
     .setContexts(InteractionContextType.Guild)
     .addStringOption((option) =>
@@ -36,7 +36,7 @@ export const adopt: Command = {
   run: async (interaction) => {
     if (!interaction.guildId || !interaction.guild) {
       await interaction.reply({
-        content: "Use /adopt in a server.",
+        content: "Use /library-oc-adopt in a server.",
         flags: MessageFlags.Ephemeral,
       });
       return;

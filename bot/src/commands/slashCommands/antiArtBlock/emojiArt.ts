@@ -14,7 +14,7 @@ import { Command } from "../../../interfaces/Command";
 
 export const emojiOC: Command = {
   data: new SlashCommandBuilder()
-    .setName("emoji-oc")
+    .setName("art-both-emoji-oc")
     .setDescription("Design a character from a curated emoji roll")
     .addStringOption((option) =>
       option
@@ -44,7 +44,7 @@ export const emojiOC: Command = {
 
 export const emojiPalette: Command = {
   data: new SlashCommandBuilder()
-    .setName("emoji-palette")
+    .setName("art-draw-emoji-palette")
     .setDescription("Get an emoji-inspired palette and color constraint"),
   async run(interaction) {
     const { emojis, colors } = generateEmojiPalette();
@@ -76,7 +76,7 @@ export const emojiPalette: Command = {
 
 export const emojiScene: Command = {
   data: new SlashCommandBuilder()
-    .setName("emoji-scene")
+    .setName("art-both-emoji-scene")
     .setDescription("Compose a scene from setting, weather, and object emojis"),
   async run(interaction) {
     const { setting, weather, focus } = generateEmojiScene();

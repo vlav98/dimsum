@@ -7,7 +7,7 @@ import { nameStyles, ocSections } from "../../../../config/generatorOptions";
 export const RandomOCGenerator: Command = {
   data: addCharacterOptions(
     new SlashCommandBuilder()
-      .setName("ocgen")
+      .setName("art-both-ocgen")
       .setDescription("Generate a random OC or a styled character sheet."),
   )
     .addStringOption((option) =>

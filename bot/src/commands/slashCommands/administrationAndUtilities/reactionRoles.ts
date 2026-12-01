@@ -10,7 +10,7 @@ import { publishReactionRoleMessage } from "../../../features/reactionRoles/reac
 import { ReactionRoleMapping } from "../../../storage";
 
 const reactionRoleCommand = new SlashCommandBuilder()
-  .setName("reactionroles")
+  .setName("admin-config-reactionroles")
   .setDescription("Create a message that assigns roles by reaction")
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
   .addChannelOption((option) =>

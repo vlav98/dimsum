@@ -14,14 +14,14 @@ import { setWritingChannel } from "../../../storage";
 
 export const writingChannelCommand: Command = {
   data: new SlashCommandBuilder()
-    .setName("writing-channel")
+    .setName("admin-config-writing-channel")
     .setDescription("Set the dedicated community writing channel")
     .setContexts(InteractionContextType.Guild)
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
     .addChannelOption((option) =>
       option
         .setName("channel")
-        .setDescription("Where /group-prompt will publish")
+        .setDescription("Where /community-write-group-prompt will publish")
         .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
         .setRequired(true),
     ),

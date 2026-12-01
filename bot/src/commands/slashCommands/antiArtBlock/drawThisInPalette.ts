@@ -16,7 +16,7 @@ import { setArtChallengeStarting } from "../../../features/community/artChalleng
 
 export const drawThisInPalette: Command = {
   data: new SlashCommandBuilder()
-    .setName("draw-this-in-palette")
+    .setName("art-draw-palette-challenge")
     .setDescription("Start a timed community drawing challenge in a thread")
     .setContexts(InteractionContextType.Guild)
     .addIntegerOption((option) =>

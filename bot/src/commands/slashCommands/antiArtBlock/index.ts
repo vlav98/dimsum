@@ -24,7 +24,7 @@ import {
 
 export const prompt = generatedCommand(
   new SlashCommandBuilder()
-    .setName("prompt")
+    .setName("art-write-prompt")
     .setDescription("Find a starting scenario with optional writing filters")
     .addStringOption((option) =>
       option
@@ -55,7 +55,7 @@ export const prompt = generatedCommand(
 
 export const tag = generatedCommand(
   new SlashCommandBuilder()
-    .setName("tag")
+    .setName("art-write-tag")
     .setDescription("Draw evocative keywords as writing constraints")
     .addIntegerOption((option) =>
       option
@@ -75,7 +75,7 @@ export const tag = generatedCommand(
 
 export const twist = generatedCommand(
   new SlashCommandBuilder()
-    .setName("twist")
+    .setName("art-write-twist")
     .setDescription("Inject an unexpected twist into a work in progress"),
   "twist",
   () =>
@@ -86,7 +86,7 @@ export const twist = generatedCommand(
 
 export const name = generatedCommand(
   new SlashCommandBuilder()
-    .setName("name")
+    .setName("art-both-name")
     .setDescription("Generate names or nicknames for a style")
     .addStringOption((option) =>
       option
@@ -119,20 +119,24 @@ export const name = generatedCommand(
       ),
 );
 
-export const antiArtBlockCommands = [
-  prompt,
-  tag,
-  twist,
-  name,
-  randomPrompt,
-  fanficPrompt,
-  twoCharPrompt,
-  RandomOCGenerator,
-  pose,
-  palette,
-  ocArtVibe,
-  drawThisInPalette,
-  emojiOC,
-  emojiPalette,
-  emojiScene,
+export const antiArtBlockSubcategories = [
+  {
+    name: "Writing",
+    emoji: "✍️",
+    commands: [prompt, tag, twist, randomPrompt, fanficPrompt],
+  },
+  {
+    name: "Visual art",
+    emoji: "🎨",
+    commands: [pose, palette, ocArtVibe, drawThisInPalette, emojiPalette],
+  },
+  {
+    name: "Both",
+    emoji: "🎨✍️",
+    commands: [name, twoCharPrompt, RandomOCGenerator, emojiOC, emojiScene],
+  },
 ];
+
+export const antiArtBlockCommands = antiArtBlockSubcategories.flatMap(
+  (subcategory) => subcategory.commands,
+);

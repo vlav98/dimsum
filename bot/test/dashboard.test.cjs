@@ -470,14 +470,25 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
     assert.ok(
       commands.some(
         (command) =>
-          command.name === "prompt" && command.category === "antiArtBlock",
+          command.name === "art-write-prompt" &&
+          command.category === "antiArtBlock",
       ),
     );
     const paletteCommand = commands.find(
-      (command) => command.name === "palette",
+      (command) => command.name === "art-draw-palette",
     );
     assert.equal(
-      commands.find((command) => command.name === "draw-this-in-palette")
+      commands.find((command) => command.name === "art-write-prompt")
+        .subcategory,
+      "Writing",
+    );
+    assert.equal(paletteCommand.subcategory, "Visual art");
+    assert.equal(
+      commands.find((command) => command.name === "art-both-ocgen").subcategory,
+      "Both",
+    );
+    assert.equal(
+      commands.find((command) => command.name === "art-draw-palette-challenge")
         .category,
       "antiArtBlock",
     );
@@ -491,15 +502,21 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
     );
     assert.ok(
       commands
-        .find((command) => command.name === "ocgen")
+        .find((command) => command.name === "art-both-ocgen")
         .options.some((option) => option.name === "random_hex"),
     );
-    for (const name of ["emoji-oc", "emoji-palette", "emoji-scene"])
+    for (const name of [
+      "art-both-emoji-oc",
+      "art-draw-emoji-palette",
+      "art-both-emoji-scene",
+    ])
       assert.equal(
         commands.find((command) => command.name === name).category,
         "antiArtBlock",
       );
-    const emojiOC = commands.find((command) => command.name === "emoji-oc");
+    const emojiOC = commands.find(
+      (command) => command.name === "art-both-emoji-oc",
+    );
     assert.deepEqual(
       emojiOC.options
         .find((option) => option.name === "genre")
@@ -528,6 +545,7 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
         (command) => command.name === "new-catalog-command",
       );
       assert.equal(added.category, group.name);
+      assert.equal(added.subcategory, "Other");
       assert.equal(added.options[0].name, "size");
       assert.equal(added.options[0].max_value, 8);
     } finally {

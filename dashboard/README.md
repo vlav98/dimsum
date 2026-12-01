@@ -38,12 +38,12 @@ Open a shared server to access its separate pages:
   Edited messages stay in their original channels. Existing assigned roles
   are not retroactively changed, and other members' old reactions are retained.
   **Community writing channel** selects the dedicated destination for
-  `/group-prompt`. Only managers can change it; select the disabled option and
+  `/community-write-group-prompt`. Only managers can change it; select the disabled option and
   save to stop community prompt posting. The bot needs View Channel, Send
   Messages, and Embed Links in the selected channel.
   **Automatic daily posts** schedules a story prompt or writing challenge
   in a chosen channel at a UTC time.
-  Under **antiArtBlock**, **Drawing challenges** lists active `/draw-this-in-palette` threads and lets
+  Under **antiArtBlock**, **Drawing challenges** lists active `/art-draw-palette-challenge` threads and lets
   managers edit deadlines, hide a reference, or end a challenge early. Completed
   challenges are recorded from this update onward. Participant counts include
   unique non-bot users with an attachment posted by the deadline; deleted

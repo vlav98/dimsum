@@ -17,7 +17,7 @@ import { savePromptButton } from "../../../components/common/promptButtons/promp
 
 export const challenge = generatedCommand(
   new SlashCommandBuilder()
-    .setName("challenge")
+    .setName("community-write-challenge")
     .setDescription("Try a fresh micro-writing challenge"),
   "challenge",
   () =>
@@ -28,7 +28,7 @@ export const challenge = generatedCommand(
 
 export const daily = generatedCommand(
   new SlashCommandBuilder()
-    .setName("daily")
+    .setName("community-write-daily")
     .setDescription(
       "Today's shared writing challenge (resets at midnight UTC)",
     ),
@@ -48,7 +48,7 @@ export const daily = generatedCommand(
 
 export const groupPrompt: Command = {
   data: new SlashCommandBuilder()
-    .setName("group-prompt")
+    .setName("community-write-group-prompt")
     .setDescription(
       "Post a shared story starter in this server's configured writing channel",
     )
@@ -56,7 +56,7 @@ export const groupPrompt: Command = {
   run: async (interaction) => {
     if (!interaction.guildId) {
       await interaction.reply({
-        content: "Use /group-prompt in a server.",
+        content: "Use /community-write-group-prompt in a server.",
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -66,7 +66,7 @@ export const groupPrompt: Command = {
       const channelId = await getWritingChannel(interaction.guildId);
       if (!channelId) {
         await interaction.editReply(
-          "Ask a server manager to set a dedicated channel using /writing-channel or the dashboard.",
+          "Ask a server manager to set a dedicated channel using /admin-config-writing-channel or the dashboard.",
         );
         return;
       }

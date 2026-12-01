@@ -4,7 +4,7 @@ import { fetchPoseReference } from "../../../features/community/unsplash";
 
 export const pose: Command = {
   data: new SlashCommandBuilder()
-    .setName("pose")
+    .setName("art-draw-pose")
     .setDescription("Get a random pose photo for drawing reference"),
   async run(interaction) {
     const apiKey = process.env.UNSPLASH_ACCESS_KEY;

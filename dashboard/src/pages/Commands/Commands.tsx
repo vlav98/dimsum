@@ -65,22 +65,23 @@ export default function Commands({
       >
         <Feedback error={error} />
         <div className="feature-grid">
-          {hasCommand('draw-this-in-palette') && (
+          {hasCommand('art-draw-palette-challenge') && (
             <ArtChallenges guildId={guild.id} />
           )}
-          {hasCommand('daily') && (
+          {hasCommand('community-write-daily') && (
             <DailyPostSettings
               guildId={guild.id}
               channels={details.writing.channels}
             />
           )}
-          {(hasCommand('group-prompt') || hasCommand('writing-channel')) && (
+          {(hasCommand('community-write-group-prompt') ||
+            hasCommand('admin-config-writing-channel')) && (
             <WritingChannelSettings
               settings={details.writing}
               model={writing}
             />
           )}
-          {hasCommand('reactionroles') && (
+          {hasCommand('admin-config-reactionroles') && (
             <ReactionRoles details={details} editor={editor} />
           )}
         </div>

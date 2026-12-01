@@ -104,14 +104,14 @@ function createPromptCommand(
 }
 
 export const randomPrompt = createPromptCommand(
-  "randomprompt",
+  "art-write-randomprompt",
   "Generates a random prompt",
   "Random Prompt Generator",
   "random",
 );
 
 export const fanficPrompt = createPromptCommand(
-  "fanficprompt",
+  "art-write-fanficprompt",
   "Generates a fanfic prompt with AO3-style tags",
   "Random Fanfic Prompt Generator",
   "fanfic",

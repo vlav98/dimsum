@@ -1,6 +1,6 @@
 import type { DashboardData, User } from '../../types/dashboard';
 import ContentCard from '../../components/common/ContentCard/ContentCard';
-import CommandList from '../../components/common/CommandList/CommandList';
+import CommandSections from '../../components/common/CommandSections/CommandSections';
 import './Overview.css';
 
 function formatUptime(uptimeMs: number | null) {
@@ -83,7 +83,7 @@ export default function Overview({
         {categories.map((category) => (
           <div key={category} className="command-group">
             <h3>{category}</h3>
-            <CommandList
+            <CommandSections
               commands={dashboard.commands.filter(
                 (command) => (command.category ?? 'Utilities') === category,
               )}

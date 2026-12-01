@@ -52,7 +52,7 @@ export async function adoptOC(
     return;
   }
   await interaction.editReply(
-    "OC adopted! Find its sheet with /savedprompts kind:oc or in your dashboard library.",
+    "OC adopted! Find its sheet with /library-prompt-saved kind:oc or in your dashboard library.",
   );
   try {
     await interaction.message.edit({

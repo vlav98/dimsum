@@ -161,19 +161,21 @@ export function mockDashboard(hasManagedServers = true) {
       ],
       '/api/commands': [
         {
-          name: 'reactionroles',
+          name: 'admin-config-reactionroles',
           description: 'Create a reaction-role message',
           category: 'Administration & utilities',
         },
         {
-          name: 'prompt',
+          name: 'art-write-prompt',
           description: 'Generate a story starter',
           category: 'antiArtBlock',
+          subcategory: 'Writing',
         },
         {
-          name: 'palette',
+          name: 'art-draw-palette',
           description: 'Generate a harmonious color palette',
           category: 'antiArtBlock',
+          subcategory: 'Visual art',
           options: [
             {
               name: 'count',
@@ -185,25 +187,33 @@ export function mockDashboard(hasManagedServers = true) {
           ],
         },
         {
-          name: 'oc-art-vibe',
+          name: 'art-draw-oc-vibe',
           description: 'Generate an OC concept, palette, and color script',
           category: 'antiArtBlock',
+          subcategory: 'Visual art',
           options: [],
         },
         {
-          name: 'daily',
+          name: 'art-both-ocgen',
+          description: 'Generate an original character',
+          category: 'antiArtBlock',
+          subcategory: 'Both',
+        },
+        {
+          name: 'community-write-daily',
           description: 'Daily challenge',
           category: 'Productivity & sharing',
         },
         {
-          name: 'group-prompt',
+          name: 'community-write-group-prompt',
           description: 'Post a group prompt',
           category: 'Productivity & sharing',
         },
         {
-          name: 'draw-this-in-palette',
+          name: 'art-draw-palette-challenge',
           description: 'Start a timed community drawing challenge in a thread',
           category: 'antiArtBlock',
+          subcategory: 'Visual art',
           options: [
             {
               name: 'view_minutes',

@@ -9,6 +9,7 @@ const {
   ChannelType,
   PermissionsBitField,
   PermissionFlagsBits,
+  SlashCommandBuilder,
 } = require("discord.js");
 const { CommandList, CommandGroups } = require("../src/commands");
 const { onInteraction } = require("../src/events/onInteraction");
@@ -126,16 +127,20 @@ test("story filters affect scenarios and OC sections keep the requested traits",
 
 test("new generators return saveable results and themed help fits Discord limits", async () => {
   for (const [command, options, kind] of [
-    ["prompt", { universe: "fantasy" }, "prompt"],
-    ["ocgen", { section: "background" }, "oc"],
-    ["tag", { count: 5 }, "tag"],
-    ["twist", {}, "twist"],
-    ["name", { style: "mysterious", count: 5, nickname: true }, "name"],
-    ["challenge", {}, "challenge"],
-    ["daily", {}, "challenge"],
-    ["roulette", {}, "roulette"],
+    ["art-write-prompt", { universe: "fantasy" }, "prompt"],
+    ["art-both-ocgen", { section: "background" }, "oc"],
+    ["art-write-tag", { count: 5 }, "tag"],
+    ["art-write-twist", {}, "twist"],
     [
-      "oc-duel",
+      "art-both-name",
+      { style: "mysterious", count: 5, nickname: true },
+      "name",
+    ],
+    ["community-write-challenge", {}, "challenge"],
+    ["community-write-daily", {}, "challenge"],
+    ["game-write-roulette", {}, "roulette"],
+    [
+      "game-oc-duel",
       {
         first: "Aster the gardener",
         second: "Vale the archivist",
@@ -143,7 +148,7 @@ test("new generators return saveable results and themed help fits Discord limits
       },
       "matchup",
     ],
-    ["matchup", {}, "matchup"],
+    ["game-oc-matchup", {}, "matchup"],
   ]) {
     const response = await invoke(command, options);
     assert.ok(response.embeds[0].toJSON().title);
@@ -151,12 +156,12 @@ test("new generators return saveable results and themed help fits Discord limits
       response.components[0].toJSON().components[0].custom_id,
       `save-generated-prompt:${kind}`,
     );
-    if (command === "tag")
+    if (command === "art-write-tag")
       assert.equal(
         new Set(response.embeds[0].toJSON().description.split("\n")).size,
         5,
       );
-    if (command === "oc-duel") {
+    if (command === "game-oc-duel") {
       const embed = response.embeds[0].toJSON();
       assert.equal(embed.fields[0].value, options.first);
       assert.equal(embed.fields[1].value, options.second);
@@ -169,7 +174,7 @@ test("new generators return saveable results and themed help fits Discord limits
     new Set(commands.map((command) => command.name)).size,
     commands.length,
   );
-  for (const name of ["oc-duel", "matchup"]) {
+  for (const name of ["game-oc-duel", "game-oc-matchup"]) {
     const options = commands.find((command) => command.name === name).options;
     for (const optionName of ["first", "second"]) {
       assert.equal(
@@ -184,10 +189,94 @@ test("new generators return saveable results and themed help fits Discord limits
   );
   const help = (await invoke("help")).embeds[0].toJSON();
   assert.ok(help.fields.every((field) => field.value.length <= 1024));
+  assert.ok(help.fields.length <= 25);
+  assert.ok(
+    help.title.length +
+      help.description.length +
+      help.footer.text.length +
+      help.fields.reduce(
+        (sum, field) => sum + field.name.length + field.value.length,
+        0,
+      ) <=
+      6000,
+  );
+  const sections = new Map(
+    help.fields.map((field) => [field.name, field.value.split("\n")]),
+  );
+  for (const [section, emoji, names] of [
+    [
+      "Writing",
+      "✍️",
+      [
+        "art-write-prompt",
+        "art-write-tag",
+        "art-write-twist",
+        "art-write-fanficprompt",
+      ],
+    ],
+    [
+      "Visual art",
+      "🎨",
+      [
+        "art-draw-pose",
+        "art-draw-palette",
+        "art-draw-palette-challenge",
+        "art-draw-emoji-palette",
+      ],
+    ],
+    [
+      "Both",
+      "🎨✍️",
+      [
+        "art-both-name",
+        "art-both-otpprompt",
+        "art-both-ocgen",
+        "art-both-emoji-oc",
+        "art-both-emoji-scene",
+      ],
+    ],
+  ]) {
+    const sectionEntry = [...sections].find(([name]) =>
+      name.endsWith(`antiArtBlock · ${section}`),
+    );
+    assert.ok(sectionEntry?.[0].startsWith(emoji));
+    const lines = sectionEntry[1];
+    assert.ok(lines, `Missing ${section} section`);
+    for (const name of names)
+      assert.ok(lines.some((line) => line.startsWith(`/${name} — `)));
+  }
+  for (const command of CommandList) {
+    const lines = help.fields.flatMap((field) => field.value.split("\n"));
+    assert.equal(
+      lines.filter((line) => line.startsWith(`/${command.data.name} — `))
+        .length,
+      1,
+      `/${command.data.name} should appear exactly once`,
+    );
+  }
   assert.match(
     help.fields.map((field) => field.value).join("\n"),
-    /\/writing-channel/,
+    /\/admin-config-writing-channel/,
   );
+});
+
+test("help includes newly registered commands without a subcategory", async () => {
+  const group = CommandGroups.find((entry) => entry.name === "antiArtBlock");
+  group.commands.push({
+    data: new SlashCommandBuilder()
+      .setName("new-catalog-command")
+      .setDescription("A newly registered command"),
+    run: async () => {},
+  });
+  try {
+    const help = (await invoke("help")).embeds[0].toJSON();
+    const other = help.fields.find((field) =>
+      field.name.endsWith("antiArtBlock · Other"),
+    );
+    assert.match(other.value, /\/new-catalog-command/);
+  } finally {
+    group.commands.pop();
+  }
 });
 
 test("daily challenges are stable throughout a UTC day and change at its boundary", () => {
@@ -264,7 +353,7 @@ test("concurrent adoption claims remain exclusive after save deletion", async ()
       (await storage.claimAdoption("offer", "guild", user(loser))).status,
       "already-claimed",
     );
-    const response = await invoke("savedprompts", { kind: "tag" });
+    const response = await invoke("library-prompt-saved", { kind: "tag" });
     assert.ok(response.components.length <= 5);
     assert.ok(
       response.components.every((row) => row.toJSON().components.length <= 5),
@@ -274,7 +363,7 @@ test("concurrent adoption claims remain exclusive after save deletion", async ()
         .flatMap((row) => row.toJSON().components)
         .some((button) => button.custom_id.includes(":filter:writer:tag:")),
     );
-    const tag = await invoke("tag", { count: 2 });
+    const tag = await invoke("art-write-tag", { count: 2 });
     await onInteraction({
       customId: "save-generated-prompt:tag",
       isAutocomplete: () => false,
@@ -297,7 +386,7 @@ test("concurrent adoption claims remain exclusive after save deletion", async ()
 test("adoption button routing saves the offered sheet and disables further public claims", async () => {
   await withStore(async () => {
     const response = await invoke(
-      "adopt",
+      "library-oc-adopt",
       { style: "fantasy" },
       {
         guildId: "guild",
@@ -367,7 +456,7 @@ test("saved OC autocomplete only offers the caller's OCs and adoption copies the
     let choices;
     await onInteraction({
       isAutocomplete: () => true,
-      commandName: "adopt",
+      commandName: "library-oc-adopt",
       options: { getFocused: () => "aurora" },
       user: { id: "owner" },
       respond: async (value) => {
@@ -382,7 +471,7 @@ test("saved OC autocomplete only offers the caller's OCs and adoption copies the
     let duelChoices;
     await onInteraction({
       isAutocomplete: () => true,
-      commandName: "oc-duel",
+      commandName: "game-oc-duel",
       options: { getFocused: () => "aurora" },
       user: { id: "owner" },
       respond: async (value) => {
@@ -395,7 +484,7 @@ test("saved OC autocomplete only offers the caller's OCs and adoption copies the
     );
 
     const inaccessible = await invoke(
-      "adopt",
+      "library-oc-adopt",
       { saved_oc: "owner:saved-oc" },
       {
         user: { id: "someone-else", username: "someone-else" },
@@ -406,7 +495,7 @@ test("saved OC autocomplete only offers the caller's OCs and adoption copies the
     assert.match(inaccessible, /could not be found in your library/);
 
     const inaccessibleDuel = await invoke(
-      "oc-duel",
+      "game-oc-duel",
       { first: "saved-oc:someone-else:private-oc" },
       {
         user: { id: "owner", username: "owner", globalName: "Owner" },
@@ -415,7 +504,7 @@ test("saved OC autocomplete only offers the caller's OCs and adoption copies the
     assert.match(inaccessibleDuel, /could not be found in your library/);
 
     const duel = await invoke(
-      "oc-duel",
+      "game-oc-duel",
       {
         first: "saved-oc:owner:saved-oc",
         second: "A rival with a paper map",
@@ -433,7 +522,7 @@ test("saved OC autocomplete only offers the caller's OCs and adoption copies the
     assert.equal(duelFields["Second OC"], "A rival with a paper map");
 
     const response = await invoke(
-      "adopt",
+      "library-oc-adopt",
       { saved_oc: "owner:saved-oc" },
       {
         user: { id: "owner", username: "owner", globalName: "Owner" },
@@ -521,19 +610,19 @@ test("community prompts require manager configuration and respect posting-channe
       memberPermissions: new PermissionsBitField(0n),
     };
     assert.match(
-      await invoke("group-prompt", {}, context),
+      await invoke("community-write-group-prompt", {}, context),
       /dedicated channel/,
     );
     assert.equal(posted, undefined);
     const denied = await invoke(
-      "writing-channel",
+      "admin-config-writing-channel",
       { channel: "writing" },
       context,
     );
     assert.match(denied.content, /Manage Server/);
     assert.equal(await storage.getWritingChannel("guild"), null);
     await invoke(
-      "writing-channel",
+      "admin-config-writing-channel",
       { channel: "writing" },
       {
         ...context,
@@ -543,11 +632,14 @@ test("community prompts require manager configuration and respect posting-channe
       },
     );
     assert.equal(await storage.getWritingChannel("guild"), "writing");
-    assert.match(await invoke("group-prompt", {}, context), /need access/);
+    assert.match(
+      await invoke("community-write-group-prompt", {}, context),
+      /need access/,
+    );
     assert.equal(posted, undefined);
     canPost = true;
     assert.match(
-      await invoke("group-prompt", {}, context),
+      await invoke("community-write-group-prompt", {}, context),
       /Community prompt posted/,
     );
     assert.equal(

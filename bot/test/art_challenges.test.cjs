@@ -17,7 +17,9 @@ const storage = require("../src/storage");
 const { setupTestDatabase } = require("./testDatabase.cjs");
 
 test("OC art vibe includes a concept, palette and usable color script", async () => {
-  const command = CommandList.find((item) => item.data.name === "oc-art-vibe");
+  const command = CommandList.find(
+    (item) => item.data.name === "art-draw-oc-vibe",
+  );
   assert.ok(command);
   let reply;
   await command.run({
@@ -137,7 +139,7 @@ test("drawing challenge persists its deadlines and hides only the reference", as
     },
   };
   const command = CommandList.find(
-    (item) => item.data.name === "draw-this-in-palette",
+    (item) => item.data.name === "art-draw-palette-challenge",
   );
   assert.ok(command);
   await command.run(interaction);
@@ -428,7 +430,7 @@ test("drawing challenge persists its deadlines and hides only the reference", as
 
 test("drawing challenge rejects unsupported channels and missing permissions", async () => {
   const command = CommandList.find(
-    (item) => item.data.name === "draw-this-in-palette",
+    (item) => item.data.name === "art-draw-palette-challenge",
   );
   let response;
   const interaction = {

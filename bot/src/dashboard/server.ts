@@ -10,7 +10,7 @@ import express, {
 import session from "express-session";
 import { ChannelType, Client, PermissionFlagsBits } from "discord.js";
 import { DashboardSessionStore } from "./sessionStore";
-import { CommandGroups } from "../commands";
+import { CommandGroups, getCommandSections } from "../commands";
 import {
   CommunitySetupError,
   listWritingChannels,
@@ -624,15 +624,18 @@ export async function startDashboardServer(
   app.get("/api/commands", requireLogin, (_req, res) => {
     res.json(
       CommandGroups.flatMap((group) =>
-        group.commands.map(({ data }) => {
-          const definition = data.toJSON();
-          return {
-            name: definition.name,
-            description: definition.description,
-            category: group.name,
-            options: definition.options ?? [],
-          };
-        }),
+        getCommandSections(group).flatMap((section) =>
+          section.commands.map(({ data }) => {
+            const definition = data.toJSON();
+            return {
+              name: definition.name,
+              description: definition.description,
+              category: group.name,
+              subcategory: section.name,
+              options: definition.options ?? [],
+            };
+          }),
+        ),
       ),
     );
   });

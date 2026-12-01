@@ -46,7 +46,7 @@ test("emoji scene includes a concrete setting, weather, and focal object", async
   t.mock.method(Math, "random", () => 0);
   const scene = generateEmojiScene();
   const command = CommandList.find(
-    (entry) => entry.data.name === "emoji-scene",
+    (entry) => entry.data.name === "art-both-emoji-scene",
   );
   let response;
   await command.run({
@@ -64,7 +64,7 @@ test("emoji scene includes a concrete setting, weather, and focal object", async
 test("emoji palette provides a matching image and distinguishes main and accent colors", async (t) => {
   const random = t.mock.method(Math, "random", () => 0);
   const command = CommandList.find(
-    (entry) => entry.data.name === "emoji-palette",
+    (entry) => entry.data.name === "art-draw-emoji-palette",
   );
   for (const [index, palette] of emojiPalettes.entries()) {
     random.mock.mockImplementation(() => (index + 0.1) / emojiPalettes.length);
@@ -95,10 +95,14 @@ test("emoji palette provides a matching image and distinguishes main and accent 
 
 test("all emoji commands are registered in antiArtBlock and OC options are exposed", async () => {
   const group = CommandGroups.find((entry) => entry.name === "antiArtBlock");
-  for (const name of ["emoji-oc", "emoji-palette", "emoji-scene"])
+  for (const name of [
+    "art-both-emoji-oc",
+    "art-draw-emoji-palette",
+    "art-both-emoji-scene",
+  ])
     assert.ok(group.commands.some((command) => command.data.name === name));
   const command = group.commands.find(
-    (entry) => entry.data.name === "emoji-oc",
+    (entry) => entry.data.name === "art-both-emoji-oc",
   );
   const options = command.data.toJSON().options;
   assert.deepEqual(

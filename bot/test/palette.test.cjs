@@ -35,7 +35,9 @@ test("palettes have the requested number of distinct colors for each harmony", (
 });
 
 test("/palette responds with matching swatches and hex codes", async (t) => {
-  const command = CommandList.find((entry) => entry.data.name === "palette");
+  const command = CommandList.find(
+    (entry) => entry.data.name === "art-draw-palette",
+  );
   assert.ok(command);
   const option = command.data.toJSON().options[0];
   assert.equal(option.min_value, 2);
@@ -78,7 +80,9 @@ test("/palette responds with matching swatches and hex codes", async (t) => {
 });
 
 test("selected harmonies are honored and expand two-color requests when necessary", async (t) => {
-  const command = CommandList.find((entry) => entry.data.name === "palette");
+  const command = CommandList.find(
+    (entry) => entry.data.name === "art-draw-palette",
+  );
   const harmonies = command.data
     .toJSON()
     .options.find((option) => option.name === "harmony");
@@ -116,7 +120,9 @@ test("selected harmonies are honored and expand two-color requests when necessar
 });
 
 test("random palette size respects the selected harmony", async (t) => {
-  const command = CommandList.find((entry) => entry.data.name === "palette");
+  const command = CommandList.find(
+    (entry) => entry.data.name === "art-draw-palette",
+  );
   const random = t.mock.method(Math, "random", () => 0);
   for (const [value, expected] of [
     [0, 3],

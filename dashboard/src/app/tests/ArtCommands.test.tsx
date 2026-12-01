@@ -17,12 +17,12 @@ test('art commands and options are shown from the catalog', async () => {
   render(<App />);
   await user.click(await screen.findByRole('tab', { name: 'antiArtBlock' }));
   const panel = await screen.findByRole('tabpanel');
-  expect(within(panel).getByText('/oc-art-vibe')).toBeInTheDocument();
-  await user.click(within(panel).getByText('Options for /palette'));
+  expect(within(panel).getByText('/art-draw-oc-vibe')).toBeInTheDocument();
+  await user.click(within(panel).getByText('Options for /art-draw-palette'));
   expect(within(panel).getByText('count')).toBeInTheDocument();
   expect(within(panel).getByText('Range: 2–8')).toBeInTheDocument();
   await user.click(
-    within(panel).getByText('Options for /draw-this-in-palette'),
+    within(panel).getByText('Options for /art-draw-palette-challenge'),
   );
   expect(within(panel).getByText('view_minutes')).toBeInTheDocument();
   expect(within(panel).getByText('submit_minutes')).toBeInTheDocument();
@@ -32,12 +32,12 @@ test('art commands and options are shown from the catalog', async () => {
   expect(
     within(panel)
       .getByRole('heading', { name: 'Drawing challenges' })
-      .compareDocumentPosition(within(panel).getByText('/oc-art-vibe')) &
+      .compareDocumentPosition(within(panel).getByText('/art-draw-oc-vibe')) &
       Node.DOCUMENT_POSITION_FOLLOWING,
   ).toBeTruthy();
   await user.click(screen.getByRole('tab', { name: 'Productivity & sharing' }));
   expect(
-    within(panel).queryByText('/draw-this-in-palette'),
+    within(panel).queryByText('/art-draw-palette-challenge'),
   ).not.toBeInTheDocument();
   expect(
     within(panel).queryByRole('heading', { name: 'Drawing challenges' }),

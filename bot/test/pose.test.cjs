@@ -7,7 +7,9 @@ require("tsconfig-paths/register");
 const { CommandList } = require("../src/commands");
 
 test("/pose displays an Unsplash photo and handles unavailable results", async (t) => {
-  const command = CommandList.find((entry) => entry.data.name === "pose");
+  const command = CommandList.find(
+    (entry) => entry.data.name === "art-draw-pose",
+  );
   assert.ok(command);
   const previousKey = process.env.UNSPLASH_ACCESS_KEY;
   const previousFetch = global.fetch;

@@ -25,6 +25,7 @@ export type DashboardData = {
     name: string;
     description: string;
     category?: string;
+    subcategory?: string;
     options?: CommandOption[];
   }[];
 };

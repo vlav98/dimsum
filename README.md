@@ -62,45 +62,46 @@ See the workspace READMEs for details.
 
 ## Writing and community commands
 
-Use `/help` to browse the themed command catalog. Existing commands such as
-`/ocgen`, `/randomprompt`, `/fanficprompt`, and `/otpprompt` remain available.
+Use `/help` to browse the themed command catalog. Slash commands use
+lowercase category and subcategory prefixes; previous unprefixed names are no
+longer registered.
 
 | Theme | Commands |
 | --- | --- |
-| antiArtBlock | `/prompt`, `/ocgen`, `/tag`, `/twist`, `/name`, `/pose`, `/palette`, `/oc-art-vibe`, `/draw-this-in-palette`, `/emoji-oc`, `/emoji-palette`, `/emoji-scene` |
-| Productivity and sharing | `/challenge`, `/daily`, `/group-prompt` |
-| Server games | `/oc-duel` (alias `/matchup`), `/roulette` |
-| Personal creations | `/adopt`, `/savedprompts` |
+| antiArtBlock | `/art-write-prompt`, `/art-both-ocgen`, `/art-write-tag`, `/art-write-twist`, `/art-both-name`, `/art-draw-pose`, `/art-draw-palette`, `/art-draw-oc-vibe`, `/art-draw-palette-challenge`, `/art-both-emoji-oc`, `/art-draw-emoji-palette`, `/art-both-emoji-scene` |
+| Productivity and sharing | `/community-write-challenge`, `/community-write-daily`, `/community-write-group-prompt` |
+| Server games | `/game-oc-duel` (alias `/game-oc-matchup`), `/game-write-roulette` |
+| Personal creations | `/library-oc-adopt`, `/library-prompt-saved` |
 
 Generators use curated local lists, with no external AI or AO3 connection.
-`/daily` is shared for the UTC day. Managers can separately enable automatic
+`/community-write-daily` is shared for the UTC day. Managers can separately enable automatic
 daily posts in the dashboard.
-`/pose` retrieves a random drawing reference from Unsplash and requires an
+`/art-draw-pose` retrieves a random drawing reference from Unsplash and requires an
 `UNSPLASH_ACCESS_KEY` in `bot/.env`; get one from [Unsplash](https://unsplash.com/developers).
 Its strict content filter cannot guarantee non-nude or AI-free results.
-`/palette` generates a color-harmony palette locally; choose a `harmony` and
+`/art-draw-palette` generates a color-harmony palette locally; choose a `harmony` and
 set `count` from 2 to 8 or leave either random. Harmonies needing three colors
 expand two-color requests to three.
-`/ocgen random_hex:true` generates hex codes for unspecified hair and eye colors.
-`/oc-art-vibe` combines an OC concept with a palette and color-use suggestions.
-`/emoji-oc`, `/emoji-palette`, and `/emoji-scene` provide curated emoji-based
+`/art-both-ocgen random_hex:true` generates hex codes for unspecified hair and eye colors.
+`/art-draw-oc-vibe` combines an OC concept with a palette and color-use suggestions.
+`/art-both-emoji-oc`, `/art-draw-emoji-palette`, and `/art-both-emoji-scene` provide curated emoji-based
 character, color, and composition challenges.
-`/draw-this-in-palette` starts a shared timed drawing challenge in a thread;
+`/art-draw-palette-challenge` starts a shared timed drawing challenge in a thread;
 see the [command reference](bot/README.md#drawing-challenges) for timing,
 permissions, and reference-image limitations.
-`/adopt` creates a first-claim-wins OC offer and saves the claimed sheet in its
-owner's library. `/group-prompt` needs a dedicated channel set by a manager
-with `/writing-channel channel:#writing` or **Commands → Productivity & sharing
+`/library-oc-adopt` creates a first-claim-wins OC offer and saves the claimed sheet in its
+owner's library. `/community-write-group-prompt` needs a dedicated channel set by a manager
+with `/admin-config-writing-channel channel:#writing` or **Commands → Productivity & sharing
 → Community writing channel** in the dashboard. The bot needs View Channel, Send Messages,
 and Embed Links there. See [the command reference](bot/README.md#writing-tools)
 for options and examples.
 
-`/ocgen` accepts optional name, gender, sexuality, species, hair/eye color,
+`/art-both-ocgen` accepts optional name, gender, sexuality, species, hair/eye color,
 hair length, life status, and heterochromia overrides; blank properties are
 randomized. Leave `style` and `section` blank for a quick random OC, or set
 either to generate a styled character sheet. Set `omit:true` to open the
 private multi-select panel and choose properties to leave out before
-generating. `/adopt saved_oc:<your character>` lets you offer one of your saved
+generating. `/library-oc-adopt saved_oc:<your character>` lets you offer one of your saved
 OCs to the server. Adoption creates a separate copy for the claimant and
 leaves your saved original untouched.
 
@@ -161,7 +162,7 @@ offers default and server emojis, and also accepts Unicode or `:emoji_name:`
 codes. Editing a message keeps it in its original channel. The bot needs
 Manage Roles, access to the selected text channel, and a role hierarchy above
 the roles being offered. Editing also needs Read Message History.
-The `/reactionroles` slash command provides the same
+The `/admin-config-reactionroles` slash command provides the same
 message-creation feature inside Discord. The bot adds a role when a member
 reacts and removes it when they remove their reaction.
 
@@ -172,7 +173,7 @@ tabs, both with type filters and deletion controls. Managers may delete any
 save originating in that server; users may delete their own saves. DM saves
 remain private and are available through **My saved prompts** in the main
 navigation. OC generator results can also be saved. In Discord, use
-`/savedprompts` to browse your saves, with optional `kind` and `page` filters;
+`/library-prompt-saved` to browse your saves, with optional `kind` and `page` filters;
 the private browser shows one prompt per page, with type-filter buttons,
 **Previous**/**Next** navigation, and **Delete** to remove your current save.
 Deleting a save leaves the original generated message intact.

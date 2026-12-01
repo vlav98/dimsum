@@ -15,11 +15,11 @@ import {
 
 export const onInteraction = async (interaction: Interaction) => {
   if (interaction.isAutocomplete()) {
-    if (interaction.commandName === "adopt") {
+    if (interaction.commandName === "library-oc-adopt") {
       await autocompleteSavedOC(interaction);
     } else if (
-      interaction.commandName === "oc-duel" ||
-      interaction.commandName === "matchup"
+      interaction.commandName === "game-oc-duel" ||
+      interaction.commandName === "game-oc-matchup"
     ) {
       await autocompleteSavedOC(interaction, "saved-oc:");
     } else {
