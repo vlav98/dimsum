@@ -243,6 +243,24 @@ test("saved prompt buttons filter, paginate, and delete only the owner's saved c
     assert.ok(buttons().every((entry) => entry.custom_id.length <= 100));
     assert.ok(!buttons().some((entry) => entry.label.startsWith("Open")));
 
+    let frenchResponse;
+    await savedPrompts.run({
+      locale: "fr",
+      user: { id: "owner" },
+      options: { getString: () => "oc", getInteger: () => 1 },
+      deferReply: async () => {},
+      editReply: async (reply) => {
+        frenchResponse = reply;
+      },
+    });
+    assert.equal(frenchResponse.embeds[0].toJSON().description, "Newer OC");
+    assert.match(frenchResponse.embeds[0].toJSON().title, /Idées enregistrées/);
+    assert.ok(
+      frenchResponse.components
+        .flatMap((row) => row.toJSON().components)
+        .some((entry) => entry.label === "Supprimer"),
+    );
+
     const click = async (customId, userId = "owner") => {
       await onInteraction({
         customId,

@@ -11,14 +11,11 @@ import {
 } from "discord.js";
 import { catalogue } from "./catalogue";
 import {
-  choiceFrench,
   groupFrench,
   helpFrench,
   numberedOptionsFrench,
   optionDescriptionsFrench,
-  optionFrench,
   rootFrench,
-  subcommandFrench,
 } from "../../i18n/locales/fr-commands";
 import {
   groupDescriptions,
@@ -38,8 +35,8 @@ export function getRegistrationCommandData() {
       root = {
         name: rootName,
         description: rootDescriptions[rootName],
-        name_localizations: { fr: rootFrench[rootName][0] },
-        description_localizations: { fr: rootFrench[rootName][1] },
+        name_localizations: null,
+        description_localizations: { fr: rootFrench[rootName] },
         options: [],
         ...(rootName === "admin"
           ? {
@@ -59,8 +56,8 @@ export function getRegistrationCommandData() {
         type: ApplicationCommandOptionType.SubcommandGroup,
         name: groupName,
         description: groupDescriptions[groupName],
-        name_localizations: { fr: groupFrench[groupName][0] },
-        description_localizations: { fr: groupFrench[groupName][1] },
+        name_localizations: null,
+        description_localizations: { fr: groupFrench[groupName] },
         options: [],
       };
       groups.set(key, group);
@@ -71,7 +68,7 @@ export function getRegistrationCommandData() {
       type: ApplicationCommandOptionType.Subcommand,
       name: subcommandName,
       description: original.description,
-      name_localizations: { fr: subcommandFrench[subcommandName] },
+      name_localizations: null,
       description_localizations: { fr: entry.french },
       options: (original.options ?? []).map(localizeOption),
     };
@@ -83,7 +80,7 @@ export function getRegistrationCommandData() {
     ...roots.values(),
     {
       ...help.data.toJSON(),
-      name_localizations: { fr: helpFrench.name },
+      name_localizations: null,
       description_localizations: { fr: helpFrench.description },
     },
   ];
@@ -103,34 +100,26 @@ function localizeOption(
       ? numberedOptionsFrench.emoji
       : numberedOptionsFrench.role
     : undefined;
-  const name =
-    numbered && numberedTranslation
-      ? `${numberedTranslation.name}_${numbered[2]}`
-      : optionFrench[option.name];
   const description =
     numbered && numberedTranslation
       ? `${numberedTranslation.description} ${numberedOptionsFrench.association} ${numbered[2]}`
       : optionDescriptionsFrench[option.description];
-  if (!name || !description)
+  if (!description)
     throw new Error(
       `Missing French option translation: ${option.name} (${option.description})`,
     );
   const localized = {
     ...option,
-    name_localizations: { fr: name },
+    name_localizations: null,
     description_localizations: { fr: description },
   };
   if ("choices" in localized && localized.choices) {
     return {
       ...localized,
-      choices: localized.choices.map((choice) => {
-        const french =
-          choiceFrench[choice.name] ??
-          (/^\d+$/.test(choice.name) ? choice.name : undefined);
-        if (!french)
-          throw new Error(`Missing French choice translation: ${choice.name}`);
-        return { ...choice, name_localizations: { fr: french } };
-      }),
+      choices: localized.choices.map((choice) => ({
+        ...choice,
+        name_localizations: null,
+      })),
     } as APIApplicationCommandBasicOption;
   }
   return localized;
@@ -166,8 +155,8 @@ export function getDashboardCatalogue(locale: "en-US" | "fr") {
         subcommand.description,
         subcommand.description_localizations,
       ),
-      category: localized(root.name, root.name_localizations),
-      subcategory: localized(group.name, group.name_localizations),
+      category: root.name,
+      subcategory: group.name,
       options: (subcommand.options ?? []).map((option) => ({
         ...option,
         name: localized(option.name, option.name_localizations),
@@ -192,8 +181,8 @@ export function getDashboardCatalogue(locale: "en-US" | "fr") {
     id: "help",
     name: localized(help.name, help.name_localizations),
     description: localized(help.description, help.description_localizations),
-    category: localized("utility", { fr: rootFrench.utility[0] }),
-    subcategory: localized("fun", { fr: groupFrench.fun[0] }),
+    category: "utility",
+    subcategory: "fun",
     options: [],
   });
   return result;

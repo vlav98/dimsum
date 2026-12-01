@@ -15,7 +15,7 @@ export default function ArtChallenges({ guildId }: { guildId: string }) {
     <ContentCard className="feature-card">
       <h2>Drawing challenges</h2>
       <p className="form-description">
-        Start challenges with /art-draw-palette-challenge in Discord. Ending
+        Start challenges with /art draw palettechallenge in Discord. Ending
         early announces the deadline; it does not lock the thread. Saved images
         cannot be recalled.
       </p>

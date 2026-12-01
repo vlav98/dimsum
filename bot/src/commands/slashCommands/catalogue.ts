@@ -1,38 +1,132 @@
 import { CommandList } from "./index";
 import type { Command } from "../../interfaces/Command";
 import { commandDescriptionsFrench } from "../../i18n/locales/fr-commands";
+import { help } from "./administrationAndUtilities/help";
+import { Hello } from "./administrationAndUtilities/hello";
+import { react } from "./administrationAndUtilities/react";
+import { reactionRoles } from "./administrationAndUtilities/reactionRoles";
+import { writingChannelCommand } from "./administrationAndUtilities/writingChannel";
+import { prompt, tag, twist, name } from "./antiArtBlock";
+import { RandomOCGenerator } from "./antiArtBlock/ocGenerator/randomOCGenerator";
+import { randomPrompt, fanficPrompt } from "./antiArtBlock/randomPrompt";
+import { twoCharPrompt } from "./antiArtBlock/twoCharPrompt";
+import { pose } from "./antiArtBlock/pose";
+import { palette } from "./antiArtBlock/palette";
+import { ocArtVibe } from "./antiArtBlock/ocArtVibe";
+import { drawThisInPalette } from "./antiArtBlock/drawThisInPalette";
+import { emojiOC, emojiPalette, emojiScene } from "./antiArtBlock/emojiArt";
+import { challenge, daily, groupPrompt } from "./productivityAndSharing";
+import { ocDuel, matchup, roulette } from "./serverGames";
+import { adopt } from "./personalCreations/adopt";
+import { savedPrompts } from "./personalCreations/savedPrompts";
 
 type Path = readonly [root: string, group: string, subcommand: string];
 
-const paths: Record<string, Path> = {
-  "art-write-prompt": ["art", "write", "prompt"],
-  "art-write-tag": ["art", "write", "tag"],
-  "art-write-twist": ["art", "write", "twist"],
-  "art-write-randomprompt": ["art", "write", "random-prompt"],
-  "art-write-fanficprompt": ["art", "write", "fanfic-prompt"],
-  "art-both-otpprompt": ["art", "write", "otp-prompt"],
-  "art-draw-pose": ["art", "draw", "pose"],
-  "art-draw-palette": ["art", "draw", "palette"],
-  "art-draw-oc-vibe": ["art", "draw", "oc-vibe"],
-  "art-draw-palette-challenge": ["art", "draw", "palette-challenge"],
-  "art-draw-emoji-palette": ["art", "draw", "emoji-palette"],
-  "art-both-ocgen": ["art", "character", "generate"],
-  "art-both-name": ["art", "character", "name"],
-  "art-both-emoji-oc": ["art", "character", "emoji"],
-  "art-both-emoji-scene": ["art", "scene", "emoji"],
-  "community-write-challenge": ["community", "write", "challenge"],
-  "community-write-daily": ["community", "write", "daily"],
-  "community-write-group-prompt": ["community", "write", "group-prompt"],
-  "game-oc-duel": ["game", "oc", "duel"],
-  "game-oc-matchup": ["game", "oc", "matchup"],
-  "game-write-roulette": ["game", "writing", "roulette"],
-  "library-oc-adopt": ["library", "oc", "adopt"],
-  "library-prompt-saved": ["library", "prompt", "saved"],
-  "admin-config-writing-channel": ["admin", "config", "writing-channel"],
-  "admin-config-reactionroles": ["admin", "reaction-roles", "create"],
-  "utility-fun-hello": ["utility", "fun", "hello"],
-  "utility-fun-react": ["utility", "fun", "react"],
-};
+const definitions: { id: string; path: Path; command: Command }[] = [
+  { id: "art-write-prompt", path: ["art", "write", "idea"], command: prompt },
+  { id: "art-write-tag", path: ["art", "write", "tag"], command: tag },
+  { id: "art-write-twist", path: ["art", "write", "twist"], command: twist },
+  {
+    id: "art-write-randomprompt",
+    path: ["art", "write", "randomprompt"],
+    command: randomPrompt,
+  },
+  {
+    id: "art-write-fanficprompt",
+    path: ["art", "write", "fanficprompt"],
+    command: fanficPrompt,
+  },
+  {
+    id: "art-both-otpprompt",
+    path: ["art", "write", "otpprompt"],
+    command: twoCharPrompt,
+  },
+  { id: "art-draw-pose", path: ["art", "draw", "pose"], command: pose },
+  {
+    id: "art-draw-palette",
+    path: ["art", "draw", "palette"],
+    command: palette,
+  },
+  {
+    id: "art-draw-oc-vibe",
+    path: ["art", "draw", "ocvibe"],
+    command: ocArtVibe,
+  },
+  {
+    id: "art-draw-palette-challenge",
+    path: ["art", "draw", "palettechallenge"],
+    command: drawThisInPalette,
+  },
+  {
+    id: "art-draw-emoji-palette",
+    path: ["art", "draw", "emojipalette"],
+    command: emojiPalette,
+  },
+  {
+    id: "art-both-ocgen",
+    path: ["art", "write", "oc"],
+    command: RandomOCGenerator,
+  },
+  { id: "art-both-name", path: ["art", "character", "name"], command: name },
+  {
+    id: "art-both-emoji-oc",
+    path: ["art", "character", "emoji"],
+    command: emojiOC,
+  },
+  {
+    id: "art-both-emoji-scene",
+    path: ["art", "draw", "emojiscene"],
+    command: emojiScene,
+  },
+  {
+    id: "community-write-challenge",
+    path: ["community", "write", "challenge"],
+    command: challenge,
+  },
+  {
+    id: "community-write-daily",
+    path: ["community", "write", "daily"],
+    command: daily,
+  },
+  {
+    id: "community-write-group-prompt",
+    path: ["community", "write", "groupprompt"],
+    command: groupPrompt,
+  },
+  { id: "game-oc-duel", path: ["game", "oc", "duel"], command: ocDuel },
+  { id: "game-oc-matchup", path: ["game", "oc", "matchup"], command: matchup },
+  {
+    id: "game-write-roulette",
+    path: ["game", "writing", "roulette"],
+    command: roulette,
+  },
+  { id: "library-oc-adopt", path: ["library", "oc", "adopt"], command: adopt },
+  {
+    id: "library-prompt-saved",
+    path: ["library", "prompt", "saved"],
+    command: savedPrompts,
+  },
+  {
+    id: "admin-config-writing-channel",
+    path: ["admin", "config", "writingchannel"],
+    command: writingChannelCommand,
+  },
+  {
+    id: "admin-config-reactionroles",
+    path: ["admin", "reactionroles", "create"],
+    command: reactionRoles,
+  },
+  {
+    id: "utility-fun-hello",
+    path: ["utility", "fun", "hello"],
+    command: Hello,
+  },
+  {
+    id: "utility-fun-react",
+    path: ["utility", "fun", "react"],
+    command: react,
+  },
+];
 
 export interface CatalogueEntry {
   id: string;
@@ -41,24 +135,54 @@ export interface CatalogueEntry {
   command: Command;
 }
 
+const byCommand = new Map(definitions.map((entry) => [entry.command, entry]));
+if (
+  byCommand.size !== definitions.length ||
+  !CommandList.includes(help) ||
+  definitions.length !== CommandList.length - 1 ||
+  new Set(definitions.map((entry) => entry.id)).size !== definitions.length
+)
+  throw new Error("Command catalogue does not match the command list.");
+
 export const catalogue: CatalogueEntry[] = CommandList.filter(
-  (command) => command.data.name !== "help",
+  (command) => command !== help,
 ).map((command) => {
-  const id = command.data.name;
-  const path = paths[id];
-  if (!path) throw new Error(`Missing command path for ${id}`);
+  const definition = byCommand.get(command);
+  if (!definition)
+    throw new Error(`Missing command path for ${command.data.name}`);
+  const { id, path } = definition;
+  if (command.data.name !== path[2])
+    throw new Error(`Command name does not match path for ${id}`);
   const french = commandDescriptionsFrench[id];
   if (!french) throw new Error(`Missing French command description for ${id}`);
   return { id, path, french, command };
 });
+
+const previousPaths: Record<string, string> = {
+  "art/write/prompt": "art-write-prompt",
+  "art/write/random-prompt": "art-write-randomprompt",
+  "art/write/fanfic-prompt": "art-write-fanficprompt",
+  "art/write/otp-prompt": "art-both-otpprompt",
+  "art/draw/oc-vibe": "art-draw-oc-vibe",
+  "art/draw/palette-challenge": "art-draw-palette-challenge",
+  "art/draw/emoji-palette": "art-draw-emoji-palette",
+  "art/draw/emoji-scene": "art-both-emoji-scene",
+  "art/scene/emoji": "art-both-emoji-scene",
+  "art/character/generate": "art-both-ocgen",
+  "community/write/group-prompt": "community-write-group-prompt",
+  "admin/config/writing-channel": "admin-config-writing-channel",
+  "admin/reaction-roles/create": "admin-config-reactionroles",
+};
 
 export function findCommand(
   root: string,
   group?: string | null,
   subcommand?: string | null,
 ) {
+  const previousId = previousPaths[[root, group, subcommand].join("/")];
   return catalogue.find(
     (entry) =>
+      entry.id === previousId ||
       entry.id === root ||
       (entry.path[0] === root &&
         entry.path[1] === group &&

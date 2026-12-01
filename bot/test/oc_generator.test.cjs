@@ -234,12 +234,10 @@ test("OC generator multiselect omits selected properties and groups hair and eye
 });
 
 test("OC generator exposes unified options and omission is opt-in", async () => {
-  const command = CommandList.find(
-    ({ data }) => data.name === "art-both-ocgen",
-  );
+  const command = CommandList.find(({ data }) => data.name === "oc");
   assert.ok(command);
   assert.equal(
-    CommandList.some(({ data }) => data.name === "oc"),
+    CommandList.some(({ data }) => data.name === "generate"),
     false,
   );
   const options = command.data.toJSON().options;
@@ -281,9 +279,7 @@ test("OC generator exposes unified options and omission is opt-in", async () => 
   assert.equal(response.embeds[0].toJSON().title, "Random OC Generator");
   assert.equal(response.components.length, 1);
 
-  const adopt = CommandList.find(
-    ({ data }) => data.name === "library-oc-adopt",
-  );
+  const adopt = CommandList.find(({ data }) => data.name === "adopt");
   assert.equal(
     adopt.data.toJSON().options.find(({ name }) => name === "saved_oc")
       .autocomplete,
@@ -399,9 +395,7 @@ test("random fanfic prompts include three unique AO3-style additional tags", asy
 
 test("fanficprompt is registered as a separate slash command", async () => {
   assert.ok(
-    CommandList.some(
-      (command) => command.data.name === "art-write-fanficprompt",
-    ),
+    CommandList.some((command) => command.data.name === "fanficprompt"),
   );
 
   let reply;
@@ -419,17 +413,13 @@ test("fanficprompt is registered as a separate slash command", async () => {
 });
 
 test("reactionroles is registered with Discord's option limit respected", () => {
-  const command = CommandList.find(
-    ({ data }) => data.name === "admin-config-reactionroles",
-  );
+  const command = CommandList.find(({ data }) => data.name === "create");
   assert.ok(command);
   assert.ok(command.data.toJSON().options.length <= 25);
 });
 
 test("savedprompts is registered with kind filtering and pagination", () => {
-  const command = CommandList.find(
-    ({ data }) => data.name === "library-prompt-saved",
-  );
+  const command = CommandList.find(({ data }) => data.name === "saved");
   assert.ok(command);
   assert.equal(command.data.toJSON().options.length, 2);
 });

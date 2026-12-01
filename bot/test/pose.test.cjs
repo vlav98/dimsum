@@ -7,9 +7,7 @@ require("tsconfig-paths/register");
 const { CommandList } = require("../src/commands");
 
 test("/pose displays an Unsplash photo and handles unavailable results", async (t) => {
-  const command = CommandList.find(
-    (entry) => entry.data.name === "art-draw-pose",
-  );
+  const command = CommandList.find((entry) => entry.data.name === "pose");
   assert.ok(command);
   const previousKey = process.env.UNSPLASH_ACCESS_KEY;
   const previousFetch = global.fetch;
@@ -71,6 +69,13 @@ test("/pose displays an Unsplash photo and handles unavailable results", async (
   assert.match(
     embed.description,
     /\[Unsplash\]\(https:\/\/unsplash\.com\/\?utm_source=dimsum&utm_medium=referral\)/,
+  );
+
+  await command.run({ ...interaction, locale: "fr" });
+  assert.equal(response.embeds[0].toJSON().title, "Référence de pose");
+  assert.match(
+    response.embeds[0].toJSON().description,
+    /^Photo de \[Photographer\]/,
   );
 
   global.fetch = async () => ({ ok: false, status: 404 });

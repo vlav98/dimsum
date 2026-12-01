@@ -11,10 +11,12 @@ import {
   writingChannel,
 } from "../../../features/community/channels";
 import { setWritingChannel } from "../../../storage";
+import { resolveLocale } from "../../../i18n";
+import { translate } from "../../../i18n/messages";
 
 export const writingChannelCommand: Command = {
   data: new SlashCommandBuilder()
-    .setName("admin-config-writing-channel")
+    .setName("writingchannel")
     .setDescription("Set the dedicated community writing channel")
     .setContexts(InteractionContextType.Guild)
     .setDefaultMemberPermissions(PermissionFlagsBits.ManageGuild)
@@ -26,13 +28,13 @@ export const writingChannelCommand: Command = {
         .setRequired(true),
     ),
   run: async (interaction) => {
+    const locale = resolveLocale(interaction.locale);
     if (
       !interaction.guildId ||
       !interaction.memberPermissions?.has(PermissionFlagsBits.ManageGuild)
     ) {
       await interaction.reply({
-        content:
-          "You need Manage Server permission to configure a writing channel.",
+        content: translate(locale, "writingChannelPermission"),
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -46,14 +48,14 @@ export const writingChannelCommand: Command = {
       );
       await setWritingChannel(interaction.guildId, channel.id);
       await interaction.editReply(
-        `Community prompts will be posted in <#${channel.id}>.`,
+        translate(locale, "writingChannelSaved", { channelId: channel.id }),
       );
     } catch (error) {
       console.error("Could not configure the writing channel:", error);
       await interaction.editReply(
         error instanceof CommunitySetupError
-          ? error.message
-          : "The writing channel could not be saved.",
+          ? translate(locale, error.translationKey)
+          : translate(locale, "writingChannelFailed"),
       );
     }
   },

@@ -1,6 +1,16 @@
 import { ChannelType, Client, PermissionFlagsBits } from "discord.js";
 
-export class CommunitySetupError extends Error {}
+export class CommunitySetupError extends Error {
+  constructor(
+    message: string,
+    readonly translationKey:
+      | "communityGuildMissing"
+      | "communityInvalidChannel"
+      | "communityBotPermissions",
+  ) {
+    super(message);
+  }
+}
 
 function isWritingChannel(channel: { type: ChannelType }) {
   return (
@@ -17,7 +27,11 @@ const writingPermissions = [
 
 export async function listWritingChannels(client: Client, guildId: string) {
   const guild = client.guilds.cache.get(guildId);
-  if (!guild) throw new CommunitySetupError("DimSum is not in this server.");
+  if (!guild)
+    throw new CommunitySetupError(
+      "DimSum is not in this server.",
+      "communityGuildMissing",
+    );
   const member = guild.members.me ?? (await guild.members.fetchMe());
   return [...guild.channels.cache.values()].flatMap((channel) =>
     isWritingChannel(channel) &&
@@ -40,7 +54,11 @@ export async function writingChannel(
   channelId: string,
 ) {
   const guild = client.guilds.cache.get(guildId);
-  if (!guild) throw new CommunitySetupError("DimSum is not in this server.");
+  if (!guild)
+    throw new CommunitySetupError(
+      "DimSum is not in this server.",
+      "communityGuildMissing",
+    );
   const channel = guild.channels.cache.get(channelId);
   if (
     !channel ||
@@ -49,12 +67,14 @@ export async function writingChannel(
   ) {
     throw new CommunitySetupError(
       "Choose a text or announcement channel in this server.",
+      "communityInvalidChannel",
     );
   }
   const member = guild.members.me ?? (await guild.members.fetchMe());
   if (!channel.permissionsFor(member)?.has(writingPermissions)) {
     throw new CommunitySetupError(
       "DimSum needs View Channel, Send Messages, and Embed Links in the writing channel.",
+      "communityBotPermissions",
     );
   }
   return channel;

@@ -118,14 +118,15 @@ execution outside a server. `/admin` requires Manage Server and is restricted
 to servers. Server-specific permissions configured for old command IDs must be
 reviewed after migration.
 
-The command catalogue, slash-command metadata and `/help` support French.
+Command paths, option names and choice names remain English; their descriptions
+in the command catalogue, slash-command metadata and `/help` support French.
 Scheduled posts and some writing responses are also localized; other generated
 content and much of the dashboard remain English.
 
 | Theme | Commands |
 | --- | --- |
-| antiArtBlock | `/art write prompt`, `/art character generate`, `/art write tag`, `/art write twist`, `/art character name`, `/art draw pose`, `/art draw palette`, `/art draw oc-vibe`, `/art draw palette-challenge`, `/art character emoji`, `/art draw emoji-palette`, `/art scene emoji` |
-| Productivity and sharing | `/community write challenge`, `/community write daily`, `/community write group-prompt` |
+| antiArtBlock | `/art write idea`, `/art write oc`, `/art write tag`, `/art write twist`, `/art character name`, `/art draw pose`, `/art draw palette`, `/art draw ocvibe`, `/art draw palettechallenge`, `/art character emoji`, `/art draw emojipalette`, `/art draw emojiscene` |
+| Productivity and sharing | `/community write challenge`, `/community write daily`, `/community write groupprompt` |
 | Server games | `/game oc duel` (alias `/game oc matchup`), `/game writing roulette` |
 | Personal creations | `/library oc adopt`, `/library prompt saved` |
 
@@ -138,21 +139,21 @@ Its strict content filter cannot guarantee non-nude or AI-free results.
 `/art draw palette` generates a color-harmony palette locally; choose a `harmony` and
 set `count` from 2 to 8 or leave either random. Harmonies needing three colors
 expand two-color requests to three.
-`/art character generate random_hex:true` generates hex codes for unspecified hair and eye colors.
-`/art draw oc-vibe` combines an OC concept with a palette and color-use suggestions.
-`/art character emoji`, `/art draw emoji-palette`, and `/art scene emoji` provide curated emoji-based
+`/art write oc random_hex:true` generates hex codes for unspecified hair and eye colors.
+`/art draw ocvibe` combines an OC concept with a palette and color-use suggestions.
+`/art character emoji`, `/art draw emojipalette`, and `/art draw emojiscene` provide curated emoji-based
 character, color, and composition challenges.
-`/art draw palette-challenge` starts a shared timed drawing challenge in a thread;
+`/art draw palettechallenge` starts a shared timed drawing challenge in a thread;
 see the [command reference](bot/README.md#drawing-challenges) for timing,
 permissions, and reference-image limitations.
 `/library oc adopt` creates a first-claim-wins OC offer and saves the claimed sheet in its
-owner's library. `/community write group-prompt` needs a dedicated channel set by a manager
-with `/admin config writing-channel channel:#writing` or **Commands → community
+owner's library. `/community write groupprompt` needs a dedicated channel set by a manager
+with `/admin config writingchannel channel:#writing` or **Commands → community
 → Community writing channel** in the dashboard. The bot needs View Channel, Send Messages,
 and Embed Links there. See [the command reference](bot/README.md#writing-tools)
 for options and examples.
 
-`/art character generate` accepts optional name, gender, sexuality, species, hair/eye color,
+`/art write oc` accepts optional name, gender, sexuality, species, hair/eye color,
 hair length, life status, and heterochromia overrides; blank properties are
 randomized. Leave `style` and `section` blank for a quick random OC, or set
 either to generate a styled character sheet. Set `omit:true` to open the
@@ -218,7 +219,7 @@ offers default and server emojis, and also accepts Unicode or `:emoji_name:`
 codes. Editing a message keeps it in its original channel. The bot needs
 Manage Roles, access to the selected text channel, and a role hierarchy above
 the roles being offered. Editing also needs Read Message History.
-The `/admin reaction-roles create` slash command provides the same
+The `/admin reactionroles create` slash command provides the same
 message-creation feature inside Discord. The bot adds a role when a member
 reacts and removes it when they remove their reaction.
 

@@ -18,7 +18,7 @@ function fluff(character1: string, character2: string): string {
 
 export const twoCharPrompt: Command = {
   data: new SlashCommandBuilder()
-    .setName("art-both-otpprompt")
+    .setName("otpprompt")
     .setDescription("Generate a prompt between two characters")
     .addStringOption((option) =>
       option

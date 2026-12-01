@@ -13,6 +13,8 @@ import {
   removeArtChallenge,
   updateArtChallengeDeadlines,
 } from "../../storage";
+import { resolveLocale } from "../../i18n";
+import { translate } from "../../i18n/messages";
 
 const startingThreads = new Set<string>();
 const operations = new Map<string, Promise<void>>();
@@ -99,20 +101,24 @@ async function updateStarter(
   if (!description) throw new Error("Challenge post description is missing.");
   if (hideAt !== undefined) {
     const seconds = Math.floor(hideAt / 1000);
-    if (!/Reference hidden: <t:\d+:F> \(<t:\d+:R>\)/.test(description))
+    const pattern =
+      /(Reference hidden:|Référence masquée :) <t:\d+:F> \(<t:\d+:R>\)/;
+    if (!pattern.test(description))
       throw new Error("Challenge viewing timestamp is missing.");
     description = description.replace(
-      /Reference hidden: <t:\d+:F> \(<t:\d+:R>\)/,
-      `Reference hidden: <t:${seconds}:F> (<t:${seconds}:R>)`,
+      pattern,
+      `$1 <t:${seconds}:F> (<t:${seconds}:R>)`,
     );
   }
   if (endAt !== undefined) {
     const seconds = Math.floor(endAt / 1000);
-    if (!/Submission deadline: <t:\d+:F> \(<t:\d+:R>\)/.test(description))
+    const pattern =
+      /(Submission deadline:|Date limite :) <t:\d+:F> \(<t:\d+:R>\)/;
+    if (!pattern.test(description))
       throw new Error("Challenge submission timestamp is missing.");
     description = description.replace(
-      /Submission deadline: <t:\d+:F> \(<t:\d+:R>\)/,
-      `Submission deadline: <t:${seconds}:F> (<t:${seconds}:R>)`,
+      pattern,
+      `$1 <t:${seconds}:F> (<t:${seconds}:R>)`,
     );
   }
   await post.edit({ embeds: [embed.setDescription(description)] });
@@ -126,6 +132,7 @@ async function transition(
   manual: boolean,
   now: number,
 ): Promise<void> {
+  const locale = resolveLocale(challenge.locale);
   if (hide && !challenge.hidden) {
     try {
       const reference = await thread.messages.fetch(
@@ -137,10 +144,12 @@ async function transition(
         (end && manual ? now : challenge.endAt) / 1000,
       );
       await reference.edit({
-        content: `Reference viewing time is over. Submission deadline: <t:${endSeconds}:F> (<t:${endSeconds}:R>).`,
+        content: translate(locale, "artChallengeHidden", {
+          end: `<t:${endSeconds}:F> (<t:${endSeconds}:R>)`,
+        }),
         embeds: [
           EmbedBuilder.from(embed)
-            .setTitle("Reference viewing period ended")
+            .setTitle(translate(locale, "artChallengeReferenceEnded"))
             .setImage(null),
         ],
       });
@@ -155,8 +164,10 @@ async function transition(
     await thread.send({
       content:
         end && manual
-          ? "Reference viewing time is over. The challenge is ending early."
-          : `Reference viewing time is over. Submit your study by <t:${Math.floor(challenge.endAt / 1000)}:F> (<t:${Math.floor(challenge.endAt / 1000)}:R>).`,
+          ? translate(locale, "artChallengeEnding")
+          : translate(locale, "artChallengeSubmitBy", {
+              end: `<t:${Math.floor(challenge.endAt / 1000)}:F> (<t:${Math.floor(challenge.endAt / 1000)}:R>)`,
+            }),
       allowedMentions: { parse: [] },
     });
     await markArtChallengeHidden(challenge.threadId);
@@ -166,7 +177,9 @@ async function transition(
       const reference = await thread.messages.fetch(
         challenge.referenceMessageId,
       );
-      await reference.edit({ content: "This challenge has ended early." });
+      await reference.edit({
+        content: translate(locale, "artChallengeEndedEarly"),
+      });
     } catch (error) {
       if (!(
         error instanceof DiscordAPIError &&
@@ -177,9 +190,10 @@ async function transition(
   }
   if (end) {
     await thread.send({
-      content: manual
-        ? "A server manager ended this challenge early. Thanks for sharing your studies!"
-        : "The submission deadline has passed. Thanks for sharing your studies!",
+      content: translate(
+        locale,
+        manual ? "artChallengeManagerEnded" : "artChallengeEnded",
+      ),
       allowedMentions: { parse: [] },
     });
     await archiveArtChallenge(
@@ -254,10 +268,13 @@ export async function editArtChallengeDeadlines(
       );
     await updateStarter(thread, challenge.hidden ? undefined : hideAt, endAt);
     const reference = await thread.messages.fetch(challenge.referenceMessageId);
+    const locale = resolveLocale(challenge.locale);
+    const hide = `<t:${Math.floor(hideAt / 1000)}:F> (<t:${Math.floor(hideAt / 1000)}:R>)`;
+    const end = `<t:${Math.floor(endAt / 1000)}:F> (<t:${Math.floor(endAt / 1000)}:R>)`;
     await reference.edit({
       content: challenge.hidden
-        ? `Reference viewing time is over. Submission deadline: <t:${Math.floor(endAt / 1000)}:F> (<t:${Math.floor(endAt / 1000)}:R>).`
-        : `Reference visible until <t:${Math.floor(hideAt / 1000)}:F> (<t:${Math.floor(hideAt / 1000)}:R>). Submit your study by <t:${Math.floor(endAt / 1000)}:F> (<t:${Math.floor(endAt / 1000)}:R>).`,
+        ? translate(locale, "artChallengeHidden", { end })
+        : translate(locale, "artChallengeVisible", { hide, end }),
     });
     await updateArtChallengeDeadlines(
       threadId,
@@ -265,7 +282,7 @@ export async function editArtChallengeDeadlines(
       endAt,
     );
     await thread.send({
-      content: `A server manager updated the challenge deadlines. Submission deadline: <t:${Math.floor(endAt / 1000)}:F> (<t:${Math.floor(endAt / 1000)}:R>).`,
+      content: translate(locale, "artChallengeUpdated", { end }),
       allowedMentions: { parse: [] },
     });
   });

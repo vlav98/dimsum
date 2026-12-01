@@ -13,10 +13,13 @@ import { fetchPoseReference } from "../../../features/community/unsplash";
 import { generatePalette, renderPalette } from "../../../generators/palette";
 import { saveArtChallenge } from "../../../storage";
 import { setArtChallengeStarting } from "../../../features/community/artChallenges";
+import { resolveLocale } from "../../../i18n";
+import { translate } from "../../../i18n/messages";
+import { choiceFrench } from "../../../i18n/locales/fr-commands";
 
 export const drawThisInPalette: Command = {
   data: new SlashCommandBuilder()
-    .setName("art-draw-palette-challenge")
+    .setName("palettechallenge")
     .setDescription("Start a timed community drawing challenge in a thread")
     .setContexts(InteractionContextType.Guild)
     .addIntegerOption((option) =>
@@ -34,6 +37,7 @@ export const drawThisInPalette: Command = {
         .setMaxValue(720),
     ),
   async run(interaction) {
+    const locale = resolveLocale(interaction.locale);
     const channel = interaction.channel;
     if (
       !interaction.guildId ||
@@ -42,7 +46,7 @@ export const drawThisInPalette: Command = {
         channel.type !== ChannelType.GuildAnnouncement)
     ) {
       await interaction.reply({
-        content: "Use this command in a server text or announcement channel.",
+        content: translate(locale, "artChallengeGuildOnly"),
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -59,8 +63,7 @@ export const drawThisInPalette: Command = {
       ])
     ) {
       await interaction.reply({
-        content:
-          "DimSum needs permission to view and send messages, create public threads, send messages in threads, read message history, embed links, and attach files in this channel.",
+        content: translate(locale, "artChallengePermissions"),
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -68,7 +71,7 @@ export const drawThisInPalette: Command = {
     const apiKey = process.env.UNSPLASH_ACCESS_KEY;
     if (!apiKey) {
       await interaction.reply({
-        content: "The Unsplash access key is not configured.",
+        content: translate(locale, "artChallengeNoKey"),
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -76,10 +79,10 @@ export const drawThisInPalette: Command = {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     let post: Message | undefined;
     try {
-      const reference = await fetchPoseReference(apiKey);
+      const reference = await fetchPoseReference(apiKey, locale);
       if (!reference) {
         await interaction.editReply(
-          "No pose references were found on Unsplash. Please try again later.",
+          translate(locale, "artChallengeNoReference"),
         );
         return;
       }
@@ -94,19 +97,28 @@ export const drawThisInPalette: Command = {
         (interaction.options.getInteger("submit_minutes") ?? 60) * 60_000;
       const hideSeconds = Math.floor(hideAt / 1000);
       const endSeconds = Math.floor(endAt / 1000);
+      const hide = `<t:${hideSeconds}:F> (<t:${hideSeconds}:R>)`;
+      const end = `<t:${endSeconds}:F> (<t:${endSeconds}:R>)`;
+      const harmonyLabel = locale === "fr" ? choiceFrench[harmony] : harmony;
+      if (!harmonyLabel)
+        throw new Error(`Missing harmony translation: ${harmony}`);
       const challenge = new EmbedBuilder()
-        .setTitle("Draw this in a palette")
+        .setTitle(translate(locale, "artChallengeTitle"))
         .setDescription(
-          `Create a study using this ${harmony.toLowerCase()} palette and the reference in the thread.\n\nReference hidden: <t:${hideSeconds}:F> (<t:${hideSeconds}:R>)\nSubmission deadline: <t:${endSeconds}:F> (<t:${endSeconds}:R>)\nPost your work in the thread any time before the deadline.`,
+          translate(locale, "artChallengeDescription", {
+            harmony: harmonyLabel.toLowerCase(),
+            hide,
+            end,
+          }),
         )
         .addFields({
-          name: "Colors",
+          name: translate(locale, "artChallengeColors"),
           value: colors.map((color) => `\`${color}\``).join("  "),
         })
         .setColor(parseInt(colors[0].slice(1), 16))
         .setImage("attachment://palette.png");
       post = await channel.send({
-        content: "Preparing the challenge; please wait for it to start.",
+        content: translate(locale, "artChallengePreparing"),
         embeds: [challenge],
         files: [
           new AttachmentBuilder(renderPalette(colors), { name: "palette.png" }),
@@ -114,18 +126,23 @@ export const drawThisInPalette: Command = {
         allowedMentions: { parse: [] },
       });
       const thread = await post.startThread({
-        name: "Draw this in a palette",
+        name: translate(locale, "artChallengeTitle"),
         autoArchiveDuration: 1440,
       });
       const referenceMessage = await thread.send({
-        content: `Reference visible until <t:${hideSeconds}:F> (<t:${hideSeconds}:R>). Submit your study by <t:${endSeconds}:F> (<t:${endSeconds}:R>).`,
-        embeds: [new EmbedBuilder().setTitle("Preparing reference")],
+        content: translate(locale, "artChallengeVisible", { hide, end }),
+        embeds: [
+          new EmbedBuilder().setTitle(
+            translate(locale, "artChallengePreparingReference"),
+          ),
+        ],
         allowedMentions: { parse: [] },
       });
       setArtChallengeStarting(thread.id, true);
       try {
         await saveArtChallenge({
           guildId: interaction.guildId,
+          locale,
           threadId: thread.id,
           referenceMessageId: referenceMessage.id,
           hideAt,
@@ -134,12 +151,11 @@ export const drawThisInPalette: Command = {
         });
         if (Date.now() >= hideAt) {
           await post.edit({
-            content:
-              "The challenge could not start before the viewing time expired.",
+            content: translate(locale, "artChallengeExpired"),
             allowedMentions: { parse: [] },
           });
           await interaction.editReply(
-            `The reference viewing time elapsed before the challenge could start: ${thread.url}`,
+            translate(locale, "artChallengeExpiredReply", { url: thread.url }),
           );
           return;
         }
@@ -148,17 +164,18 @@ export const drawThisInPalette: Command = {
         setArtChallengeStarting(thread.id, false);
       }
       await post.edit({
-        content:
-          "Challenge started. Join the thread to view the reference and share your study.",
+        content: translate(locale, "artChallengeStarted"),
         allowedMentions: { parse: [] },
       });
-      await interaction.editReply(`Challenge started: ${thread.url}`);
+      await interaction.editReply(
+        translate(locale, "artChallengeStartedReply", { url: thread.url }),
+      );
     } catch (error) {
       console.error("Could not start drawing challenge:", error);
       if (post) {
         try {
           await post.edit({
-            content: "The challenge could not be fully started.",
+            content: translate(locale, "artChallengeIncomplete"),
             allowedMentions: { parse: [] },
           });
         } catch (editError) {
@@ -168,9 +185,7 @@ export const drawThisInPalette: Command = {
           );
         }
       }
-      await interaction.editReply(
-        "The drawing challenge could not be started. Check Unsplash and the bot's channel permissions.",
-      );
+      await interaction.editReply(translate(locale, "artChallengeFailed"));
     }
   },
 };

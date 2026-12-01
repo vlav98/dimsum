@@ -3,30 +3,20 @@ import { Command } from "../../../interfaces/Command";
 import { generatedCommand } from "../../generatedCommand";
 import { generateMatchup, generateRoulette } from "../../../generators/writing";
 import { savePromptButton } from "../../../components/common/promptButtons/promptButtons";
-import { getSavedPromptForUser, SavedPrompt } from "../../../storage";
+import { getSavedPromptForUser } from "../../../storage";
 import { matchupChoices } from "../../../config/generatorOptions";
+import { resolveLocale, type SupportedLocale } from "../../../i18n";
+import { translate } from "../../../i18n/messages";
+import { summarizeSavedOC } from "../../../features/savedPrompts/oc";
 
 const savedOCPrefix = "saved-oc:";
 
 class SavedOCUnavailableError extends Error {}
 
-function summarizeSavedOC(savedOC: SavedPrompt): string {
-  const name = savedOC.content.match(/(?:^|\n)Name:\s*([^\n]+)/)?.[1]?.trim();
-  const traits = savedOC.content
-    .split("\n")
-    .map((line) => line.trim())
-    .filter((line) =>
-      /^(?:Personality|Flaw|Phobia|Aesthetic|Power \/ role|Secret|Gender|Species|Sexuality|Hair|Eyes|Life status):/.test(
-        line,
-      ),
-    )
-    .slice(0, 3);
-  return [name || "Unnamed OC", ...traits].join(" — ").slice(0, 300);
-}
-
 async function resolveDuelCharacter(
   userId: string,
   value: string | null,
+  locale: SupportedLocale,
 ): Promise<string | null> {
   if (!value?.startsWith(savedOCPrefix)) return value;
   const savedOC = await getSavedPromptForUser(
@@ -34,11 +24,9 @@ async function resolveDuelCharacter(
     value.slice(savedOCPrefix.length),
   );
   if (!savedOC || savedOC.kind !== "oc") {
-    throw new SavedOCUnavailableError(
-      "That saved OC could not be found in your library. Choose one from autocomplete or enter a description.",
-    );
+    throw new SavedOCUnavailableError(translate(locale, "matchupSavedMissing"));
   }
-  return summarizeSavedOC(savedOC);
+  return summarizeSavedOC(savedOC.content, locale);
 }
 
 function matchupCommand(commandName: string) {
@@ -76,15 +64,18 @@ function matchupCommand(commandName: string) {
     data,
     run: async (interaction: ChatInputCommandInteraction) => {
       await interaction.deferReply();
+      const locale = resolveLocale(interaction.locale);
       try {
         const [first, second] = await Promise.all([
           resolveDuelCharacter(
             interaction.user.id,
             interaction.options.getString("first"),
+            locale,
           ),
           resolveDuelCharacter(
             interaction.user.id,
             interaction.options.getString("second"),
+            locale,
           ),
         ]);
         await interaction.editReply({
@@ -93,9 +84,10 @@ function matchupCommand(commandName: string) {
               first,
               second,
               interaction.options.getString("situation"),
+              locale,
             ),
           ],
-          components: [savePromptButton("matchup")],
+          components: [savePromptButton("matchup", locale)],
           allowedMentions: { parse: [] },
         });
       } catch (error) {
@@ -104,22 +96,22 @@ function matchupCommand(commandName: string) {
           return;
         }
         console.error(`Could not run /${commandName}:`, error);
-        await interaction.editReply("Generation failed. Please try again.");
+        await interaction.editReply(translate(locale, "generationFailed"));
       }
     },
   };
   return command;
 }
 
-export const ocDuel = matchupCommand("game-oc-duel");
-export const matchup = matchupCommand("game-oc-matchup");
+export const ocDuel = matchupCommand("duel");
+export const matchup = matchupCommand("matchup");
 export const roulette = generatedCommand(
   new SlashCommandBuilder()
-    .setName("game-write-roulette")
+    .setName("roulette")
     .setDescription(
       "Mix a trope, location, object, and absurd writing constraint",
     ),
   "roulette",
-  generateRoulette,
+  (interaction) => generateRoulette(resolveLocale(interaction.locale)),
 );
 export const serverGamesCommands = [ocDuel, matchup, roulette];

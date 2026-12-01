@@ -3,7 +3,7 @@ import { Command } from "../../../interfaces/Command";
 
 export const react: Command = {
   data: new SlashCommandBuilder()
-    .setName("utility-fun-react")
+    .setName("react")
     .setDescription("Put a reaction")
     .addStringOption((option) =>
       option.setName("message").setDescription("Put your message here."),

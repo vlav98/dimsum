@@ -18,6 +18,15 @@ const {
 } = require("../src/data/generators/fr/writing");
 const { frenchStory } = require("../src/data/generators/fr/story");
 const { generatePrompt } = require("../src/generators/story");
+const {
+  generateMatchup,
+  generateRoulette,
+} = require("../src/generators/games");
+const {
+  savedOCName,
+  summarizeSavedOC,
+} = require("../src/features/savedPrompts/oc");
+const frenchGames = require("../src/data/generators/fr/games");
 
 test("resolves French and falls back to English", () => {
   assert.equal(resolveLocale("fr"), "fr");
@@ -86,4 +95,40 @@ test("story prompts use localized templates without changing filter values", () 
       ["Trope", "found family"],
     ],
   );
+});
+
+test("saved OC lookup understands old English and new French fields", () => {
+  const english = "Name: Aurora\n\nGender: non-binary\n\nPersonality: curious";
+  const french = "Nom: Aurore\n\nGenre: non binaire\n\nPersonnalité: curieuse";
+  assert.equal(savedOCName(english, "fr"), "Aurora");
+  assert.equal(savedOCName(french, "en-US"), "Aurore");
+  assert.equal(savedOCName("No name", "fr"), "Personnage sans nom");
+  assert.equal(
+    summarizeSavedOC(french, "en-US"),
+    "Aurore — Genre: non binaire — Personnalité: curieuse",
+  );
+  assert.equal(
+    summarizeSavedOC(english, "fr"),
+    "Aurora — Gender: non-binary — Personality: curious",
+  );
+});
+
+test("French games localize generated text without translating user input", () => {
+  const roulette = generateRoulette("fr").toJSON();
+  assert.equal(roulette.title, "Roulette d'écriture");
+  assert.deepEqual(
+    roulette.fields.map(({ name }) => name),
+    ["Thème", "Lieu", "Objet", "Contrainte absurde"],
+  );
+  assert.ok(frenchGames.rouletteLocations.includes(roulette.fields[1].value));
+  const matchup = generateMatchup(
+    "Custom hero",
+    "Deux",
+    "debate",
+    "fr",
+  ).toJSON();
+  assert.equal(matchup.title, "Rencontre de personnages");
+  assert.equal(matchup.fields[0].value, "Custom hero");
+  assert.equal(matchup.fields[1].value, "Deux");
+  assert.equal(matchup.fields[2].value, frenchGames.situations.debate);
 });

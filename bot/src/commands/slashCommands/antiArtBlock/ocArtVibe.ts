@@ -5,7 +5,7 @@ import { generatePalette, renderPalette } from "../../../generators/palette";
 
 export const ocArtVibe: Command = {
   data: new SlashCommandBuilder()
-    .setName("art-draw-oc-vibe")
+    .setName("ocvibe")
     .setDescription("Generate an OC concept, palette, and color script"),
   async run(interaction) {
     const { harmony, colors } = generatePalette(

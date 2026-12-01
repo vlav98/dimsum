@@ -501,7 +501,7 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
     assert.ok(
       commands.some(
         (command) =>
-          command.name === "art write prompt" &&
+          command.name === "art write idea" &&
           command.id === "art-write-prompt" &&
           command.category === "art",
       ),
@@ -516,7 +516,7 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
     assert.equal(paletteCommand.subcategory, "draw");
     assert.equal(
       commands.find((command) => command.id === "art-both-ocgen").subcategory,
-      "character",
+      "write",
     );
     assert.equal(
       commands.find((command) => command.id === "art-draw-palette-challenge")
@@ -560,9 +560,10 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
     const frenchPrompt = frenchCommands.find(
       (command) => command.id === "art-write-prompt",
     );
-    assert.equal(frenchPrompt.name, "art écrire idée");
-    assert.equal(frenchPrompt.options[0].name, "univers");
-    assert.equal(frenchPrompt.options[0].choices[0].name, "fantastique");
+    assert.equal(frenchPrompt.name, "art write idea");
+    assert.equal(frenchPrompt.options[0].name, "universe");
+    assert.equal(frenchPrompt.options[0].description, "Univers de l'histoire");
+    assert.equal(frenchPrompt.options[0].choices[0].name, "fantasy");
     assert.equal(frenchPrompt.options[0].choices[0].value, "fantasy");
 
     let refEmbed = new EmbedBuilder().setImage(

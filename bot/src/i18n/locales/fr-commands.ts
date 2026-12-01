@@ -1,20 +1,19 @@
-export const rootFrench: Record<string, [string, string]> = {
-  art: ["art", "Outils créatifs et personnages"],
-  community: ["communauté", "Activités créatives de la communauté"],
-  game: ["jeu", "Jeux pour les personnages et l'écriture"],
-  library: ["bibliothèque", "Vos créations et idées enregistrées"],
-  admin: ["admin", "Administration du serveur"],
-  utility: ["utilitaire", "Utilitaires et divertissement"],
+export const rootFrench: Record<string, string> = {
+  art: "Outils créatifs et personnages",
+  community: "Activités créatives de la communauté",
+  game: "Jeux pour les personnages et l'écriture",
+  library: "Vos créations et idées enregistrées",
+  admin: "Administration du serveur",
+  utility: "Utilitaires et divertissement",
 };
 
 export const helpFrench = {
-  name: "aide",
   description: "Parcourez les commandes de DimSum par catégorie",
 };
 
 export const numberedOptionsFrench = {
-  emoji: { name: "émoji", description: "Émoji de réaction" },
-  role: { name: "rôle", description: "Rôle attribué" },
+  emoji: { description: "Émoji de réaction" },
+  role: { description: "Rôle attribué" },
   association: "pour l'association",
 };
 
@@ -56,84 +55,16 @@ export const commandDescriptionsFrench: Record<string, string> = {
   "utility-fun-react": "Ajoutez une réaction",
 };
 
-export const groupFrench: Record<string, [string, string]> = {
-  write: ["écrire", "Outils d'écriture"],
-  draw: ["dessiner", "Outils pour le dessin"],
-  character: ["personnage", "Création de personnages"],
-  scene: ["scène", "Création de scènes"],
-  oc: ["personnage", "Activités autour des personnages"],
-  writing: ["écriture", "Jeux d'écriture"],
-  prompt: ["idée", "Idées enregistrées"],
-  config: ["configuration", "Configuration du serveur"],
-  "reaction-roles": ["rôles-réaction", "Rôles attribués par réaction"],
-  fun: ["divertissement", "Commandes de divertissement"],
-};
-
-export const subcommandFrench: Record<string, string> = {
-  prompt: "idée",
-  tag: "mot-clé",
-  twist: "rebondissement",
-  "random-prompt": "idée-aléatoire",
-  "fanfic-prompt": "idée-fanfiction",
-  "otp-prompt": "idée-duo",
-  pose: "pose",
-  palette: "palette",
-  "oc-vibe": "ambiance-personnage",
-  "palette-challenge": "défi-palette",
-  "emoji-palette": "palette-émoji",
-  generate: "générer",
-  name: "nom",
-  emoji: "émoji",
-  challenge: "défi",
-  daily: "quotidien",
-  "group-prompt": "idée-groupe",
-  duel: "duel",
-  matchup: "rencontre",
-  roulette: "roulette",
-  adopt: "adopter",
-  saved: "enregistrées",
-  "writing-channel": "salon-écriture",
-  create: "créer",
-  hello: "bonjour",
-  react: "réagir",
-};
-
-export const optionFrench: Record<string, string> = {
-  universe: "univers",
-  mood: "ambiance",
-  trope: "thème",
-  count: "nombre",
-  shipname: "couple",
-  harmony: "harmonie",
-  view_minutes: "minutes_observation",
-  submit_minutes: "minutes_création",
-  style: "style",
-  nickname: "surnom",
-  character1: "personnage1",
-  character2: "personnage2",
-  name: "nom",
-  gender: "genre",
-  sexuality: "sexualité",
-  species: "espèce",
-  hair_color: "couleur_cheveux",
-  hair_length: "longueur_cheveux",
-  eye_color: "couleur_yeux",
-  life_status: "état_vie",
-  heterochromia: "hétérochromie",
-  random_hex: "hex_aléatoire",
-  section: "section",
-  omit: "omettre",
-  genre: "genre",
-  first: "premier",
-  second: "second",
-  situation: "situation",
-  saved_oc: "personnage_enregistré",
-  kind: "type",
-  page: "page",
-  channel: "salon",
-  message: "message",
-  yourname: "votre_nom",
-  emoji: "émoji",
+export const groupFrench: Record<string, string> = {
+  write: "Outils d'écriture",
+  draw: "Outils pour le dessin",
+  character: "Création de personnages",
+  oc: "Activités autour des personnages",
+  writing: "Jeux d'écriture",
+  prompt: "Idées enregistrées",
+  config: "Configuration du serveur",
+  reactionroles: "Rôles attribués par réaction",
+  fun: "Commandes de divertissement",
 };
 
 export const optionDescriptionsFrench: Record<string, string> = {

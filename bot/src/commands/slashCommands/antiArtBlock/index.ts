@@ -30,7 +30,7 @@ import { translate } from "../../../i18n/messages";
 
 export const prompt = generatedCommand(
   new SlashCommandBuilder()
-    .setName("art-write-prompt")
+    .setName("idea")
     .setDescription("Find a starting scenario with optional writing filters")
     .addStringOption((option) =>
       option
@@ -64,7 +64,7 @@ export const prompt = generatedCommand(
 
 export const tag = generatedCommand(
   new SlashCommandBuilder()
-    .setName("art-write-tag")
+    .setName("tag")
     .setDescription("Draw evocative keywords as writing constraints")
     .addIntegerOption((option) =>
       option
@@ -91,7 +91,7 @@ export const tag = generatedCommand(
 
 export const twist = generatedCommand(
   new SlashCommandBuilder()
-    .setName("art-write-twist")
+    .setName("twist")
     .setDescription("Inject an unexpected twist into a work in progress"),
   "twist",
   (interaction) =>
@@ -106,7 +106,7 @@ export const twist = generatedCommand(
 
 export const name = generatedCommand(
   new SlashCommandBuilder()
-    .setName("art-both-name")
+    .setName("name")
     .setDescription("Generate names or nicknames for a style")
     .addStringOption((option) =>
       option

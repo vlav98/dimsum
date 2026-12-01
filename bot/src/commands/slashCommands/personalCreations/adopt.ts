@@ -10,6 +10,9 @@ import { adoptionButton } from "../../../features/adoptions/adoptions";
 import { generateOC } from "../../../generators/writing";
 import { nameStyles } from "../../../config/generatorOptions";
 import { promptText } from "../../../features/savedPrompts/savedPrompts";
+import { savedOCName } from "../../../features/savedPrompts/oc";
+import { resolveLocale } from "../../../i18n";
+import { translate } from "../../../i18n/messages";
 import {
   createAdoptionOffer,
   getSavedPromptForUser,
@@ -18,7 +21,7 @@ import {
 
 export const adopt: Command = {
   data: new SlashCommandBuilder()
-    .setName("library-oc-adopt")
+    .setName("adopt")
     .setDescription("Offer a new OC for the first member to adopt")
     .setContexts(InteractionContextType.Guild)
     .addStringOption((option) =>
@@ -34,9 +37,10 @@ export const adopt: Command = {
         .addChoices(...nameStyles.map((value) => ({ name: value, value }))),
     ),
   run: async (interaction) => {
+    const locale = resolveLocale(interaction.locale);
     if (!interaction.guildId || !interaction.guild) {
       await interaction.reply({
-        content: "Use /library oc adopt in a server.",
+        content: translate(locale, "adoptionGuildOnly"),
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -48,21 +52,20 @@ export const adopt: Command = {
         ? await getSavedPromptForUser(interaction.user.id, savedOCId)
         : null;
       if (savedOCId && (!savedOC || savedOC.kind !== "oc")) {
-        await interaction.editReply(
-          "That saved OC could not be found in your library. Choose one with the saved OC option.",
-        );
+        await interaction.editReply(translate(locale, "adoptionSavedMissing"));
         return;
       }
 
       const embed = savedOC
         ? new EmbedBuilder()
-            .setTitle("An OC looking for a new story")
+            .setTitle(translate(locale, "adoptionTitle"))
             .setDescription(savedOC.content)
         : generateOC(interaction.options.getString("style"));
-      embed.setTitle("An OC looking for a new story").setFooter({
-        text: savedOC
-          ? "First claim wins. The original owner keeps their saved copy."
-          : "First claim wins. Adoption saves this sheet to your OC library.",
+      embed.setTitle(translate(locale, "adoptionTitle")).setFooter({
+        text: translate(
+          locale,
+          savedOC ? "adoptionSavedFooter" : "adoptionNewFooter",
+        ),
       });
       const message = await interaction.fetchReply();
       await createAdoptionOffer({
@@ -75,13 +78,11 @@ export const adopt: Command = {
       });
       await interaction.editReply({
         embeds: [embed],
-        components: [adoptionButton(message.id)],
+        components: [adoptionButton(message.id, false, locale)],
       });
     } catch (error) {
       console.error("Could not create an OC adoption offer:", error);
-      await interaction.editReply(
-        "The adoption offer could not be created. Please try again.",
-      );
+      await interaction.editReply(translate(locale, "adoptionCreateFailed"));
     }
   },
 };
@@ -90,15 +91,15 @@ export async function autocompleteSavedOC(
   interaction: AutocompleteInteraction,
   valuePrefix = "",
 ): Promise<void> {
+  const locale = resolveLocale(interaction.locale);
   try {
     const focused = interaction.options.getFocused().toLocaleLowerCase();
     const savedOCs = await listSavedPromptsForUser(interaction.user.id, "oc");
     const choices = savedOCs
       .map((savedOC) => {
-        const name = savedOC.content.match(/(?:^|\n)Name:\s*([^\n]+)/)?.[1];
-        const label = name?.trim() || "Unnamed OC";
+        const label = savedOCName(savedOC.content, locale);
         return {
-          name: `${label} · ${new Date(savedOC.createdAt).toLocaleDateString()}`.slice(
+          name: `${label} · ${new Date(savedOC.createdAt).toLocaleDateString(locale)}`.slice(
             0,
             100,
           ),

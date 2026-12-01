@@ -11,11 +11,10 @@ export const groupDescriptions: Record<string, string> = {
   write: "Writing tools",
   draw: "Drawing tools",
   character: "Character creation",
-  scene: "Scene creation",
   oc: "Character activities",
   writing: "Writing games",
   prompt: "Saved ideas",
   config: "Server configuration",
-  "reaction-roles": "Roles assigned by reaction",
+  reactionroles: "Roles assigned by reaction",
   fun: "Fun commands",
 };

@@ -4,13 +4,49 @@ const { test } = require("node:test");
 require("ts-node/register");
 require("tsconfig-paths/register");
 
-const { catalogue } = require("../src/commands/slashCommands/catalogue");
+const {
+  catalogue,
+  findCommand,
+} = require("../src/commands/slashCommands/catalogue");
 const {
   getRegistrationCommandData,
 } = require("../src/commands/slashCommands/registration");
 const { onInteraction } = require("../src/events/onInteraction");
 
-test("hierarchy preserves commands, options and choice values with complete French metadata", () => {
+test("requested command paths are present and the old scene path still routes", () => {
+  const expected = [
+    "art write idea",
+    "art write tag",
+    "art write twist",
+    "art draw pose",
+    "art draw palette",
+    "art draw ocvibe",
+    "art draw palettechallenge",
+    "art draw emojipalette",
+    "art draw emojiscene",
+    "art write oc",
+    "art character name",
+    "art character emoji",
+    "community write challenge",
+    "community write daily",
+    "community write groupprompt",
+    "game oc duel",
+    "game writing roulette",
+    "library oc adopt",
+    "library prompt saved",
+    "admin config writingchannel",
+    "admin reactionroles create",
+  ];
+  const paths = new Set(catalogue.map((entry) => entry.path.join(" ")));
+  for (const path of expected) assert.ok(paths.has(path), path);
+  assert.equal(
+    findCommand("art", "draw", "emojiscene").id,
+    "art-both-emoji-scene",
+  );
+  assert.equal(findCommand("art", "scene", "emoji").id, "art-both-emoji-scene");
+});
+
+test("hierarchy keeps English names while localizing descriptions and preserving option values", () => {
   const definitions = getRegistrationCommandData();
   assert.deepEqual(
     definitions.map((entry) => entry.name),
@@ -27,20 +63,15 @@ test("hierarchy preserves commands, options and choice values with complete Fren
   );
   function verifySiblings(options) {
     assert.ok(options.length <= 25);
-    const frenchNames = options.map((option) => option.name_localizations.fr);
-    assert.equal(new Set(frenchNames).size, frenchNames.length);
+    const names = options.map((option) => option.name);
+    assert.equal(new Set(names).size, names.length);
     for (const option of options) {
-      assert.ok(option.name_localizations.fr.length <= 32);
+      assert.equal(option.name_localizations ?? null, null);
+      assert.ok(option.name.length <= 32);
       assert.ok(option.description_localizations.fr.length <= 100);
-      assert.ok(
-        !options.some(
-          (other) =>
-            other !== option && other.name === option.name_localizations.fr,
-        ),
-      );
       if (option.options) verifySiblings(option.options);
       for (const choice of option.choices ?? [])
-        assert.ok(choice.name_localizations.fr);
+        assert.equal(choice.name_localizations ?? null, null);
     }
   }
   verifySiblings(definitions);
@@ -64,6 +95,9 @@ test("hierarchy preserves commands, options and choice values with complete Fren
     (entry.choices ?? []).reduce((sum, choice) => sum + commandSize(choice), 0);
   for (const entry of definitions) assert.ok(commandSize(entry) <= 8000);
   for (const entry of catalogue) {
+    assert.ok(entry.path.every((part) => !part.includes("-")));
+    assert.equal(entry.command.data.name, entry.path[2]);
+    assert.equal(findCommand(entry.id).command, entry.command);
     const [rootName, groupName, subcommandName] = entry.path;
     const root = definitions.find((definition) => definition.name === rootName);
     const group = root.options.find((option) => option.name === groupName);
@@ -79,6 +113,10 @@ test("hierarchy preserves commands, options and choice values with complete Fren
       assert.equal(current.name, old.name);
       assert.equal(current.type, old.type);
       assert.deepEqual(
+        current.choices?.map((choice) => choice.name),
+        old.choices?.map((choice) => choice.name),
+      );
+      assert.deepEqual(
         current.choices?.map((choice) => choice.value),
         old.choices?.map((choice) => choice.value),
       );
@@ -87,8 +125,33 @@ test("hierarchy preserves commands, options and choice values with complete Fren
   }
   const reaction = definitions
     .find((entry) => entry.name === "admin")
-    .options.find((entry) => entry.name === "reaction-roles").options[0];
+    .options.find((entry) => entry.name === "reactionroles").options[0];
   assert.equal(reaction.options.length, 22);
+});
+
+test("new and previously registered emoji scene paths invoke the same handler", async () => {
+  for (const [group, subcommand] of [
+    ["draw", "emojiscene"],
+    ["draw", "emoji-scene"],
+    ["scene", "emoji"],
+  ]) {
+    let response;
+    await onInteraction({
+      isAutocomplete: () => false,
+      isStringSelectMenu: () => false,
+      isButton: () => false,
+      isChatInputCommand: () => true,
+      commandName: "art",
+      options: {
+        getSubcommandGroup: () => group,
+        getSubcommand: () => subcommand,
+      },
+      reply: async (value) => {
+        response = value;
+      },
+    });
+    assert.equal(response.embeds[0].toJSON().title, "Emoji scene challenge");
+  }
 });
 
 test("routes hierarchical and legacy paths and resolves interaction locale", async () => {
@@ -103,7 +166,7 @@ test("routes hierarchical and legacy paths and resolves interaction locale", asy
       locale: "fr",
       options: {
         getSubcommandGroup: () => "write",
-        getSubcommand: () => "prompt",
+        getSubcommand: () => "idea",
         getString: () => null,
       },
       deferReply: async () => {},
@@ -120,6 +183,18 @@ test("routes hierarchical and legacy paths and resolves interaction locale", asy
       response.components[0].toJSON().components[0].label,
       "Enregistrer l'idée",
     );
+  }
+});
+
+test("previous hierarchical paths remain routable during migration", () => {
+  for (const [path, id] of [
+    [["art", "write", "prompt"], "art-write-prompt"],
+    [["art", "character", "generate"], "art-both-ocgen"],
+    [["community", "write", "group-prompt"], "community-write-group-prompt"],
+    [["admin", "config", "writing-channel"], "admin-config-writing-channel"],
+    [["admin", "reaction-roles", "create"], "admin-config-reactionroles"],
+  ]) {
+    assert.equal(findCommand(...path).id, id);
   }
 });
 

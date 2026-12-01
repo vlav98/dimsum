@@ -19,7 +19,7 @@ import { translate } from "../../../i18n/messages";
 
 export const challenge = generatedCommand(
   new SlashCommandBuilder()
-    .setName("community-write-challenge")
+    .setName("challenge")
     .setDescription("Try a fresh micro-writing challenge"),
   "challenge",
   (interaction) =>
@@ -32,7 +32,7 @@ export const challenge = generatedCommand(
 
 export const daily = generatedCommand(
   new SlashCommandBuilder()
-    .setName("community-write-daily")
+    .setName("daily")
     .setDescription(
       "Today's shared writing challenge (resets at midnight UTC)",
     ),
@@ -55,15 +55,16 @@ export const daily = generatedCommand(
 
 export const groupPrompt: Command = {
   data: new SlashCommandBuilder()
-    .setName("community-write-group-prompt")
+    .setName("groupprompt")
     .setDescription(
       "Post a shared story starter in this server's configured writing channel",
     )
     .setContexts(InteractionContextType.Guild),
   run: async (interaction) => {
+    const locale = resolveLocale(interaction.locale);
     if (!interaction.guildId) {
       await interaction.reply({
-        content: "Use /community write group-prompt in a server.",
+        content: translate(locale, "communityGuildOnly"),
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -72,9 +73,7 @@ export const groupPrompt: Command = {
     try {
       const channelId = await getWritingChannel(interaction.guildId);
       if (!channelId) {
-        await interaction.editReply(
-          "Ask a server manager to set a dedicated channel using /admin config writing-channel or the dashboard.",
-        );
+        await interaction.editReply(translate(locale, "communityConfigure"));
         return;
       }
       const channel = await writingChannel(
@@ -92,27 +91,29 @@ export const groupPrompt: Command = {
           ])
       ) {
         await interaction.editReply(
-          "You need access to view and send messages in the configured writing channel.",
+          translate(locale, "communityMemberPermissions"),
         );
         return;
       }
-      const embed = generatePrompt()
-        .setTitle("One prompt, many stories")
+      const embed = generatePrompt({}, locale)
+        .setTitle(translate(locale, "communityTitle"))
         .setFooter({
-          text: "Post your own take in this channel. There is no single correct interpretation.",
+          text: translate(locale, "communityFooter"),
         });
       const message = await channel.send({
         embeds: [embed],
-        components: [savePromptButton("group")],
+        components: [savePromptButton("group", locale)],
         allowedMentions: { parse: [] },
       });
-      await interaction.editReply(`Community prompt posted: ${message.url}`);
+      await interaction.editReply(
+        translate(locale, "communityPosted", { url: message.url }),
+      );
     } catch (error) {
       console.error("Could not publish the community prompt:", error);
       await interaction.editReply(
         error instanceof CommunitySetupError
-          ? error.message
-          : "The community prompt could not be posted. Ask a manager to check the channel permissions.",
+          ? translate(locale, error.translationKey)
+          : translate(locale, "communityFailed"),
       );
     }
   },

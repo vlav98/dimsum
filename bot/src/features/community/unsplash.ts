@@ -1,4 +1,6 @@
 import { EmbedBuilder, escapeMarkdown } from "discord.js";
+import type { SupportedLocale } from "../../i18n";
+import { translate } from "../../i18n/messages";
 
 interface UnsplashPhoto {
   urls: { regular: string };
@@ -30,6 +32,7 @@ function attributionUrl(value: string): string {
 
 export async function fetchPoseReference(
   apiKey: string,
+  locale: SupportedLocale = "en-US",
 ): Promise<EmbedBuilder | null> {
   const url = new URL("https://api.unsplash.com/photos/random");
   url.searchParams.set("query", "pose");
@@ -48,10 +51,14 @@ export async function fetchPoseReference(
   if (!isUnsplashPhoto(data))
     throw new Error("Unsplash returned an invalid response");
   return new EmbedBuilder()
-    .setTitle("Pose reference")
+    .setTitle(translate(locale, "poseTitle"))
     .setURL(attributionUrl(data.links.html))
     .setImage(data.urls.regular)
     .setDescription(
-      `Photo by [${escapeMarkdown(data.user.name)}](${attributionUrl(data.user.links.html)}) on [Unsplash](${attributionUrl("https://unsplash.com/")}).`,
+      translate(locale, "poseCredit", {
+        name: escapeMarkdown(data.user.name),
+        photographerUrl: attributionUrl(data.user.links.html),
+        unsplashUrl: attributionUrl("https://unsplash.com/"),
+      }),
     );
 }

@@ -15,13 +15,18 @@ import {
   SavedPromptKind,
   savedPromptKinds,
 } from "../../../storage";
-import { promptKindLabels } from "../../../features/savedPrompts/savedPrompts";
+import {
+  promptKindLabel,
+  promptKindLabels,
+} from "../../../features/savedPrompts/savedPrompts";
+import { resolveLocale } from "../../../i18n";
+import { translate } from "../../../i18n/messages";
 
 const promptKinds = savedPromptKinds;
 type PromptFilter = SavedPromptKind | "all";
 
 const savedPromptsData = new SlashCommandBuilder()
-  .setName("library-prompt-saved")
+  .setName("saved")
   .setDescription("Browse, filter, and delete your saved generated prompts")
   .addStringOption((option) =>
     option
@@ -54,6 +59,7 @@ async function renderSavedPrompts(
   requestedPage: number,
   notice?: string,
 ): Promise<void> {
+  const locale = resolveLocale(interaction.locale);
   const prompts = await listSavedPromptsForUser(
     interaction.user.id,
     filter === "all" ? undefined : filter,
@@ -75,7 +81,7 @@ async function renderSavedPrompts(
                 ? "OC"
                 : kind === "otp"
                   ? "OTP"
-                  : promptKindLabels[kind],
+                  : promptKindLabel(kind, locale),
             )
             .setStyle(
               filter === kind ? ButtonStyle.Primary : ButtonStyle.Secondary,
@@ -87,11 +93,11 @@ async function renderSavedPrompts(
   const navigation = new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
       .setCustomId(customId("filter", "all", 1))
-      .setLabel("All")
+      .setLabel(translate(locale, "savedAll"))
       .setStyle(filter === "all" ? ButtonStyle.Primary : ButtonStyle.Secondary),
     new ButtonBuilder()
       .setCustomId(customId("browse", filter, Math.max(1, page - 1)))
-      .setLabel("Previous")
+      .setLabel(translate(locale, "savedPrevious"))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(page <= 1),
     new ButtonBuilder()
@@ -101,14 +107,14 @@ async function renderSavedPrompts(
       .setDisabled(true),
     new ButtonBuilder()
       .setCustomId(customId("browse", filter, page + 1))
-      .setLabel("Next")
+      .setLabel(translate(locale, "savedNext"))
       .setStyle(ButtonStyle.Secondary)
       .setDisabled(page >= pageCount),
     new ButtonBuilder()
       .setCustomId(
         `${customId("delete", filter, page)}:${prompt?.sourceMessageId ?? "none"}`,
       )
-      .setLabel("Delete")
+      .setLabel(translate(locale, "savedDelete"))
       .setStyle(ButtonStyle.Danger)
       .setDisabled(!prompt),
   );
@@ -119,18 +125,25 @@ async function renderSavedPrompts(
   const embed = new EmbedBuilder()
     .setTitle(
       filter === "all"
-        ? "Your saved prompts"
-        : `${promptKindLabels[filter]} saves`,
+        ? translate(locale, "savedTitle")
+        : translate(locale, "savedFilteredTitle", {
+            kind: promptKindLabel(filter, locale),
+          }),
     )
     .setDescription(
       prompt
         ? prompt.content.slice(overflow ? splitAt : 0)
-        : "You have no saves for this filter yet.",
+        : translate(locale, "savedEmpty"),
     )
     .setFooter({
       text: prompt
-        ? `${promptKindLabels[prompt.kind]} | Page ${page} of ${pageCount} | ${new Date(prompt.createdAt).toLocaleDateString()}`
-        : "Choose another filter to browse your saves.",
+        ? translate(locale, "savedFooter", {
+            kind: promptKindLabel(prompt.kind, locale),
+            page: String(page),
+            total: String(pageCount),
+            date: new Date(prompt.createdAt).toLocaleDateString(locale),
+          })
+        : translate(locale, "savedChooseFilter"),
     });
   await interaction.editReply({
     content: overflow ? prompt.content.slice(0, splitAt) : (notice ?? null),
@@ -143,12 +156,12 @@ async function renderSavedPrompts(
 export async function handleSavedPromptsButton(
   interaction: ButtonInteraction,
 ): Promise<void> {
+  const locale = resolveLocale(interaction.locale);
   const [, action, ownerId, filter, pageValue, sourceMessageId] =
     interaction.customId.split(":");
   if (ownerId !== interaction.user.id) {
     await interaction.reply({
-      content:
-        "These saved prompts belong to another user. Use /library prompt saved to browse your own.",
+      content: translate(locale, "savedOtherOwner"),
       flags: MessageFlags.Ephemeral,
     });
     return;
@@ -162,7 +175,7 @@ export async function handleSavedPromptsButton(
     (action === "delete" && !sourceMessageId)
   ) {
     await interaction.reply({
-      content: "This control is invalid. Run /library prompt saved again.",
+      content: translate(locale, "savedInvalid"),
       flags: MessageFlags.Ephemeral,
     });
     return;
@@ -175,9 +188,10 @@ export async function handleSavedPromptsButton(
         interaction.user.id,
         `${interaction.user.id}:${sourceMessageId}`,
       );
-      notice = deleted
-        ? "Saved prompt deleted."
-        : "That prompt was already deleted.";
+      notice = translate(
+        locale,
+        deleted ? "savedDeleted" : "savedAlreadyDeleted",
+      );
     }
     await renderSavedPrompts(
       interaction,
@@ -188,8 +202,7 @@ export async function handleSavedPromptsButton(
   } catch (error) {
     console.error("Could not update saved prompts:", error);
     await interaction.editReply({
-      content:
-        "Your saved prompts could not be updated. Please run /library prompt saved again.",
+      content: translate(locale, "savedUpdateFailed"),
       embeds: [],
       components: [],
     });
@@ -207,7 +220,9 @@ export const savedPrompts: Command = {
       await renderSavedPrompts(interaction, filter, page);
     } catch (error) {
       console.error("Could not list saved prompts:", error);
-      await interaction.editReply("Your saved prompts could not be loaded.");
+      await interaction.editReply(
+        translate(resolveLocale(interaction.locale), "savedLoadFailed"),
+      );
     }
   },
 };

@@ -11,6 +11,13 @@ const {
   PermissionFlagsBits,
 } = require("discord.js");
 const { CommandList, CommandGroups } = require("../src/commands");
+const {
+  catalogue,
+  findCommand,
+} = require("../src/commands/slashCommands/catalogue");
+const {
+  help,
+} = require("../src/commands/slashCommands/administrationAndUtilities/help");
 const { onInteraction } = require("../src/events/onInteraction");
 const {
   generateNames,
@@ -23,7 +30,7 @@ const { setupTestDatabase } = require("./testDatabase.cjs");
 
 async function invoke(name, values = {}, context = {}) {
   let response;
-  const command = CommandList.find((entry) => entry.data.name === name);
+  const command = name === "help" ? help : findCommand(name)?.command;
   assert.ok(command, `/${name} is registered`);
   const reply = async (value) => {
     response = value;
@@ -168,13 +175,17 @@ test("new generators return saveable results and themed help fits Discord limits
       assert.match(embed.footer.text, /No winner/);
     }
   }
-  const commands = CommandList.map((command) => command.data.toJSON());
+  const commands = catalogue.map((entry) => ({
+    id: entry.id,
+    data: entry.command.data.toJSON(),
+  }));
   assert.equal(
-    new Set(commands.map((command) => command.name)).size,
+    new Set(commands.map((command) => command.id)).size,
     commands.length,
   );
   for (const name of ["game-oc-duel", "game-oc-matchup"]) {
-    const options = commands.find((command) => command.name === name).options;
+    const options = commands.find((command) => command.id === name).data
+      .options;
     for (const optionName of ["first", "second"]) {
       assert.equal(
         options.find((option) => option.name === optionName).autocomplete,
@@ -199,7 +210,6 @@ test("new generators return saveable results and themed help fits Discord limits
       ) <=
       6000,
   );
-  const { catalogue } = require("../src/commands/slashCommands/catalogue");
   const lines = help.fields.flatMap((field) => field.value.split("\n"));
   for (const entry of catalogue) {
     assert.equal(
@@ -212,21 +222,21 @@ test("new generators return saveable results and themed help fits Discord limits
   assert.ok(lines.some((line) => line.startsWith("/help — ")));
 });
 
-test("help presents French names and falls back to English", async () => {
+test("help uses English command names with French descriptions and falls back to English", async () => {
   const french = (
     await invoke("help", {}, { locale: "fr" })
   ).embeds[0].toJSON();
   assert.match(french.title, /Outils créatifs/);
   assert.match(
     french.fields.map((field) => field.value).join("\n"),
-    /\/art écrire idée/,
+    /\/art write idea — Créez une idée/,
   );
   const fallback = (
     await invoke("help", {}, { locale: "de" })
   ).embeds[0].toJSON();
   assert.match(
     fallback.fields.map((field) => field.value).join("\n"),
-    /\/art write prompt/,
+    /\/art write idea/,
   );
 });
 
@@ -403,6 +413,48 @@ test("saved OC autocomplete only offers the caller's OCs and adoption copies the
       });
     await saveOC("owner", "saved-oc", "Aurora");
     await saveOC("someone-else", "private-oc", "Aurora's twin");
+    await storage.savePrompt({
+      id: "owner:saved-fr",
+      sourceMessageId: "saved-fr",
+      userId: "owner",
+      username: "owner",
+      displayName: "Owner",
+      guildId: null,
+      guildName: null,
+      kind: "oc",
+      content: "Fiche de personnage\n\nNom: Aurore\n\nPersonnalité: curieuse",
+      createdAt: new Date().toISOString(),
+    });
+
+    let frenchChoices;
+    await onInteraction({
+      isAutocomplete: () => true,
+      commandName: "library-oc-adopt",
+      locale: "fr",
+      options: { getFocused: () => "aurore" },
+      user: { id: "owner" },
+      respond: async (value) => {
+        frenchChoices = value;
+      },
+    });
+    assert.match(frenchChoices[0].name, /^Aurore/);
+    assert.equal(frenchChoices[0].value, "owner:saved-fr");
+    const frenchDuel = await invoke(
+      "game-oc-duel",
+      {
+        first: "saved-oc:owner:saved-fr",
+        second: "Custom character",
+        situation: "debate",
+      },
+      { locale: "fr", user: { id: "owner", username: "owner" } },
+    );
+    const frenchFields = frenchDuel.embeds[0].toJSON().fields;
+    assert.match(frenchFields[0].value, /Aurore — Personnalité: curieuse/);
+    assert.equal(frenchFields[1].value, "Custom character");
+    assert.equal(
+      frenchDuel.components[0].toJSON().components[0].label,
+      "Enregistrer l'idée",
+    );
 
     let choices;
     await onInteraction({
@@ -533,7 +585,7 @@ test("saved OC autocomplete only offers the caller's OCs and adoption copies the
     );
     assert.equal(
       (await storage.listSavedPromptsForUser("owner", "oc")).length,
-      1,
+      2,
     );
   });
 });
@@ -622,6 +674,20 @@ test("community prompts require manager configuration and respect posting-channe
       "save-generated-prompt:group",
     );
     assert.deepEqual(posted.allowedMentions, { parse: [] });
+    assert.match(
+      await invoke(
+        "community-write-group-prompt",
+        {},
+        { ...context, locale: "fr" },
+      ),
+      /Idée communautaire publiée/,
+    );
+    assert.equal(posted.embeds[0].toJSON().title, "Une idée, mille histoires");
+    assert.match(posted.embeds[0].toJSON().description, /^Dans /);
+    assert.equal(
+      posted.components[0].toJSON().components[0].label,
+      "Enregistrer l'idée",
+    );
     await storage.setWritingChannel("guild", null);
     assert.equal(await storage.getWritingChannel("guild"), null);
   });

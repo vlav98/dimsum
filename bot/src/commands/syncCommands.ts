@@ -1,7 +1,7 @@
 import { REST } from "@discordjs/rest";
 import { ApplicationCommandType, Routes } from "discord.js";
 import { getRegistrationCommandData } from "./slashCommands/registration";
-import { CommandList } from "./slashCommands";
+import { catalogue } from "./slashCommands/catalogue";
 
 type Definition = ReturnType<typeof getRegistrationCommandData>[number];
 
@@ -62,9 +62,7 @@ export async function syncCommands(
     if (match) matches.set(definition.name, match);
   }
   const legacyNames = new Set(
-    CommandList.map((command) => command.data.name).filter(
-      (name) => name !== "help" && !names.has(name),
-    ),
+    catalogue.map((entry) => entry.id).filter((name) => !names.has(name)),
   );
   const legacy = existing.filter(
     (command) =>

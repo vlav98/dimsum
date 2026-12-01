@@ -10,7 +10,7 @@ import { setupDashboardTests } from '../../test/dashboard/setup';
 
 setupDashboardTests();
 
-test('drawing controls use stable IDs when the command path is localized', async () => {
+test('drawing controls use stable IDs with English paths and localized descriptions', async () => {
   mockDashboard();
   const original = vi.mocked(fetch).getMockImplementation()!;
   vi.mocked(fetch).mockImplementation(async (input, init) => {
@@ -26,7 +26,8 @@ test('drawing controls use stable IDs when the command path is localized', async
           ? {
               ...command,
               id: command.name,
-              name: 'art dessiner défi-palette',
+              name: 'art draw palettechallenge',
+              description: 'Lancez un défi de dessin chronométré dans un fil',
             }
           : command,
       ),
@@ -36,7 +37,10 @@ test('drawing controls use stable IDs when the command path is localized', async
   const user = userEvent.setup();
   render(<App />);
   await user.click(await screen.findByRole('tab', { name: 'antiArtBlock' }));
-  expect(screen.getByText('/art dessiner défi-palette')).toBeInTheDocument();
+  expect(screen.getByText('/art draw palettechallenge')).toBeInTheDocument();
+  expect(
+    screen.getByText('Lancez un défi de dessin chronométré dans un fil'),
+  ).toBeInTheDocument();
   expect(
     screen.getByRole('heading', { name: 'Drawing challenges' }),
   ).toBeInTheDocument();

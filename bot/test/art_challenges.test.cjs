@@ -16,10 +16,79 @@ const {
 const storage = require("../src/storage");
 const { setupTestDatabase } = require("./testDatabase.cjs");
 
+test("French challenge deadlines remain editable and transitions use the stored locale", async () => {
+  const cleanup = await setupTestDatabase();
+  try {
+    const now = Date.now();
+    const hideAt = now + 60_000;
+    const endAt = now + 120_000;
+    const timestamp = (value) => {
+      const seconds = Math.floor(value / 1000);
+      return `<t:${seconds}:F> (<t:${seconds}:R>)`;
+    };
+    let starter = new EmbedBuilder().setDescription(
+      `Référence masquée : ${timestamp(hideAt)}\nDate limite : ${timestamp(endAt)}`,
+    );
+    let reference = new EmbedBuilder()
+      .setTitle("Référence")
+      .setImage("https://example.com/image.png");
+    const notifications = [];
+    const thread = {
+      guildId: "guild-fr",
+      isThread: () => true,
+      fetchStarterMessage: async () => ({
+        embeds: [starter],
+        edit: async ({ embeds }) => {
+          starter = embeds[0];
+        },
+      }),
+      messages: {
+        fetch: async () => ({
+          embeds: [reference],
+          edit: async ({ embeds }) => {
+            if (embeds) reference = embeds[0];
+          },
+        }),
+      },
+      send: async (payload) => notifications.push(payload),
+    };
+    const client = {
+      isReady: () => true,
+      channels: { fetch: async () => thread },
+    };
+    await storage.saveArtChallenge({
+      guildId: "guild-fr",
+      threadId: "thread-fr",
+      referenceMessageId: "reference-fr",
+      locale: "fr",
+      hideAt,
+      endAt,
+      hidden: false,
+    });
+    await editArtChallengeDeadlines(
+      client,
+      "guild-fr",
+      "thread-fr",
+      hideAt + 1000,
+      endAt + 1000,
+    );
+    assert.match(starter.toJSON().description, /Référence masquée :/);
+    assert.ok(starter.toJSON().description.includes(timestamp(endAt + 1000)));
+    assert.match(notifications[0].content, /modifié les échéances/);
+    await createArtChallengeRunner(client)(hideAt + 1000);
+    assert.match(
+      notifications[1].content,
+      /période d'observation est terminée/,
+    );
+    assert.equal(reference.toJSON().title, "Période d'observation terminée");
+    assert.equal(reference.toJSON().image, undefined);
+  } finally {
+    await cleanup();
+  }
+});
+
 test("OC art vibe includes a concept, palette and usable color script", async () => {
-  const command = CommandList.find(
-    (item) => item.data.name === "art-draw-oc-vibe",
-  );
+  const command = CommandList.find((item) => item.data.name === "ocvibe");
   assert.ok(command);
   let reply;
   await command.run({
@@ -139,7 +208,7 @@ test("drawing challenge persists its deadlines and hides only the reference", as
     },
   };
   const command = CommandList.find(
-    (item) => item.data.name === "art-draw-palette-challenge",
+    (item) => item.data.name === "palettechallenge",
   );
   assert.ok(command);
   await command.run(interaction);
@@ -430,7 +499,7 @@ test("drawing challenge persists its deadlines and hides only the reference", as
 
 test("drawing challenge rejects unsupported channels and missing permissions", async () => {
   const command = CommandList.find(
-    (item) => item.data.name === "art-draw-palette-challenge",
+    (item) => item.data.name === "palettechallenge",
   );
   let response;
   const interaction = {

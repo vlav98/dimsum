@@ -35,9 +35,7 @@ test("palettes have the requested number of distinct colors for each harmony", (
 });
 
 test("/palette responds with matching swatches and hex codes", async (t) => {
-  const command = CommandList.find(
-    (entry) => entry.data.name === "art-draw-palette",
-  );
+  const command = CommandList.find((entry) => entry.data.name === "palette");
   assert.ok(command);
   const option = command.data.toJSON().options[0];
   assert.equal(option.min_value, 2);
@@ -80,9 +78,7 @@ test("/palette responds with matching swatches and hex codes", async (t) => {
 });
 
 test("selected harmonies are honored and expand two-color requests when necessary", async (t) => {
-  const command = CommandList.find(
-    (entry) => entry.data.name === "art-draw-palette",
-  );
+  const command = CommandList.find((entry) => entry.data.name === "palette");
   const harmonies = command.data
     .toJSON()
     .options.find((option) => option.name === "harmony");
@@ -117,12 +113,20 @@ test("selected harmonies are honored and expand two-color requests when necessar
     else assert.doesNotMatch(embed.description, /expanded/);
   }
   assert.throws(() => generatePalette(3, "unknown"), RangeError);
+  let french;
+  await command.run({
+    locale: "fr",
+    options: { getInteger: () => 2, getString: () => "Triadic" },
+    reply: async (value) => {
+      french = value;
+    },
+  });
+  assert.equal(french.embeds[0].toJSON().title, "Palette Triadiques");
+  assert.match(french.embeds[0].toJSON().description, /nécessite 3 couleurs/);
 });
 
 test("random palette size respects the selected harmony", async (t) => {
-  const command = CommandList.find(
-    (entry) => entry.data.name === "art-draw-palette",
-  );
+  const command = CommandList.find((entry) => entry.data.name === "palette");
   const random = t.mock.method(Math, "random", () => 0);
   for (const [value, expected] of [
     [0, 3],

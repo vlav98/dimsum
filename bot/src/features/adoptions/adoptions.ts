@@ -6,12 +6,20 @@ import {
   MessageFlags,
 } from "discord.js";
 import { claimAdoption } from "../../storage";
+import { resolveLocale, type SupportedLocale } from "../../i18n";
+import { translate } from "../../i18n/messages";
 
-export function adoptionButton(id: string, claimed = false) {
+export function adoptionButton(
+  id: string,
+  claimed = false,
+  locale: SupportedLocale = "en-US",
+) {
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
       .setCustomId(`adopt-oc:${id}`)
-      .setLabel(claimed ? "Adopted" : "Adopt this OC")
+      .setLabel(
+        translate(locale, claimed ? "adoptionClaimedButton" : "adoptionButton"),
+      )
       .setStyle(claimed ? ButtonStyle.Secondary : ButtonStyle.Success)
       .setDisabled(claimed),
   );
@@ -21,9 +29,10 @@ export async function adoptOC(
   interaction: ButtonInteraction,
   offerId: string,
 ): Promise<void> {
+  const locale = resolveLocale(interaction.locale);
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   if (!interaction.guildId || interaction.message.id !== offerId) {
-    await interaction.editReply("This adoption offer is invalid.");
+    await interaction.editReply(translate(locale, "adoptionInvalid"));
     return;
   }
   try {
@@ -33,31 +42,32 @@ export async function adoptOC(
       displayName: interaction.user.globalName ?? interaction.user.username,
     });
     if (result.status === "missing") {
-      await interaction.editReply("This adoption offer could not be found.");
+      await interaction.editReply(translate(locale, "adoptionMissing"));
       return;
     }
     if (result.status === "already-claimed") {
       await interaction.editReply(
-        result.ownerId === interaction.user.id
-          ? "You already adopted this OC. Its claim remains yours even if you delete the saved sheet."
-          : "Someone else already adopted this OC.",
+        translate(
+          locale,
+          result.ownerId === interaction.user.id
+            ? "adoptionOwnClaim"
+            : "adoptionOtherClaim",
+        ),
       );
       return;
     }
   } catch (error) {
     console.error("Could not claim OC adoption:", error);
-    await interaction.editReply(
-      "The OC could not be adopted. Please try again.",
-    );
+    await interaction.editReply(translate(locale, "adoptionFailed"));
     return;
   }
-  await interaction.editReply(
-    "OC adopted! Find its sheet with /library prompt saved kind:oc or in your dashboard library.",
-  );
+  await interaction.editReply(translate(locale, "adoptionSuccess"));
   try {
     await interaction.message.edit({
-      content: `Adopted by <@${interaction.user.id}>`,
-      components: [adoptionButton(offerId, true)],
+      content: translate(locale, "adoptionClaimedBy", {
+        userId: interaction.user.id,
+      }),
+      components: [adoptionButton(offerId, true, locale)],
       allowedMentions: { parse: [] },
     });
   } catch (error) {
@@ -66,8 +76,7 @@ export async function adoptOC(
       error,
     );
     await interaction.followUp({
-      content:
-        "Your adoption is saved, but I could not update the public message. Further claims will still be blocked.",
+      content: translate(locale, "adoptionUpdateFailed"),
       flags: MessageFlags.Ephemeral,
     });
   }

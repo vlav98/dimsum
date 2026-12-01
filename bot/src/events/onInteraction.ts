@@ -1,5 +1,5 @@
 import { Interaction, MessageFlags } from "discord.js";
-import { CommandList } from "../commands/index";
+import { help } from "../commands/slashCommands/administrationAndUtilities/help";
 import { catalogue, findCommand } from "../commands/slashCommands/catalogue";
 import { resolveLocale } from "../i18n";
 import { translate } from "../i18n/messages";
@@ -82,16 +82,16 @@ export const onInteraction = async (interaction: Interaction) => {
 
   if (interaction.isChatInputCommand()) {
     const root = interaction.commandName;
-    const name = catalogue.some((entry) => entry.path[0] === root)
-      ? findCommand(
-          root,
-          interaction.options.getSubcommandGroup(false),
-          interaction.options.getSubcommand(false),
-        )?.id
-      : root;
-    const command = CommandList.find(
-      (candidate) => candidate.data.name === name,
-    );
+    const command =
+      root === "help"
+        ? help
+        : catalogue.some((entry) => entry.path[0] === root)
+          ? findCommand(
+              root,
+              interaction.options.getSubcommandGroup(false),
+              interaction.options.getSubcommand(false),
+            )?.command
+          : findCommand(root)?.command;
     if (command) {
       await command.run(interaction);
     } else {

@@ -7,6 +7,7 @@ import {
 import { resolveLocale } from "../../i18n";
 import { translate } from "../../i18n/messages";
 import { choiceFrench } from "../../i18n/locales/fr-commands";
+import type { SupportedLocale } from "../../i18n";
 
 export const promptKindLabels: Record<SavedPromptKind, string> = {
   random: "Random prompt",
@@ -23,6 +24,17 @@ export const promptKindLabels: Record<SavedPromptKind, string> = {
   roulette: "Writing roulette",
   matchup: "OC matchup",
 };
+
+export function promptKindLabel(
+  kind: SavedPromptKind,
+  locale: SupportedLocale,
+): string {
+  const label = promptKindLabels[kind];
+  if (locale !== "fr") return label;
+  const french = choiceFrench[label];
+  if (!french) throw new Error(`Missing French prompt kind: ${kind}`);
+  return french;
+}
 
 export function promptText(embed: {
   title?: string | null;
@@ -107,8 +119,7 @@ export async function showSavedPrompt(
 
     const firstChunkLength = 1800;
     const firstChunk = prompt.content.slice(0, firstChunkLength);
-    const label = promptKindLabels[prompt.kind];
-    const title = `${locale === "fr" ? choiceFrench[label] : label} · ${new Date(
+    const title = `${promptKindLabel(prompt.kind, locale)} · ${new Date(
       prompt.createdAt,
     ).toLocaleDateString(locale)}`;
     await interaction.editReply(`${title}\n\n${firstChunk}`);

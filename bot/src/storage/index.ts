@@ -82,6 +82,7 @@ export interface ArtChallengeHistory {
 
 export interface ArtChallenge {
   guildId?: string;
+  locale?: SupportedLocale;
   threadId: string;
   referenceMessageId: string;
   hideAt: number;

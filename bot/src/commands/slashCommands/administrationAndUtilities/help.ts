@@ -2,11 +2,6 @@ import { EmbedBuilder, MessageFlags, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../../interfaces/Command";
 import { resolveLocale } from "../../../i18n";
 import { translate } from "../../../i18n/messages";
-import {
-  groupFrench,
-  rootFrench,
-  subcommandFrench,
-} from "../../../i18n/locales/fr-commands";
 
 const rootEmojis: Record<string, string> = {
   art: "🎨",
@@ -35,21 +30,12 @@ export const help: Command = {
       for (const root of [
         ...new Set(catalogue.map((entry) => entry.path[0])),
       ]) {
-        const label = `${rootEmojis[root]} /${locale === "fr" ? rootFrench[root][0] : root}`;
+        const label = `${rootEmojis[root]} /${root}`;
         let chunk = "";
         for (const entry of catalogue.filter((item) => item.path[0] === root)) {
-          const [rootName, group, subcommand] = entry.path;
-          const path =
-            locale === "fr"
-              ? [
-                  rootFrench[rootName][0],
-                  groupFrench[group][0],
-                  subcommandFrench[subcommand],
-                ]
-              : entry.path;
           const description =
             locale === "fr" ? entry.french : entry.command.data.description;
-          const line = `/${path.join(" ")} — ${description}`;
+          const line = `/${entry.path.join(" ")} — ${description}`;
           if (chunk && chunk.length + line.length + 1 > 1024) {
             embed.addFields({ name: label, value: chunk });
             chunk = "";
