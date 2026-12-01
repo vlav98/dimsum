@@ -299,3 +299,9 @@ Each command prints a coverage summary and creates an HTML report at
 untested source files and excludes tests and TypeScript declaration files.
 The bot's report may also mark type-only `.ts` files as uncovered, even though
 they contain no executable code.
+
+GitHub Actions runs the tests with coverage, lint, formatting, and builds on
+every push and pull request. Open the **Actions** tab to see results and
+download the coverage reports. The bot tests use a temporary PostgreSQL service;
+no production credentials are needed. Local commits do not trigger GitHub
+Actions until pushed.

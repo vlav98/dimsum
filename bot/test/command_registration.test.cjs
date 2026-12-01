@@ -20,7 +20,8 @@ test("registered slash commands identify their art or writing subcategory", () =
     registered.length,
   );
   for (const entry of registered) {
-    assert.match(entry.name, /^[a-z0-9]+-[a-z0-9]+-[a-z0-9-]+$/);
+    if (entry.name !== "help")
+      assert.match(entry.name, /^[a-z0-9]+-[a-z0-9]+-[a-z0-9-]+$/);
     assert.ok(entry.name.length <= 32);
   }
   assert.ok(!registered.some((entry) => entry.name === "palette"));
@@ -40,9 +41,7 @@ test("registered slash commands identify their art or writing subcategory", () =
       assert.equal(command.data.description, original.description);
     }
   }
-  const help = CommandList.find(
-    (command) => command.data.name === "help",
-  );
+  const help = CommandList.find((command) => command.data.name === "help");
   assert.deepEqual(
     registered.find((entry) => entry.name === "help"),
     help.data.toJSON(),
