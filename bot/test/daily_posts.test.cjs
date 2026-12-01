@@ -100,14 +100,39 @@ test("daily posts respect schedules and persist the last posted day", async () =
       (await storage.getDailyPostSettings("guild")).lastPostedDate,
       "2026-11-30",
     );
+    assert.equal(await storage.getGuildLanguage("guild"), "en-US");
+    await storage.setGuildLanguage("guild", "fr");
+    await run(new Date("2026-12-01T12:00:00Z"));
+    assert.equal(sent.length, 4);
+    const frenchPrompt = sent[3].embeds[0].toJSON();
+    assert.match(frenchPrompt.title, /Idée d'histoire du jour/);
+    assert.match(frenchPrompt.description, /^Dans /);
+    assert.equal(
+      sent[3].components[0].toJSON().components[0].label,
+      "Enregistrer l'idée",
+    );
+    await storage.setDailyPostSettings("guild", {
+      enabled: true,
+      channelId: "channel",
+      time: "09:00",
+      kind: "challenge",
+    });
+    await run(new Date("2026-12-02T12:00:00Z"));
+    assert.equal(sent.length, 5);
+    assert.match(sent[4].embeds[0].toJSON().title, /Défi d'écriture du jour/);
+    const { writingChallenge } = require("../src/generators/writing");
+    assert.equal(
+      sent[4].embeds[0].toJSON().description,
+      writingChallenge(new Date("2026-12-02T12:00:00Z"), "fr"),
+    );
     await storage.setDailyPostSettings("guild", {
       enabled: false,
       channelId: null,
       time: "09:00",
       kind: "prompt",
     });
-    await run(new Date("2026-12-01T12:00:00Z"));
-    assert.equal(sent.length, 3);
+    await run(new Date("2026-12-03T12:00:00Z"));
+    assert.equal(sent.length, 5);
   } finally {
     await cleanup();
   }

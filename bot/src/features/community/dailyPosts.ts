@@ -2,7 +2,12 @@ import { Client, EmbedBuilder } from "discord.js";
 import { writingChannel } from "./channels";
 import { generatePrompt, writingChallenge } from "../../generators/writing";
 import { savePromptButton } from "../../components/common/promptButtons/promptButtons";
-import { listDailyPostSettings, markDailyPostSent } from "../../storage";
+import { scheduledMessages } from "../../i18n/scheduled";
+import {
+  getGuildLanguage,
+  listDailyPostSettings,
+  markDailyPostSent,
+} from "../../storage";
 
 export function createDailyPostRunner(client: Client) {
   let running = false;
@@ -21,6 +26,7 @@ export function createDailyPostRunner(client: Client) {
         )
           continue;
         try {
+          const locale = await getGuildLanguage(guildId);
           const channel = await writingChannel(
             client,
             guildId,
@@ -29,14 +35,19 @@ export function createDailyPostRunner(client: Client) {
           const embed =
             settings.kind === "challenge"
               ? new EmbedBuilder()
-                  .setTitle(`Daily writing challenge | ${date} UTC`)
-                  .setDescription(writingChallenge(now))
-              : generatePrompt().setTitle(`Daily story prompt | ${date} UTC`);
+                  .setTitle(
+                    `${scheduledMessages[locale].challenge} | ${date} UTC`,
+                  )
+                  .setDescription(writingChallenge(now, locale))
+              : generatePrompt({}, locale).setTitle(
+                  `${scheduledMessages[locale].prompt} | ${date} UTC`,
+                );
           await channel.send({
             embeds: [embed],
             components: [
               savePromptButton(
                 settings.kind === "challenge" ? "challenge" : "prompt",
+                locale,
               ),
             ],
             allowedMentions: { parse: [] },

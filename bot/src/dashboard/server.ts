@@ -36,11 +36,13 @@ import {
   deleteSavedPromptForUser,
   getDefaultPrefix,
   getGuildPrefix,
+  getGuildLanguage,
   listReactionRoleMessages,
   listSavedPromptsForGuild,
   listSavedPromptsForUser,
   ReactionRoleMapping,
   setGuildPrefix,
+  setGuildLanguage,
   getWritingChannel,
   setWritingChannel,
   getDailyPostSettings,
@@ -1088,6 +1090,48 @@ export async function startDashboardServer(
           prefix: customPrefix ?? getDefaultPrefix(),
           isCustom: customPrefix !== null,
         });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  app.get(
+    "/api/guilds/:guildId/settings/language",
+    requireLogin,
+    async (req, res, next) => {
+      try {
+        const guildId = getRouteParam(req, "guildId");
+        if (!(await userCanManageGuild(req, res, guildId))) return;
+        if (!client.guilds.cache.has(guildId)) {
+          res.status(404).json({ error: "DimSum is not in this server." });
+          return;
+        }
+        res.json({ language: await getGuildLanguage(guildId) });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  app.put(
+    "/api/guilds/:guildId/settings/language",
+    requireLogin,
+    async (req, res, next) => {
+      try {
+        const guildId = getRouteParam(req, "guildId");
+        if (!(await userCanManageGuild(req, res, guildId))) return;
+        if (!client.guilds.cache.has(guildId)) {
+          res.status(404).json({ error: "DimSum is not in this server." });
+          return;
+        }
+        const language = req.body?.language;
+        if (language !== "en-US" && language !== "fr") {
+          res.status(400).json({ error: "Choose English or French." });
+          return;
+        }
+        await setGuildLanguage(guildId, language);
+        res.json({ language });
       } catch (error) {
         next(error);
       }

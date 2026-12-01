@@ -1,4 +1,25 @@
 import { database } from "./database";
+import type { SupportedLocale } from "../i18n";
+
+export async function getGuildLanguage(
+  guildId: string,
+): Promise<SupportedLocale> {
+  const result = await database().query<{ language: SupportedLocale }>(
+    "SELECT language FROM guild_languages WHERE guild_id = $1",
+    [guildId],
+  );
+  return result.rows[0]?.language ?? "en-US";
+}
+
+export async function setGuildLanguage(
+  guildId: string,
+  language: SupportedLocale,
+): Promise<void> {
+  await database().query(
+    "INSERT INTO guild_languages (guild_id, language) VALUES ($1, $2) ON CONFLICT (guild_id) DO UPDATE SET language = EXCLUDED.language",
+    [guildId, language],
+  );
+}
 
 export interface ReactionRoleMapping {
   emoji: string;

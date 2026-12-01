@@ -37,7 +37,7 @@ export function initializeDatabase(): Promise<void> {
       const { rows } = await client.query<{ version: number }>(
         "SELECT version FROM schema_migrations",
       );
-      if (rows.some(({ version }) => version !== 1))
+      if (rows.some(({ version }) => version !== 1 && version !== 2))
         throw new Error(
           "The database schema is newer than this application supports.",
         );
@@ -59,6 +59,15 @@ export function initializeDatabase(): Promise<void> {
           CREATE INDEX dashboard_sessions_expiry_idx ON dashboard_sessions (expires_at);
         `);
         await client.query("INSERT INTO schema_migrations(version) VALUES (1)");
+      }
+      if (!rows.some(({ version }) => version === 2)) {
+        await client.query(`
+          CREATE TABLE guild_languages (
+            guild_id text PRIMARY KEY,
+            language text NOT NULL CHECK (language IN ('en-US', 'fr'))
+          );
+        `);
+        await client.query("INSERT INTO schema_migrations(version) VALUES (2)");
       }
       await client.query("COMMIT");
     } catch (error) {

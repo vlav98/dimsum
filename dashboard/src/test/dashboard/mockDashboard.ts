@@ -116,6 +116,7 @@ export function mockDashboard(hasManagedServers = true) {
         '/api/guilds/guild-1/settings/writing',
         '/api/guilds/guild-1/settings/nickname',
         '/api/guilds/guild-1/settings/daily',
+        '/api/guilds/guild-1/settings/language',
       ].includes(url) &&
       method === 'PUT'
     ) {
@@ -237,6 +238,7 @@ export function mockDashboard(hasManagedServers = true) {
       '/api/me/saved-prompts': mine,
       '/api/guilds/guild-1/saved-prompts': server,
       '/api/guilds/guild-1/settings': { prefix: '!', isCustom: false },
+      '/api/guilds/guild-1/settings/language': { language: 'en-US' },
       '/api/guilds/guild-1/settings/nickname': {
         nickname: null,
         username: 'DimSum',

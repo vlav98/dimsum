@@ -372,6 +372,27 @@ test("message commands use the configured prefix length for their server", async
   }
 });
 
+test("upgrades version 1 databases and preserves existing settings", async () => {
+  const cleanup = await setupTestDatabase();
+  try {
+    const { database } = require("../src/storage/database");
+    await storage.setGuildPrefix("guild-a", "??");
+    await database().query("DROP TABLE guild_languages");
+    await database().query("DELETE FROM schema_migrations WHERE version = 2");
+    await closeDatabase();
+    await initializeDatabase();
+    assert.equal(await storage.getGuildPrefix("guild-a"), "??");
+    assert.equal(await storage.getGuildLanguage("guild-a"), "en-US");
+    await storage.setGuildLanguage("guild-a", "fr");
+    await closeDatabase();
+    await initializeDatabase();
+    assert.equal(await storage.getGuildLanguage("guild-a"), "fr");
+    assert.equal(await storage.getGuildLanguage("guild-b"), "en-US");
+  } finally {
+    await cleanup();
+  }
+});
+
 test("archiving a challenge is atomic and only succeeds once", async () => {
   const cleanup = await setupTestDatabase();
   try {

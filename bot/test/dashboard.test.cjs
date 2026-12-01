@@ -381,6 +381,39 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       });
+    const languageRoute = "/api/guilds/guild-1/settings/language";
+    assert.deepEqual(
+      await (await request(`${baseUrl}${languageRoute}`, cookieOptions)).json(),
+      { language: "en-US" },
+    );
+    assert.equal(
+      (
+        await change("/api/guilds/guild-2/settings/language", "PUT", {
+          language: "fr",
+        })
+      ).status,
+      403,
+    );
+    assert.equal(
+      (
+        await change("/api/guilds/guild-3/settings/language", "PUT", {
+          language: "fr",
+        })
+      ).status,
+      404,
+    );
+    assert.equal(
+      (await change(languageRoute, "PUT", { language: "de" })).status,
+      400,
+    );
+    assert.equal(
+      (await change(languageRoute, "PUT", { language: "fr" })).status,
+      200,
+    );
+    assert.deepEqual(
+      await (await request(`${baseUrl}${languageRoute}`, cookieOptions)).json(),
+      { language: "fr" },
+    );
     const nicknameRoute = "/api/guilds/guild-1/settings/nickname";
     assert.equal(
       (

@@ -52,6 +52,20 @@ export default function BotSettings({ guild }: { guild: Guild }) {
             }}
             help="Applies to message commands in this server, not slash commands."
           />
+          <label htmlFor="server-language">Scheduled post language</label>
+          <select
+            id="server-language"
+            value={model.language}
+            onChange={(event) =>
+              model.setLanguage(event.target.value === 'fr' ? 'fr' : 'en-US')
+            }
+          >
+            <option value="en-US">English</option>
+            <option value="fr">Français</option>
+          </select>
+          <button type="button" onClick={() => void model.save('language')}>
+            Save language
+          </button>
         </fieldset>
       )}
     </ContentCard>

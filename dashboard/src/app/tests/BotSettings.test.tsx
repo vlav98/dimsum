@@ -34,4 +34,17 @@ test('bot settings edit nickname and prefix separately from command settings', a
   expect(prefix).toHaveValue('??');
   await user.click(screen.getByRole('button', { name: 'Reset prefix' }));
   await waitFor(() => expect(prefix).toHaveValue('!'));
+  await user.selectOptions(
+    screen.getByLabelText('Scheduled post language'),
+    'fr',
+  );
+  await user.click(screen.getByRole('button', { name: 'Save language' }));
+  await screen.findByText('Language saved.');
+  expect(fetch).toHaveBeenCalledWith(
+    '/api/guilds/guild-1/settings/language',
+    expect.objectContaining({
+      method: 'PUT',
+      body: JSON.stringify({ language: 'fr' }),
+    }),
+  );
 });
