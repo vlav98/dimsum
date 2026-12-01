@@ -1,21 +1,8 @@
-import type { moods, tropes, universes } from "../config/generatorOptions";
-import type { SupportedLocale } from "./index";
-
-export const scheduledMessages = {
-  "en-US": {
-    challenge: "Daily writing challenge",
-    prompt: "Daily story prompt",
-    save: "Save prompt",
-  },
-  fr: {
-    challenge: "Défi d'écriture du jour",
-    prompt: "Idée d'histoire du jour",
-    save: "Enregistrer l'idée",
-  },
-} satisfies Record<
-  SupportedLocale,
-  { challenge: string; prompt: string; save: string }
->;
+import type {
+  moods,
+  tropes,
+  universes,
+} from "../../../config/generatorOptions";
 
 export const frenchStory = {
   worlds: {
@@ -91,18 +78,3 @@ export const frenchStory = {
     "secret identity": "identité secrète",
   } satisfies Record<(typeof tropes)[number], string>,
 };
-
-export const frenchChallenges = [
-  "Écrivez une scène de moins de 150 mots sans utiliser le verbe « être ».",
-  "Écrivez 100 mots de dialogue dans lesquels aucun personnage ne répond directement à une question.",
-  "Décrivez un lieu familier en 120 mots en utilisant l'ouïe et le toucher, mais pas la vue.",
-  "Écrivez une histoire complète en exactement six phrases. La dernière doit changer le sens de la première.",
-  "Écrivez des excuses de 150 mots sans utiliser les mots « pardon » ou « désolé ».",
-  "Consacrez huit minutes à une scène qui commence par un coup inattendu à la porte.",
-  "Écrivez 100 mots du point de vue d'un objet qui a changé de propriétaire.",
-  "Écrivez des retrouvailles en moins de 200 mots sans expliquer pourquoi les personnages se sont séparés.",
-  "Écrivez une scène en 12 répliques sans incises de dialogue.",
-  "Écrivez une scène de 100 mots où le temps contredit l'humeur du personnage.",
-  "Décrivez le secret d'un personnage uniquement à travers le contenu de son sac, en moins de 150 mots.",
-  "Écrivez deux versions d'une même scène de 80 mots : l'une pleine d'espoir, l'autre mystérieuse.",
-] as const;

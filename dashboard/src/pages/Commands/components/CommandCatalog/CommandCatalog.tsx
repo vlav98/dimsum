@@ -20,7 +20,9 @@ export default function CommandCatalog({
     <ContentCard>
       <h3>{category}</h3>
       <CommandSections commands={commands} />
-      {!commands.some((command) => configurable.includes(command.name)) && (
+      {!commands.some((command) =>
+        configurable.includes(command.id ?? command.name),
+      ) && (
         <p className="field-help">
           These commands are configured when you run them in Discord; no
           server-wide settings are needed.

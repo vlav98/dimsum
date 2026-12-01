@@ -1,7 +1,7 @@
 import { challenges } from "../data/generators/writing";
 import { pick } from "./random";
 import type { SupportedLocale } from "../i18n";
-import { frenchChallenges } from "../i18n/scheduled";
+import { frenchChallenges } from "../data/generators/fr/writing";
 
 export function writingChallenge(
   date?: Date,

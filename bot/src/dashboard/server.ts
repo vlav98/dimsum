@@ -10,7 +10,8 @@ import express, {
 import session from "express-session";
 import { ChannelType, Client, PermissionFlagsBits } from "discord.js";
 import { DashboardSessionStore } from "./sessionStore";
-import { CommandGroups, getCommandSections } from "../commands";
+import { getDashboardCatalogue } from "../commands/slashCommands/registration";
+import { resolveLocale } from "../i18n";
 import {
   CommunitySetupError,
   listWritingChannels,
@@ -623,20 +624,11 @@ export async function startDashboardServer(
     });
   });
 
-  app.get("/api/commands", requireLogin, (_req, res) => {
+  app.get("/api/commands", requireLogin, (req, res) => {
     res.json(
-      CommandGroups.flatMap((group) =>
-        getCommandSections(group).flatMap((section) =>
-          section.commands.map(({ data }) => {
-            const definition = data.toJSON();
-            return {
-              name: definition.name,
-              description: definition.description,
-              category: group.name,
-              subcategory: section.name,
-              options: definition.options ?? [],
-            };
-          }),
+      getDashboardCatalogue(
+        resolveLocale(
+          typeof req.query.locale === "string" ? req.query.locale : undefined,
         ),
       ),
     );

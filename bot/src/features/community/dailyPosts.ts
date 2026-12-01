@@ -2,7 +2,7 @@ import { Client, EmbedBuilder } from "discord.js";
 import { writingChannel } from "./channels";
 import { generatePrompt, writingChallenge } from "../../generators/writing";
 import { savePromptButton } from "../../components/common/promptButtons/promptButtons";
-import { scheduledMessages } from "../../i18n/scheduled";
+import { translate } from "../../i18n/messages";
 import {
   getGuildLanguage,
   listDailyPostSettings,
@@ -35,12 +35,10 @@ export function createDailyPostRunner(client: Client) {
           const embed =
             settings.kind === "challenge"
               ? new EmbedBuilder()
-                  .setTitle(
-                    `${scheduledMessages[locale].challenge} | ${date} UTC`,
-                  )
+                  .setTitle(translate(locale, "dailyChallengeTitle", { date }))
                   .setDescription(writingChallenge(now, locale))
               : generatePrompt({}, locale).setTitle(
-                  `${scheduledMessages[locale].prompt} | ${date} UTC`,
+                  translate(locale, "dailyPromptTitle", { date }),
                 );
           await channel.send({
             embeds: [embed],

@@ -22,6 +22,7 @@ export type DashboardData = {
   };
   guilds: Guild[];
   commands: {
+    id?: string;
     name: string;
     description: string;
     category?: string;

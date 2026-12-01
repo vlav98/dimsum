@@ -33,7 +33,7 @@ export default function Commands({
     (command) => (command.category ?? 'Utilities') === activeCategory,
   );
   const hasCommand = (name: string) =>
-    activeCommands.some((command) => command.name === name);
+    activeCommands.some((command) => (command.id ?? command.name) === name);
   const settings = useCommandSettings(guild.id);
   const editor = useReactionRoleEditor(settings);
   const writing = useWritingChannel(settings);

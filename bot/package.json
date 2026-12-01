@@ -8,6 +8,8 @@
   "scripts": {
     "start": "ts-node -r tsconfig-paths/register src/app.ts",
     "dev": "ts-node-dev --respawn --transpile-only -r tsconfig-paths/register src/app.ts",
+    "sync-commands": "ts-node -r tsconfig-paths/register src/sync-commands.ts",
+    "rollback-language-migration": "ts-node -r tsconfig-paths/register src/rollback-language-migration.ts",
     "build": "tsc --project tsconfig.json",
     "lint": "eslint \"src/**/*.ts\" \"test/**/*.cjs\" eslint.config.mjs",
     "lint:fix": "eslint \"src/**/*.ts\" \"test/**/*.cjs\" eslint.config.mjs --fix",

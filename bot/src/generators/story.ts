@@ -7,7 +7,8 @@ import {
 } from "../data/generators/story";
 import { choose, pick } from "./random";
 import type { SupportedLocale } from "../i18n";
-import { frenchStory } from "../i18n/scheduled";
+import { frenchStory } from "../data/generators/fr/story";
+import { translate } from "../i18n/messages";
 
 export function generatePrompt(
   filters: {
@@ -23,30 +24,35 @@ export function generatePrompt(
   const setting = pick(
     locale === "fr" ? frenchStory.worlds[universe] : worlds[universe],
   );
-  if (locale === "fr") {
-    return new EmbedBuilder()
-      .setTitle("Votre histoire commence ici")
-      .setDescription(
-        `Dans ${setting}, ${frenchStory.tropes[trope][0].toLowerCase()}${frenchStory.tropes[trope].slice(1)}\n\n${frenchStory.moods[mood]}`,
-      )
-      .addFields(
-        {
-          name: "Univers",
-          value: frenchStory.universeLabels[universe],
-          inline: true,
-        },
-        { name: "Ambiance", value: frenchStory.moodLabels[mood], inline: true },
-        { name: "Thème", value: frenchStory.tropeLabels[trope], inline: true },
-      );
-  }
+  const tropeText =
+    locale === "fr" ? frenchStory.tropes[trope] : tropeDirections[trope];
+  const moodText =
+    locale === "fr" ? frenchStory.moods[mood] : moodDirections[mood];
   return new EmbedBuilder()
-    .setTitle("Your story starts here")
+    .setTitle(translate(locale, "storyTitle"))
     .setDescription(
-      `In ${setting}, ${tropeDirections[trope][0].toLowerCase()}${tropeDirections[trope].slice(1)}\n\n${moodDirections[mood]}`,
+      translate(locale, "storyDescription", {
+        setting,
+        trope: `${tropeText[0].toLowerCase()}${tropeText.slice(1)}`,
+        mood: moodText,
+      }),
     )
     .addFields(
-      { name: "Universe", value: universe, inline: true },
-      { name: "Mood", value: mood, inline: true },
-      { name: "Trope", value: trope, inline: true },
+      {
+        name: translate(locale, "storyUniverse"),
+        value:
+          locale === "fr" ? frenchStory.universeLabels[universe] : universe,
+        inline: true,
+      },
+      {
+        name: translate(locale, "storyMood"),
+        value: locale === "fr" ? frenchStory.moodLabels[mood] : mood,
+        inline: true,
+      },
+      {
+        name: translate(locale, "storyTrope"),
+        value: locale === "fr" ? frenchStory.tropeLabels[trope] : trope,
+        inline: true,
+      },
     );
 }

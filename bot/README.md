@@ -6,7 +6,7 @@ Install dependencies from the repository root with `npm install`. Copy
 - `DISCORD_TOKEN`: the bot token from the Discord Developer Portal
 - `GUILD_ID`: the development server ID used for guild command registration
 - `PREFIX`: optional message-command prefix; defaults to `!`
-- `UNSPLASH_ACCESS_KEY`: optional Unsplash access key for `/art-draw-pose`
+- `UNSPLASH_ACCESS_KEY`: optional Unsplash access key for `/art draw pose`
 - `APP_ID`, `DISCORD_CLIENT_SECRET`, `DISCORD_REDIRECT_URI`, and
   `SESSION_SECRET`: required to enable the optional Discord dashboard
 - `DASHBOARD_PORT` and `DASHBOARD_ORIGIN`: optional dashboard settings
@@ -44,6 +44,8 @@ The bot needs Read Message History to edit existing messages.
 - `src/generators/`: focused story, name, character, challenge, and game
   generators; `writing.ts` is their shared public export entrypoint.
 - `src/data/`: curated prompt pools, character traits, names, and default emojis.
+- `src/i18n/`: locale resolution, translated response templates, and command
+  localization metadata.
 - `src/components/common/<component>/`: reusable Discord message components.
 - `src/dashboard/`: Express API server and persistent session store.
 - `src/storage/`: shared file persistence and migrations.
@@ -66,6 +68,7 @@ command's implementation.
 | `src/data/generators/names.ts` | Name parts and nicknames by style |
 | `src/data/generators/character.ts` | Personalities, flaws, phobias, aesthetics, roles, powers, and secrets |
 | `src/data/generators/writing.ts` | Keywords, twists, and writing challenges |
+| `src/data/generators/fr/` | French story settings, keywords, twists, and writing challenges |
 | `src/data/generators/games.ts` | Roulette pools and OC-matchup scenarios |
 | `src/data/generators/fanfic.ts` | Fanfic prompts, settings, genres, tropes, and additional tags |
 | `src/data/generators/otp.ts` | Two-character prompt templates |
@@ -78,52 +81,66 @@ weighting. The daily challenge also depends on the challenge list's order and
 length. Adding a name style or universe requires its matching data entries;
 TypeScript checks those mappings. Persistent server data stays in PostgreSQL.
 
+### Editing translations
+
+Localized response templates live in `src/i18n/locales/en-US.ts` and `fr.ts`.
+Add the same key and interpolation variables (for example `{date}`) in both
+files, then use `translate` from `src/i18n/messages.ts`. Discord command
+localizations are in `src/i18n/locales/fr-commands.ts`, with English root and
+group descriptions in `en-US-commands.ts`. English subcommand and option
+descriptions are still defined by their command builders. Keep command names
+and choice values stable when editing translations.
+
+French daily challenges must remain in the same order and have the same count
+as the English list so both languages select the same challenge each day.
+Not all bot responses, generator content, or dashboard screens are localized yet.
+
 ## Writing tools
 
 Run `/help` for commands grouped by theme. All generators use curated local
 lists, not an external AI service. Writing generators offer a **Save prompt**
-button and type filters in `/library-prompt-saved` and the dashboard.
+button and type filters in `/library prompt saved` and the dashboard.
 
 | Command | Options and behavior |
 | --- | --- |
-| `/art-write-prompt` | Optional `universe` (fantasy, modern, sci-fi, historical, supernatural), `mood`, and `trope`. Filters shape the scenario, rather than only adding labels. |
-| `/art-both-ocgen` | Optional property overrides; leave any blank to randomize. Set `random_hex:true` to generate hex colors for unspecified hair and eyes instead of named colors; explicit colors take precedence. Leave `style` and `section` blank for a quick random OC, or set either for a styled character sheet. Set `omit:true` to choose properties to leave out before generating. Life status is randomized from alive, deceased, undead, missing, or unknown. |
-| `/art-write-tag` | Optional `count` from 1–5; draws distinct evocative keywords. |
-| `/art-write-twist` | Draws a plot twist for a work in progress. |
-| `/art-both-name` | Optional `style`, `count` from 1–5, and `nickname:true`. Returns distinct suggestions. |
-| `/community-write-challenge` | Draws a fresh micro-writing task. |
-| `/community-write-daily` | Everyone gets the same challenge throughout the UTC day, changing at midnight UTC. The curated challenge list cycles; this is not an automatic posting schedule. |
-| `/game-oc-duel` or `/game-oc-matchup` | Optional `first` and `second` descriptions, including autocomplete for your saved OCs; omitted characters are generated. Optional `situation`: debate, survival, or contest. Members decide the outcome; the bot never picks a winner. |
-| `/library-oc-adopt` | Offers a full OC in a server, optionally choosing its `style` or one of your saved OCs with `saved_oc`. The first member to click **Adopt this OC** permanently claims it. |
-| `/community-write-group-prompt` | Posts one shared scenario in the server's manager-configured writing channel. |
-| `/game-write-roulette` | Mixes a trope, location, object, and absurd constraint. |
-| `/art-draw-pose` | Shows a random pose reference photo from Unsplash, with photographer credit. Requires `UNSPLASH_ACCESS_KEY` from [Unsplash](https://unsplash.com/developers). Uses Unsplash's strict content filter, which cannot guarantee non-nude or AI-free results. |
-| `/art-draw-palette` | Generates a color-harmony palette with swatches and hex codes. Optional `count` from 2–8 and `harmony`; omitted values are random. Harmonies needing three colors expand a two-color request to three. No external service is needed. |
-| `/art-draw-oc-vibe` | Generates an OC concept, palette swatches, and a short color-use script. |
-| `/art-both-emoji-oc` | Rolls 3–4 character design emojis. Optionally choose `genre` (fantasy, modern, sci-fi, gothic) and `count` (3 or 4). |
-| `/art-draw-emoji-palette` | Rolls a curated two-emoji, five-color palette with a 70/30 color-use suggestion. |
-| `/art-both-emoji-scene` | Combines a setting, time or weather, and focal object into an illustration prompt. |
-| `/art-draw-palette-challenge` | Starts a timed thread challenge with a shared palette and Unsplash pose reference. |
+| `/art write prompt` | Optional `universe` (fantasy, modern, sci-fi, historical, supernatural), `mood`, and `trope`. Filters shape the scenario, rather than only adding labels. |
+| `/art character generate` | Optional property overrides; leave any blank to randomize. Set `random_hex:true` to generate hex colors for unspecified hair and eyes instead of named colors; explicit colors take precedence. Leave `style` and `section` blank for a quick random OC, or set either for a styled character sheet. Set `omit:true` to choose properties to leave out before generating. Life status is randomized from alive, deceased, undead, missing, or unknown. |
+| `/art write tag` | Optional `count` from 1–5; draws distinct evocative keywords. |
+| `/art write twist` | Draws a plot twist for a work in progress. |
+| `/art character name` | Optional `style`, `count` from 1–5, and `nickname:true`. Returns distinct suggestions. |
+| `/community write challenge` | Draws a fresh micro-writing task. |
+| `/community write daily` | Everyone gets the same challenge throughout the UTC day, changing at midnight UTC. The curated challenge list cycles; this is not an automatic posting schedule. |
+| `/game oc duel` or `/game oc matchup` | Optional `first` and `second` descriptions, including autocomplete for your saved OCs; omitted characters are generated. Optional `situation`: debate, survival, or contest. Members decide the outcome; the bot never picks a winner. |
+| `/library oc adopt` | Offers a full OC in a server, optionally choosing its `style` or one of your saved OCs with `saved_oc`. The first member to click **Adopt this OC** permanently claims it. |
+| `/community write group-prompt` | Posts one shared scenario in the server's manager-configured writing channel. |
+| `/game writing roulette` | Mixes a trope, location, object, and absurd constraint. |
+| `/art draw pose` | Shows a random pose reference photo from Unsplash, with photographer credit. Requires `UNSPLASH_ACCESS_KEY` from [Unsplash](https://unsplash.com/developers). Uses Unsplash's strict content filter, which cannot guarantee non-nude or AI-free results. |
+| `/art draw palette` | Generates a color-harmony palette with swatches and hex codes. Optional `count` from 2–8 and `harmony`; omitted values are random. Harmonies needing three colors expand a two-color request to three. No external service is needed. |
+| `/art draw oc-vibe` | Generates an OC concept, palette swatches, and a short color-use script. |
+| `/art character emoji` | Rolls 3–4 character design emojis. Optionally choose `genre` (fantasy, modern, sci-fi, gothic) and `count` (3 or 4). |
+| `/art draw emoji-palette` | Rolls a curated two-emoji, five-color palette with a 70/30 color-use suggestion. |
+| `/art scene emoji` | Combines a setting, time or weather, and focal object into an illustration prompt. |
+| `/art draw palette-challenge` | Starts a timed thread challenge with a shared palette and Unsplash pose reference. |
 
 Examples:
 
 ```text
-/art-write-prompt universe:fantasy mood:hopeful trope:found family
-/art-both-ocgen style:modern section:personality
-/art-both-ocgen omit:true
-/art-both-name style:mysterious count:3 nickname:true
-/art-draw-palette count:8
-/art-draw-palette count:2 harmony:Triadic
-/art-both-ocgen random_hex:true heterochromia:true
-/art-draw-palette-challenge view_minutes:10 submit_minutes:60
-/game-oc-duel first:Aster, a stubborn gardener second:Vale, a shy archivist situation:debate
+/art write prompt universe:fantasy mood:hopeful trope:found family
+/art character generate style:modern section:personality
+/art character generate omit:true
+/art character name style:mysterious count:3 nickname:true
+/art draw palette count:8
+/art draw palette count:2 harmony:Triadic
+/art character generate random_hex:true heterochromia:true
+/art draw palette-challenge view_minutes:10 submit_minutes:60
+/game oc duel first:Aster, a stubborn gardener second:Vale, a shy archivist situation:debate
 ```
 
 ### Community channel and adoption
 
-A manager must run `/admin-config-writing-channel channel:#writing` or choose a
-**Community writing channel** under **Commands → Productivity & sharing**
-in the dashboard before `/community-write-group-prompt` works.
+A manager must run `/admin config writing-channel channel:#writing` or choose a
+**Community writing channel** under **Commands → community**
+in the dashboard before `/community write group-prompt` works.
 Only text and announcement channels are supported. The bot needs View Channel,
 Send Messages, and Embed Links, and the invoking member must be able to view
 and send messages in that channel. Clear the dashboard's channel selection to
@@ -132,8 +149,8 @@ disable group prompts. Posting never pings everyone.
 The server's **Bot settings** page contains the message-command prefix and
 server nickname (the bot needs Change Nickname permission). The **Commands**
 page groups commands into theme tabs and places configurable tools alongside
-their command descriptions. **Productivity & sharing → Automatic daily posts**
-can send a story prompt or the `/community-write-daily` writing challenge to a chosen channel
+their command descriptions. **community → Automatic daily posts**
+can send a story prompt or the `/community write daily` writing challenge to a chosen channel
 at a UTC time. It is disabled by default, checks every minute, and persists the
 last posted date. After downtime it sends today's missed post once, not older
 days. Editing a schedule does not reset that date. This scheduler, like the
@@ -143,7 +160,7 @@ An adoption claim and its saved OC are written atomically. Claims survive bot
 restarts, and deleting the saved sheet (including manager deletion) does **not**
 release the claim. Offers are exclusive, but this is a community claim record,
 not an intellectual-property ownership system. Find the adopted sheet through
-`/library-prompt-saved kind:oc` or the dashboard. An unclaimed offer has no ordinary
+`/library prompt saved kind:oc` or the dashboard. An unclaimed offer has no ordinary
 Save button.
 
 Storage also includes dedicated writing channels, adoption offers, daily-post
@@ -152,7 +169,7 @@ the PostgreSQL database as described in the root README.
 
 ### Drawing challenges
 
-Run `/art-draw-palette-challenge` in a server text or announcement channel. The bot
+Run `/art draw palette-challenge` in a server text or announcement channel. The bot
 posts a palette and opens a thread with an Unsplash pose reference. Optional
 `view_minutes` and `submit_minutes` are each 1–720 minutes, defaulting to 10
 minutes of viewing and 60 minutes to submit after viewing ends. Post work in
@@ -167,7 +184,7 @@ non-nude or AI-free images. Removing the image from the message cannot prevent
 people from saving it or visiting the credited source. Pending deadlines
 survive restarts, but actions can be delayed while the bot is offline or lacks
 permissions; they resume when it can access the thread again.
-Server managers can view active challenges under **Commands → antiArtBlock**
+Server managers can view active challenges under **Commands → art**
 in the dashboard, edit deadlines, hide a reference, or end a challenge early.
 Completed challenges are recorded from this update onward. Participant counts
 are calculated from accessible thread messages: unique non-bot users who posted
@@ -180,17 +197,17 @@ All slash commands live in camelCase theme folders under
 
 | Folder | Commands |
 | --- | --- |
-| `antiArtBlock/` | `/art-write-prompt`, `/art-write-tag`, `/art-write-twist`, `/art-both-name`, `/art-write-randomprompt`, `/art-write-fanficprompt`, `/art-both-otpprompt`, `/art-both-ocgen`, `/art-draw-pose`, `/art-draw-palette`, `/art-draw-oc-vibe`, `/art-draw-palette-challenge`, `/art-both-emoji-oc`, `/art-draw-emoji-palette`, `/art-both-emoji-scene` |
-| `productivityAndSharing/` | `/community-write-challenge`, `/community-write-daily`, `/community-write-group-prompt` |
-| `serverGames/` | `/game-oc-duel`, `/game-oc-matchup`, `/game-write-roulette` |
-| `personalCreations/` | `/library-oc-adopt`, `/library-prompt-saved` |
-| `administrationAndUtilities/` | `/admin-config-writing-channel`, `/admin-config-reactionroles`, `/help`, `/utility-fun-hello`, `/utility-fun-react` |
+| `antiArtBlock/` | `/art write prompt`, `/art write tag`, `/art write twist`, `/art character name`, `/art write random-prompt`, `/art write fanfic-prompt`, `/art write otp-prompt`, `/art character generate`, `/art draw pose`, `/art draw palette`, `/art draw oc-vibe`, `/art draw palette-challenge`, `/art character emoji`, `/art draw emoji-palette`, `/art scene emoji` |
+| `productivityAndSharing/` | `/community write challenge`, `/community write daily`, `/community write group-prompt` |
+| `serverGames/` | `/game oc duel`, `/game oc matchup`, `/game writing roulette` |
+| `personalCreations/` | `/library oc adopt`, `/library prompt saved` |
+| `administrationAndUtilities/` | `/admin config writing-channel`, `/admin reaction-roles create`, `/help`, `/utility fun hello`, `/utility fun react` |
 
 Each theme's `index.ts` exports its command list. The parent `index.ts` combines
 them into `CommandGroups` and `CommandList`, used by registration, `/help`, and
 dashboard categories.
 The dashboard derives names, descriptions, categories, and option metadata
-from these registered command definitions; restart the bot and refresh the
+from these local command definitions; restart the bot and refresh the
 dashboard after adding one. Custom settings panels require separate UI work.
 Shared OC randomizers live in
 `src/generators/character/`; reusable writing generation lives in
@@ -199,7 +216,7 @@ unchanged.
 
 ## Random fanfic prompts
 
-Use `/art-write-randomprompt` or `/art-write-fanficprompt`, optionally providing a ship name. Both
+Use `/art write random-prompt` or `/art write fanfic-prompt`, optionally providing a ship name. Both
 select a prompt, setting, genre, and trope from the bot's built-in lists, then
 add three distinct AO3-inspired additional tags. Tags matching the selected
 genre or trope are excluded to avoid repetition. The tags are curated locally
@@ -209,7 +226,7 @@ connect to or copy data live from AO3.
 Use the **Save prompt** button on generated prompt replies to save them in the
 dashboard. A saved prompt from a server is visible to its author and that
 server's managers; a prompt saved in a DM is visible only to its author. The
-OC generator has the same save button. In Discord, `/library-prompt-saved` privately
+OC generator has the same save button. In Discord, `/library prompt saved` privately
 shows one save per page; optionally filter with `kind` (including story prompts,
 tags, twists, names, challenges, group prompts, roulette, matchups, and existing
 generator types) and select a `page`. Use the type buttons to switch filters and

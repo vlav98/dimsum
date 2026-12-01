@@ -2,6 +2,8 @@ import { ChatInputCommandInteraction, EmbedBuilder } from "discord.js";
 import { Command } from "../interfaces/Command";
 import { savePromptButton } from "../components/common/promptButtons/promptButtons";
 import { SavedPromptKind } from "../storage";
+import { resolveLocale } from "../i18n";
+import { translate } from "../i18n/messages";
 
 export function generatedCommand(
   data: Command["data"],
@@ -11,16 +13,17 @@ export function generatedCommand(
   return {
     data,
     run: async (interaction) => {
+      const locale = resolveLocale(interaction.locale);
       await interaction.deferReply();
       try {
         await interaction.editReply({
           embeds: [generate(interaction)],
-          components: [savePromptButton(kind)],
+          components: [savePromptButton(kind, locale)],
           allowedMentions: { parse: [] },
         });
       } catch (error) {
         console.error(`Could not run /${data.name}:`, error);
-        await interaction.editReply("Generation failed. Please try again.");
+        await interaction.editReply(translate(locale, "generationFailed"));
       }
     },
   };

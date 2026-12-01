@@ -62,7 +62,7 @@ export function initializeDatabase(): Promise<void> {
       }
       if (!rows.some(({ version }) => version === 2)) {
         await client.query(`
-          CREATE TABLE guild_languages (
+          CREATE TABLE IF NOT EXISTS guild_languages (
             guild_id text PRIMARY KEY,
             language text NOT NULL CHECK (language IN ('en-US', 'fr'))
           );

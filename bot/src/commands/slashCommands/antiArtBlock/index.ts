@@ -21,6 +21,12 @@ import {
   pick,
   sample,
 } from "../../../generators/writing";
+import { resolveLocale } from "../../../i18n";
+import {
+  frenchKeywords,
+  frenchTwists,
+} from "../../../data/generators/fr/writing";
+import { translate } from "../../../i18n/messages";
 
 export const prompt = generatedCommand(
   new SlashCommandBuilder()
@@ -46,11 +52,14 @@ export const prompt = generatedCommand(
     ),
   "prompt",
   (interaction) =>
-    generatePrompt({
-      universe: interaction.options.getString("universe"),
-      mood: interaction.options.getString("mood"),
-      trope: interaction.options.getString("trope"),
-    }),
+    generatePrompt(
+      {
+        universe: interaction.options.getString("universe"),
+        mood: interaction.options.getString("mood"),
+        trope: interaction.options.getString("trope"),
+      },
+      resolveLocale(interaction.locale),
+    ),
 );
 
 export const tag = generatedCommand(
@@ -66,11 +75,18 @@ export const tag = generatedCommand(
     ),
   "tag",
   (interaction) =>
-    new EmbedBuilder().setTitle("Your writing constraints").setDescription(
-      sample(keywords, interaction.options.getInteger("count") ?? 3)
-        .map((value) => `• ${value}`)
-        .join("\n"),
-    ),
+    new EmbedBuilder()
+      .setTitle(translate(resolveLocale(interaction.locale), "tagTitle"))
+      .setDescription(
+        sample(
+          resolveLocale(interaction.locale) === "fr"
+            ? frenchKeywords
+            : keywords,
+          interaction.options.getInteger("count") ?? 3,
+        )
+          .map((value) => `• ${value}`)
+          .join("\n"),
+      ),
 );
 
 export const twist = generatedCommand(
@@ -78,10 +94,14 @@ export const twist = generatedCommand(
     .setName("art-write-twist")
     .setDescription("Inject an unexpected twist into a work in progress"),
   "twist",
-  () =>
+  (interaction) =>
     new EmbedBuilder()
-      .setTitle("A change of direction")
-      .setDescription(pick(twists)),
+      .setTitle(translate(resolveLocale(interaction.locale), "twistTitle"))
+      .setDescription(
+        pick(
+          resolveLocale(interaction.locale) === "fr" ? frenchTwists : twists,
+        ),
+      ),
 );
 
 export const name = generatedCommand(
@@ -109,7 +129,7 @@ export const name = generatedCommand(
   "name",
   (interaction) =>
     new EmbedBuilder()
-      .setTitle("Names for your next character")
+      .setTitle(translate(resolveLocale(interaction.locale), "namesTitle"))
       .setDescription(
         generateNames(
           interaction.options.getString("style"),

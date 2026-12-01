@@ -21,7 +21,7 @@ export const writingChannelCommand: Command = {
     .addChannelOption((option) =>
       option
         .setName("channel")
-        .setDescription("Where /community-write-group-prompt will publish")
+        .setDescription("Where the community group prompt will publish")
         .addChannelTypes(ChannelType.GuildText, ChannelType.GuildAnnouncement)
         .setRequired(true),
     ),

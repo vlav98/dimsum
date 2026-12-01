@@ -44,6 +44,51 @@ For development with automatic restarts:
 npm run dev
 ```
 
+### Register commands
+
+Starting the bot no longer changes Discord registrations. First preview the
+commands in the development guild configured by `GUILD_ID`:
+
+```bash
+npm run sync-commands --workspace=bot -- --guild
+```
+
+The preview shows existing command IDs that would be updated. Check that each
+belongs to DimSum, then explicitly approve each ID when applying:
+
+```bash
+npm run sync-commands --workspace=bot -- --guild --apply --allow-update=123456789012345678
+```
+
+Repeat `--allow-update=ID` for every existing command in the preview. For
+global registration, use `--global` instead of `--guild` after testing in a
+development guild. Existing commands not in the catalogue are not deleted.
+Registration never bulk-replaces commands. After verifying an obsolete legacy
+command's ID and scope in the preview, add `--delete-legacy=ID` (repeatable)
+with `--apply` to remove it individually. Discord may display guild and global
+commands with the same name simultaneously.
+
+In the production Docker image, use the compiled script instead, for example
+`docker compose exec dimsum node bot/prod/sync-commands.js --guild` for a
+preview; append the same approval and apply flags when ready.
+
+### Roll back the language migration
+
+An older bot version does not recognize database schema version 2. To return to
+that version, first stop **all** newer bot instances and back up the database.
+With the same database configuration, run:
+
+```bash
+npm run rollback-language-migration --workspace=bot -- --confirm
+```
+
+This removes only the version-2 migration marker and retains server-language
+data in `guild_languages`. Starting the newer version again reapplies the marker
+without deleting that data. Do not run old and new bot versions concurrently.
+For Docker, stop the bot service first, then run
+`docker compose run --rm --no-deps dimsum node bot/prod/rollback-language-migration.js --confirm`
+while PostgreSQL is running.
+
 ## Source organization
 
 The `bot/` and `dashboard/` workspaces keep their own source and tests.
@@ -63,45 +108,56 @@ See the workspace READMEs for details.
 ## Writing and community commands
 
 Use `/help` to browse the themed command catalog. Slash commands use
-lowercase category and subcategory prefixes; previous unprefixed names are no
-longer registered.
+root commands, groups and subcommands. Legacy registrations remain available
+until individually removed during the migration.
+
+Discord applies visibility and default permissions to a root command rather
+than individual subcommands. As a result, guild-only commands within `/art`,
+`/community` and `/library` can appear in DM suggestions; they still reject
+execution outside a server. `/admin` requires Manage Server and is restricted
+to servers. Server-specific permissions configured for old command IDs must be
+reviewed after migration.
+
+The command catalogue, slash-command metadata and `/help` support French.
+Scheduled posts and some writing responses are also localized; other generated
+content and much of the dashboard remain English.
 
 | Theme | Commands |
 | --- | --- |
-| antiArtBlock | `/art-write-prompt`, `/art-both-ocgen`, `/art-write-tag`, `/art-write-twist`, `/art-both-name`, `/art-draw-pose`, `/art-draw-palette`, `/art-draw-oc-vibe`, `/art-draw-palette-challenge`, `/art-both-emoji-oc`, `/art-draw-emoji-palette`, `/art-both-emoji-scene` |
-| Productivity and sharing | `/community-write-challenge`, `/community-write-daily`, `/community-write-group-prompt` |
-| Server games | `/game-oc-duel` (alias `/game-oc-matchup`), `/game-write-roulette` |
-| Personal creations | `/library-oc-adopt`, `/library-prompt-saved` |
+| antiArtBlock | `/art write prompt`, `/art character generate`, `/art write tag`, `/art write twist`, `/art character name`, `/art draw pose`, `/art draw palette`, `/art draw oc-vibe`, `/art draw palette-challenge`, `/art character emoji`, `/art draw emoji-palette`, `/art scene emoji` |
+| Productivity and sharing | `/community write challenge`, `/community write daily`, `/community write group-prompt` |
+| Server games | `/game oc duel` (alias `/game oc matchup`), `/game writing roulette` |
+| Personal creations | `/library oc adopt`, `/library prompt saved` |
 
 Generators use curated local lists, with no external AI or AO3 connection.
-`/community-write-daily` is shared for the UTC day. Managers can separately enable automatic
+`/community write daily` is shared for the UTC day. Managers can separately enable automatic
 daily posts in the dashboard.
-`/art-draw-pose` retrieves a random drawing reference from Unsplash and requires an
+`/art draw pose` retrieves a random drawing reference from Unsplash and requires an
 `UNSPLASH_ACCESS_KEY` in `bot/.env`; get one from [Unsplash](https://unsplash.com/developers).
 Its strict content filter cannot guarantee non-nude or AI-free results.
-`/art-draw-palette` generates a color-harmony palette locally; choose a `harmony` and
+`/art draw palette` generates a color-harmony palette locally; choose a `harmony` and
 set `count` from 2 to 8 or leave either random. Harmonies needing three colors
 expand two-color requests to three.
-`/art-both-ocgen random_hex:true` generates hex codes for unspecified hair and eye colors.
-`/art-draw-oc-vibe` combines an OC concept with a palette and color-use suggestions.
-`/art-both-emoji-oc`, `/art-draw-emoji-palette`, and `/art-both-emoji-scene` provide curated emoji-based
+`/art character generate random_hex:true` generates hex codes for unspecified hair and eye colors.
+`/art draw oc-vibe` combines an OC concept with a palette and color-use suggestions.
+`/art character emoji`, `/art draw emoji-palette`, and `/art scene emoji` provide curated emoji-based
 character, color, and composition challenges.
-`/art-draw-palette-challenge` starts a shared timed drawing challenge in a thread;
+`/art draw palette-challenge` starts a shared timed drawing challenge in a thread;
 see the [command reference](bot/README.md#drawing-challenges) for timing,
 permissions, and reference-image limitations.
-`/library-oc-adopt` creates a first-claim-wins OC offer and saves the claimed sheet in its
-owner's library. `/community-write-group-prompt` needs a dedicated channel set by a manager
-with `/admin-config-writing-channel channel:#writing` or **Commands → Productivity & sharing
+`/library oc adopt` creates a first-claim-wins OC offer and saves the claimed sheet in its
+owner's library. `/community write group-prompt` needs a dedicated channel set by a manager
+with `/admin config writing-channel channel:#writing` or **Commands → community
 → Community writing channel** in the dashboard. The bot needs View Channel, Send Messages,
 and Embed Links there. See [the command reference](bot/README.md#writing-tools)
 for options and examples.
 
-`/art-both-ocgen` accepts optional name, gender, sexuality, species, hair/eye color,
+`/art character generate` accepts optional name, gender, sexuality, species, hair/eye color,
 hair length, life status, and heterochromia overrides; blank properties are
 randomized. Leave `style` and `section` blank for a quick random OC, or set
 either to generate a styled character sheet. Set `omit:true` to open the
 private multi-select panel and choose properties to leave out before
-generating. `/library-oc-adopt saved_oc:<your character>` lets you offer one of your saved
+generating. `/library oc adopt saved_oc:<your character>` lets you offer one of your saved
 OCs to the server. Adoption creates a separate copy for the claimant and
 leaves your saved original untouched.
 
@@ -145,24 +201,24 @@ DimSum is present; cards without the bot are disabled. Each shared server has
 separate **Bot settings**, **Commands**, and saved-prompts pages.
 **Bot settings** controls the server prefix and the bot's server nickname
 (requires Change Nickname permission). **Commands** has a tab per command theme.
-The catalog and option descriptions come directly from the bot's registered
-slash commands; newly registered commands appear after restarting the bot and
-refreshing the dashboard. Custom management panels still require frontend work.
-Under **Productivity & sharing**, managers can set the community writing channel
+The catalog and option descriptions come from the bot's command definitions;
+restart the bot and refresh the dashboard after updating them. The catalogue
+does not check whether those definitions have been registered on Discord.
+Under **community**, managers can set the community writing channel
 and enable a daily story prompt or writing challenge with a channel and UTC
 posting time. Schedules survive restarts; if the bot returns after today's
 posting time, it sends today's missed post, not a backlog of older days.
 Changing the schedule does not send a second post on a day already posted.
-Under **antiArtBlock**, managers can view drawing challenges, hide their
+Under **art**, managers can view drawing challenges, hide their
 references, or end them early. These actions update Discord; ending a challenge
 does not lock its thread.
-Under **Administration & utilities**, managers can create, edit, or delete
+Under **admin**, managers can create, edit, or delete
 reaction-role messages. The channel selector supports search; the emoji picker
 offers default and server emojis, and also accepts Unicode or `:emoji_name:`
 codes. Editing a message keeps it in its original channel. The bot needs
 Manage Roles, access to the selected text channel, and a role hierarchy above
 the roles being offered. Editing also needs Read Message History.
-The `/admin-config-reactionroles` slash command provides the same
+The `/admin reaction-roles create` slash command provides the same
 message-creation feature inside Discord. The bot adds a role when a member
 reacts and removes it when they remove their reaction.
 
@@ -173,7 +229,7 @@ tabs, both with type filters and deletion controls. Managers may delete any
 save originating in that server; users may delete their own saves. DM saves
 remain private and are available through **My saved prompts** in the main
 navigation. OC generator results can also be saved. In Discord, use
-`/library-prompt-saved` to browse your saves, with optional `kind` and `page` filters;
+`/library prompt saved` to browse your saves, with optional `kind` and `page` filters;
 the private browser shows one prompt per page, with type-filter buttons,
 **Previous**/**Next** navigation, and **Delete** to remove your current save.
 Deleting a save leaves the original generated message intact.

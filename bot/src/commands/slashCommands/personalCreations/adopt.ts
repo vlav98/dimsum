@@ -36,7 +36,7 @@ export const adopt: Command = {
   run: async (interaction) => {
     if (!interaction.guildId || !interaction.guild) {
       await interaction.reply({
-        content: "Use /library-oc-adopt in a server.",
+        content: "Use /library oc adopt in a server.",
         flags: MessageFlags.Ephemeral,
       });
       return;

@@ -4,81 +4,143 @@ const { test } = require("node:test");
 require("ts-node/register");
 require("tsconfig-paths/register");
 
-const { SlashCommandBuilder } = require("discord.js");
-const { CommandList, CommandGroups } = require("../src/commands");
-const { onInteraction } = require("../src/events/onInteraction");
+const { catalogue } = require("../src/commands/slashCommands/catalogue");
 const {
-  commandRegistrationData,
   getRegistrationCommandData,
 } = require("../src/commands/slashCommands/registration");
+const { onInteraction } = require("../src/events/onInteraction");
 
-test("registered slash commands identify their art or writing subcategory", () => {
-  const registered = getRegistrationCommandData();
-  assert.equal(registered.length, CommandList.length);
-  assert.equal(
-    new Set(registered.map((entry) => entry.name)).size,
-    registered.length,
+test("hierarchy preserves commands, options and choice values with complete French metadata", () => {
+  const definitions = getRegistrationCommandData();
+  assert.deepEqual(
+    definitions.map((entry) => entry.name),
+    ["art", "community", "game", "library", "admin", "utility", "help"],
   );
-  for (const entry of registered) {
-    if (entry.name !== "help")
-      assert.match(entry.name, /^[a-z0-9]+-[a-z0-9]+-[a-z0-9-]+$/);
-    assert.ok(entry.name.length <= 32);
-  }
-  assert.ok(!registered.some((entry) => entry.name === "palette"));
-  const group = CommandGroups.find((entry) => entry.name === "antiArtBlock");
-  for (const section of group.subcategories) {
-    for (const command of section.commands) {
-      const original = command.data.toJSON();
-      const definition = registered.find(
-        (entry) => entry.name === original.name,
+  assert.equal(
+    definitions.find((entry) => entry.name === "admin")
+      .default_member_permissions,
+    "32",
+  );
+  assert.deepEqual(
+    definitions.find((entry) => entry.name === "admin").contexts,
+    [0],
+  );
+  function verifySiblings(options) {
+    assert.ok(options.length <= 25);
+    const frenchNames = options.map((option) => option.name_localizations.fr);
+    assert.equal(new Set(frenchNames).size, frenchNames.length);
+    for (const option of options) {
+      assert.ok(option.name_localizations.fr.length <= 32);
+      assert.ok(option.description_localizations.fr.length <= 100);
+      assert.ok(
+        !options.some(
+          (other) =>
+            other !== option && other.name === option.name_localizations.fr,
+        ),
       );
-      assert.equal(
-        definition.description,
-        `${section.emoji} ${section.name} · ${original.description}`,
-      );
-      assert.deepEqual(definition.options, original.options);
-      assert.ok(definition.description.length <= 100);
-      assert.equal(command.data.description, original.description);
+      if (option.options) verifySiblings(option.options);
+      for (const choice of option.choices ?? [])
+        assert.ok(choice.name_localizations.fr);
     }
   }
-  const help = CommandList.find((command) => command.data.name === "help");
-  assert.deepEqual(
-    registered.find((entry) => entry.name === "help"),
-    help.data.toJSON(),
-  );
+  verifySiblings(definitions);
+  const commandSize = (entry) =>
+    ["name", "description"].reduce(
+      (sum, key) =>
+        sum +
+        Math.max(
+          (entry[key] ?? "").length,
+          ...Object.values(entry[`${key}_localizations`] ?? {}).map(
+            (value) => (value ?? "").length,
+          ),
+        ),
+      0,
+    ) +
+    (typeof entry.value === "string" ? entry.value.length : 0) +
+    (entry.options ?? []).reduce(
+      (sum, option) => sum + commandSize(option),
+      0,
+    ) +
+    (entry.choices ?? []).reduce((sum, choice) => sum + commandSize(choice), 0);
+  for (const entry of definitions) assert.ok(commandSize(entry) <= 8000);
+  for (const entry of catalogue) {
+    const [rootName, groupName, subcommandName] = entry.path;
+    const root = definitions.find((definition) => definition.name === rootName);
+    const group = root.options.find((option) => option.name === groupName);
+    const subcommand = group.options.find(
+      (option) => option.name === subcommandName,
+    );
+    assert.equal(subcommand.description, entry.command.data.description);
+    const oldOptions = entry.command.data.toJSON().options ?? [];
+    assert.equal(subcommand.options.length, oldOptions.length);
+    for (let index = 0; index < oldOptions.length; index++) {
+      const old = oldOptions[index];
+      const current = subcommand.options[index];
+      assert.equal(current.name, old.name);
+      assert.equal(current.type, old.type);
+      assert.deepEqual(
+        current.choices?.map((choice) => choice.value),
+        old.choices?.map((choice) => choice.value),
+      );
+      assert.equal(current.autocomplete, old.autocomplete);
+    }
+  }
+  const reaction = definitions
+    .find((entry) => entry.name === "admin")
+    .options.find((entry) => entry.name === "reaction-roles").options[0];
+  assert.equal(reaction.options.length, 22);
 });
 
-test("the renamed help command routes to its handler", async () => {
+test("routes hierarchical and legacy paths and resolves interaction locale", async () => {
+  for (const commandName of ["art", "art-write-prompt"]) {
+    let response;
+    await onInteraction({
+      isAutocomplete: () => false,
+      isStringSelectMenu: () => false,
+      isButton: () => false,
+      isChatInputCommand: () => true,
+      commandName,
+      locale: "fr",
+      options: {
+        getSubcommandGroup: () => "write",
+        getSubcommand: () => "prompt",
+        getString: () => null,
+      },
+      deferReply: async () => {},
+      editReply: async (value) => {
+        response = value;
+      },
+    });
+
+    assert.equal(
+      response.embeds[0].toJSON().title,
+      "Votre histoire commence ici",
+    );
+    assert.equal(
+      response.components[0].toJSON().components[0].label,
+      "Enregistrer l'idée",
+    );
+  }
+});
+
+test("guild-only hierarchical commands still reject direct-message use", async () => {
   let response;
   await onInteraction({
     isAutocomplete: () => false,
     isStringSelectMenu: () => false,
     isButton: () => false,
     isChatInputCommand: () => true,
-    commandName: "help",
-    deferReply: async () => {},
-    editReply: async (value) => {
+    commandName: "library",
+    guildId: null,
+    guild: null,
+    options: {
+      getSubcommandGroup: () => "oc",
+      getSubcommand: () => "adopt",
+    },
+    reply: async (value) => {
       response = value;
     },
   });
-  assert.ok(response.embeds[0].toJSON().fields.length);
-});
-
-test("long descriptions remain valid and do not split Unicode surrogate pairs", () => {
-  const prefix = "🎨 Visual art · ";
-  const count = 100 - prefix.length - 2;
-  const description = "a".repeat(count) + "🎨" + "b".repeat(98 - count);
-  const command = {
-    data: new SlashCommandBuilder().setName("long").setDescription(description),
-    run: async () => {},
-  };
-  const definition = commandRegistrationData(command, "🎨 Visual art");
-  assert.ok(definition.description.startsWith(prefix));
-  assert.ok(definition.description.endsWith("…"));
-  assert.ok(definition.description.length <= 100);
-  assert.doesNotMatch(
-    definition.description,
-    /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/,
-  );
-  assert.equal(command.data.description, description);
+  assert.match(response.content, /server/);
+  assert.equal(response.flags, 64);
 });

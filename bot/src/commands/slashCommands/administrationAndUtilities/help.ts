@@ -1,12 +1,20 @@
 import { EmbedBuilder, MessageFlags, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../../interfaces/Command";
+import { resolveLocale } from "../../../i18n";
+import { translate } from "../../../i18n/messages";
+import {
+  groupFrench,
+  rootFrench,
+  subcommandFrench,
+} from "../../../i18n/locales/fr-commands";
 
-const sectionEmojis: Record<string, string> = {
-  Other: "✨",
-  "Productivity & sharing": "📅",
-  "Server games": "🎲",
-  "Managing personal creations": "📚",
-  "Administration & utilities": "⚙️",
+const rootEmojis: Record<string, string> = {
+  art: "🎨",
+  community: "📅",
+  game: "🎲",
+  library: "📚",
+  admin: "⚙️",
+  utility: "✨",
 };
 
 export const help: Command = {
@@ -16,35 +24,53 @@ export const help: Command = {
   run: async (interaction) => {
     await interaction.deferReply({ flags: MessageFlags.Ephemeral });
     try {
-      const { CommandGroups, getCommandSections } = await import("../index");
+      const { catalogue } = await import("../catalogue");
+      const locale = resolveLocale(interaction.locale);
       const embed = new EmbedBuilder()
-        .setTitle("✨ DimSum | Creative & community tools")
-        .setDescription(
-          "Generated writing tools use curated local lists, not an external AI service. Use Save prompt to keep an idea.",
-        )
-        .addFields(
-          CommandGroups.flatMap((group) =>
-            getCommandSections(group).map((section) => ({
-              name: `${section.emoji ?? sectionEmojis[section.name ?? group.name] ?? "✨"} ${
-                section.name ? `${group.name} · ${section.name}` : group.name
-              }`,
-              value: section.commands
-                .map(
-                  (command) =>
-                    `/${command.data.name} — ${command.data.description}`,
-                )
-                .join("\n"),
-            })),
-          ),
-        )
+        .setTitle(translate(locale, "helpTitle"))
+        .setDescription(translate(locale, "helpDescription"))
         .setFooter({
-          text: "Configure /admin-config-writing-channel before /community-write-group-prompt. Adopted OCs appear under /library-prompt-saved kind:oc.",
+          text: translate(locale, "helpFooter"),
         });
+      for (const root of [
+        ...new Set(catalogue.map((entry) => entry.path[0])),
+      ]) {
+        const label = `${rootEmojis[root]} /${locale === "fr" ? rootFrench[root][0] : root}`;
+        let chunk = "";
+        for (const entry of catalogue.filter((item) => item.path[0] === root)) {
+          const [rootName, group, subcommand] = entry.path;
+          const path =
+            locale === "fr"
+              ? [
+                  rootFrench[rootName][0],
+                  groupFrench[group][0],
+                  subcommandFrench[subcommand],
+                ]
+              : entry.path;
+          const description =
+            locale === "fr" ? entry.french : entry.command.data.description;
+          const line = `/${path.join(" ")} — ${description}`;
+          if (chunk && chunk.length + line.length + 1 > 1024) {
+            embed.addFields({ name: label, value: chunk });
+            chunk = "";
+          }
+          chunk += `${chunk ? "\n" : ""}${line}`;
+        }
+        if (root === "utility") {
+          const line = translate(locale, "helpEntry");
+          if (chunk.length + line.length + 1 > 1024) {
+            embed.addFields({ name: label, value: chunk });
+            chunk = "";
+          }
+          chunk += `${chunk ? "\n" : ""}${line}`;
+        }
+        if (chunk) embed.addFields({ name: label, value: chunk });
+      }
       await interaction.editReply({ embeds: [embed] });
     } catch (error) {
       console.error("Could not display command help:", error);
       await interaction.editReply(
-        "Command help could not be loaded. Please try again.",
+        translate(resolveLocale(interaction.locale), "helpFailed"),
       );
     }
   },

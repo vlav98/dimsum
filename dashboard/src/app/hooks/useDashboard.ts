@@ -30,7 +30,11 @@ export function useDashboard() {
         const [status, guilds, commands] = await Promise.all([
           getJson<DashboardData['status']>('/api/status'),
           getJson<Guild[]>('/api/guilds'),
-          getJson<DashboardData['commands']>('/api/commands'),
+          getJson<DashboardData['commands']>(
+            navigator.language.toLowerCase().startsWith('fr')
+              ? '/api/commands?locale=fr'
+              : '/api/commands',
+          ),
         ]);
         if (active) setDashboard({ status, guilds, commands });
       } catch (loadError) {

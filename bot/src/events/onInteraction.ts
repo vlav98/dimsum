@@ -1,5 +1,8 @@
-import { Interaction } from "discord.js";
+import { Interaction, MessageFlags } from "discord.js";
 import { CommandList } from "../commands/index";
+import { catalogue, findCommand } from "../commands/slashCommands/catalogue";
+import { resolveLocale } from "../i18n";
+import { translate } from "../i18n/messages";
 import {
   saveGeneratedPrompt,
   showSavedPrompt,
@@ -15,12 +18,17 @@ import {
 
 export const onInteraction = async (interaction: Interaction) => {
   if (interaction.isAutocomplete()) {
-    if (interaction.commandName === "library-oc-adopt") {
+    const root = interaction.commandName;
+    const name = catalogue.some((entry) => entry.path[0] === root)
+      ? findCommand(
+          root,
+          interaction.options.getSubcommandGroup(false),
+          interaction.options.getSubcommand(false),
+        )?.id
+      : root;
+    if (name === "library-oc-adopt") {
       await autocompleteSavedOC(interaction);
-    } else if (
-      interaction.commandName === "game-oc-duel" ||
-      interaction.commandName === "game-oc-matchup"
-    ) {
+    } else if (name === "game-oc-duel" || name === "game-oc-matchup") {
       await autocompleteSavedOC(interaction, "saved-oc:");
     } else {
       await interaction.respond([]);
@@ -73,11 +81,24 @@ export const onInteraction = async (interaction: Interaction) => {
   }
 
   if (interaction.isChatInputCommand()) {
-    for (const Command of CommandList) {
-      if (interaction.commandName === Command.data.name) {
-        await Command.run(interaction);
-        break;
-      }
+    const root = interaction.commandName;
+    const name = catalogue.some((entry) => entry.path[0] === root)
+      ? findCommand(
+          root,
+          interaction.options.getSubcommandGroup(false),
+          interaction.options.getSubcommand(false),
+        )?.id
+      : root;
+    const command = CommandList.find(
+      (candidate) => candidate.data.name === name,
+    );
+    if (command) {
+      await command.run(interaction);
+    } else {
+      await interaction.reply({
+        content: translate(resolveLocale(interaction.locale), "commandMissing"),
+        flags: MessageFlags.Ephemeral,
+      });
     }
   }
 };

@@ -148,7 +148,7 @@ export async function handleSavedPromptsButton(
   if (ownerId !== interaction.user.id) {
     await interaction.reply({
       content:
-        "These saved prompts belong to another user. Use /library-prompt-saved to browse your own.",
+        "These saved prompts belong to another user. Use /library prompt saved to browse your own.",
       flags: MessageFlags.Ephemeral,
     });
     return;
@@ -162,7 +162,7 @@ export async function handleSavedPromptsButton(
     (action === "delete" && !sourceMessageId)
   ) {
     await interaction.reply({
-      content: "This control is invalid. Run /library-prompt-saved again.",
+      content: "This control is invalid. Run /library prompt saved again.",
       flags: MessageFlags.Ephemeral,
     });
     return;
@@ -189,7 +189,7 @@ export async function handleSavedPromptsButton(
     console.error("Could not update saved prompts:", error);
     await interaction.editReply({
       content:
-        "Your saved prompts could not be updated. Please run /library-prompt-saved again.",
+        "Your saved prompts could not be updated. Please run /library prompt saved again.",
       embeds: [],
       components: [],
     });

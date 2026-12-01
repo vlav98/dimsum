@@ -106,6 +106,7 @@ test("per-server prefixes and saved prompts persist with private guild scoping",
         commandReply = reply;
       },
     });
+
     assert.equal(commandReply.embeds[0].toJSON().title, "Fanfic prompt saves");
     assert.equal(
       commandReply.components[0].toJSON().components[0].custom_id,
@@ -142,6 +143,36 @@ test("per-server prefixes and saved prompts persist with private guild scoping",
 
     await storage.setGuildPrefix("guild-a", null);
     assert.equal(await storage.getGuildPrefix("guild-a"), null);
+  } finally {
+    await cleanup();
+  }
+});
+
+test("saving a generated prompt uses the clicking user's locale without changing its content", async () => {
+  const cleanup = await setupTestDatabase();
+  try {
+    let response;
+    await saveGeneratedPrompt(
+      {
+        locale: "fr",
+        message: {
+          id: "message-fr",
+          embeds: [{ title: "Titre", description: "Contenu" }],
+        },
+        user: { id: "user-fr", username: "test", globalName: null },
+        guildId: null,
+        deferReply: async () => {},
+        editReply: async (value) => {
+          response = value;
+        },
+      },
+      "prompt",
+    );
+    assert.match(response, /^Idée enregistrée/);
+    assert.equal(
+      (await storage.listSavedPromptsForUser("user-fr"))[0].content,
+      "Titre\n\nContenu",
+    );
   } finally {
     await cleanup();
   }
@@ -388,6 +419,35 @@ test("upgrades version 1 databases and preserves existing settings", async () =>
     await initializeDatabase();
     assert.equal(await storage.getGuildLanguage("guild-a"), "fr");
     assert.equal(await storage.getGuildLanguage("guild-b"), "en-US");
+  } finally {
+    await cleanup();
+  }
+});
+
+test("language migration can be rolled back and reapplied without losing data", async () => {
+  const cleanup = await setupTestDatabase();
+  try {
+    const { database } = require("../src/storage/database");
+    const {
+      rollbackLanguageMigration,
+    } = require("../src/storage/rollbackLanguageMigration");
+    await storage.setGuildLanguage("guild-a", "fr");
+    await rollbackLanguageMigration();
+    assert.deepEqual(
+      (
+        await database().query(
+          "SELECT version FROM schema_migrations ORDER BY version",
+        )
+      ).rows,
+      [{ version: 1 }],
+    );
+    await assert.rejects(
+      rollbackLanguageMigration(),
+      /exactly schema versions/,
+    );
+    await closeDatabase();
+    await initializeDatabase();
+    assert.equal(await storage.getGuildLanguage("guild-a"), "fr");
   } finally {
     await cleanup();
   }

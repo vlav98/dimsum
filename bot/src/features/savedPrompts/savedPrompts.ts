@@ -4,6 +4,9 @@ import {
   savePrompt,
   SavedPromptKind,
 } from "../../storage";
+import { resolveLocale } from "../../i18n";
+import { translate } from "../../i18n/messages";
+import { choiceFrench } from "../../i18n/locales/fr-commands";
 
 export const promptKindLabels: Record<SavedPromptKind, string> = {
   random: "Random prompt",
@@ -40,10 +43,11 @@ export async function saveGeneratedPrompt(
   interaction: ButtonInteraction,
   kind: SavedPromptKind,
 ): Promise<void> {
+  const locale = resolveLocale(interaction.locale);
   const embed = interaction.message.embeds[0];
   if (!embed) {
     await interaction.reply({
-      content: "This message does not contain a prompt to save.",
+      content: translate(locale, "noPrompt"),
       flags: MessageFlags.Ephemeral,
     });
     return;
@@ -52,7 +56,7 @@ export async function saveGeneratedPrompt(
   const content = promptText(embed);
   if (!content) {
     await interaction.reply({
-      content: "This message does not contain a prompt to save.",
+      content: translate(locale, "noPrompt"),
       flags: MessageFlags.Ephemeral,
     });
     return;
@@ -73,17 +77,18 @@ export async function saveGeneratedPrompt(
       createdAt: new Date().toISOString(),
     });
 
-    const visibility = interaction.guildId
-      ? "You and this server’s admins can view it in the dashboard."
-      : "Only you can view it in the dashboard.";
+    const visibility = translate(
+      locale,
+      interaction.guildId ? "visibilityGuild" : "visibilityPrivate",
+    );
     await interaction.editReply(
-      saved ? `Prompt saved. ${visibility}` : "You already saved this prompt.",
+      saved
+        ? translate(locale, "promptSaved", { visibility })
+        : translate(locale, "promptAlreadySaved"),
     );
   } catch (error) {
     console.error("Could not save generated prompt:", error);
-    await interaction.editReply(
-      "The prompt could not be saved. Please try again.",
-    );
+    await interaction.editReply(translate(locale, "saveFailed"));
   }
 }
 
@@ -91,21 +96,21 @@ export async function showSavedPrompt(
   interaction: ButtonInteraction,
   promptId: string,
 ): Promise<void> {
+  const locale = resolveLocale(interaction.locale);
   await interaction.deferReply({ flags: MessageFlags.Ephemeral });
   try {
     const prompt = await getSavedPromptForUser(interaction.user.id, promptId);
     if (!prompt) {
-      await interaction.editReply(
-        "That saved prompt could not be found in your library.",
-      );
+      await interaction.editReply(translate(locale, "promptMissing"));
       return;
     }
 
     const firstChunkLength = 1800;
     const firstChunk = prompt.content.slice(0, firstChunkLength);
-    const title = `${promptKindLabels[prompt.kind]} · ${new Date(
+    const label = promptKindLabels[prompt.kind];
+    const title = `${locale === "fr" ? choiceFrench[label] : label} · ${new Date(
       prompt.createdAt,
-    ).toLocaleDateString()}`;
+    ).toLocaleDateString(locale)}`;
     await interaction.editReply(`${title}\n\n${firstChunk}`);
 
     const remaining = prompt.content.slice(firstChunk.length);
@@ -117,7 +122,7 @@ export async function showSavedPrompt(
     }
   } catch (error) {
     console.error("Could not display saved prompt:", error);
-    await interaction.editReply("The saved prompt could not be displayed.");
+    await interaction.editReply(translate(locale, "displayFailed"));
   }
 }
 

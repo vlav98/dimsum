@@ -9,7 +9,6 @@ const {
   ChannelType,
   PermissionsBitField,
   PermissionFlagsBits,
-  SlashCommandBuilder,
 } = require("discord.js");
 const { CommandList, CommandGroups } = require("../src/commands");
 const { onInteraction } = require("../src/events/onInteraction");
@@ -200,83 +199,35 @@ test("new generators return saveable results and themed help fits Discord limits
       ) <=
       6000,
   );
-  const sections = new Map(
-    help.fields.map((field) => [field.name, field.value.split("\n")]),
-  );
-  for (const [section, emoji, names] of [
-    [
-      "Writing",
-      "✍️",
-      [
-        "art-write-prompt",
-        "art-write-tag",
-        "art-write-twist",
-        "art-write-fanficprompt",
-      ],
-    ],
-    [
-      "Visual art",
-      "🎨",
-      [
-        "art-draw-pose",
-        "art-draw-palette",
-        "art-draw-palette-challenge",
-        "art-draw-emoji-palette",
-      ],
-    ],
-    [
-      "Both",
-      "🎨✍️",
-      [
-        "art-both-name",
-        "art-both-otpprompt",
-        "art-both-ocgen",
-        "art-both-emoji-oc",
-        "art-both-emoji-scene",
-      ],
-    ],
-  ]) {
-    const sectionEntry = [...sections].find(([name]) =>
-      name.endsWith(`antiArtBlock · ${section}`),
-    );
-    assert.ok(sectionEntry?.[0].startsWith(emoji));
-    const lines = sectionEntry[1];
-    assert.ok(lines, `Missing ${section} section`);
-    for (const name of names)
-      assert.ok(lines.some((line) => line.startsWith(`/${name} — `)));
-  }
-  for (const command of CommandList) {
-    const lines = help.fields.flatMap((field) => field.value.split("\n"));
+  const { catalogue } = require("../src/commands/slashCommands/catalogue");
+  const lines = help.fields.flatMap((field) => field.value.split("\n"));
+  for (const entry of catalogue) {
     assert.equal(
-      lines.filter((line) => line.startsWith(`/${command.data.name} — `))
+      lines.filter((line) => line.startsWith(`/${entry.path.join(" ")} — `))
         .length,
       1,
-      `/${command.data.name} should appear exactly once`,
+      `/${entry.path.join(" ")} should appear exactly once`,
     );
   }
-  assert.match(
-    help.fields.map((field) => field.value).join("\n"),
-    /\/admin-config-writing-channel/,
-  );
+  assert.ok(lines.some((line) => line.startsWith("/help — ")));
 });
 
-test("help includes newly registered commands without a subcategory", async () => {
-  const group = CommandGroups.find((entry) => entry.name === "antiArtBlock");
-  group.commands.push({
-    data: new SlashCommandBuilder()
-      .setName("new-catalog-command")
-      .setDescription("A newly registered command"),
-    run: async () => {},
-  });
-  try {
-    const help = (await invoke("help")).embeds[0].toJSON();
-    const other = help.fields.find((field) =>
-      field.name.endsWith("antiArtBlock · Other"),
-    );
-    assert.match(other.value, /\/new-catalog-command/);
-  } finally {
-    group.commands.pop();
-  }
+test("help presents French names and falls back to English", async () => {
+  const french = (
+    await invoke("help", {}, { locale: "fr" })
+  ).embeds[0].toJSON();
+  assert.match(french.title, /Outils créatifs/);
+  assert.match(
+    french.fields.map((field) => field.value).join("\n"),
+    /\/art écrire idée/,
+  );
+  const fallback = (
+    await invoke("help", {}, { locale: "de" })
+  ).embeds[0].toJSON();
+  assert.match(
+    fallback.fields.map((field) => field.value).join("\n"),
+    /\/art write prompt/,
+  );
 });
 
 test("daily challenges are stable throughout a UTC day and change at its boundary", () => {
@@ -482,6 +433,30 @@ test("saved OC autocomplete only offers the caller's OCs and adoption copies the
       duelChoices.map(({ value }) => value),
       ["saved-oc:owner:saved-oc"],
     );
+    for (const [commandName, group, subcommand, expected] of [
+      ["library", "oc", "adopt", "owner:saved-oc"],
+      ["game", "oc", "duel", "saved-oc:owner:saved-oc"],
+      ["game", "oc", "matchup", "saved-oc:owner:saved-oc"],
+    ]) {
+      let actual;
+      await onInteraction({
+        isAutocomplete: () => true,
+        commandName,
+        options: {
+          getSubcommandGroup: () => group,
+          getSubcommand: () => subcommand,
+          getFocused: () => "aurora",
+        },
+        user: { id: "owner" },
+        respond: async (value) => {
+          actual = value;
+        },
+      });
+      assert.deepEqual(
+        actual.map(({ value }) => value),
+        [expected],
+      );
+    }
 
     const inaccessible = await invoke(
       "library-oc-adopt",

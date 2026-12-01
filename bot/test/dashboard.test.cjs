@@ -12,7 +12,6 @@ const {
   initializeDatabase,
   database,
 } = require("../src/storage/database");
-const { CommandGroups } = require("../src/commands");
 const {
   savePrompt,
   saveReactionRoleMessage,
@@ -26,7 +25,6 @@ const {
   PermissionsBitField,
   PermissionFlagsBits,
   EmbedBuilder,
-  SlashCommandBuilder,
 } = require("discord.js");
 
 const request = globalThis.fetch.bind(globalThis);
@@ -503,27 +501,27 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
     assert.ok(
       commands.some(
         (command) =>
-          command.name === "art-write-prompt" &&
-          command.category === "antiArtBlock",
+          command.name === "art write prompt" &&
+          command.id === "art-write-prompt" &&
+          command.category === "art",
       ),
     );
     const paletteCommand = commands.find(
-      (command) => command.name === "art-draw-palette",
+      (command) => command.id === "art-draw-palette",
     );
     assert.equal(
-      commands.find((command) => command.name === "art-write-prompt")
-        .subcategory,
-      "Writing",
+      commands.find((command) => command.id === "art-write-prompt").subcategory,
+      "write",
     );
-    assert.equal(paletteCommand.subcategory, "Visual art");
+    assert.equal(paletteCommand.subcategory, "draw");
     assert.equal(
-      commands.find((command) => command.name === "art-both-ocgen").subcategory,
-      "Both",
+      commands.find((command) => command.id === "art-both-ocgen").subcategory,
+      "character",
     );
     assert.equal(
-      commands.find((command) => command.name === "art-draw-palette-challenge")
+      commands.find((command) => command.id === "art-draw-palette-challenge")
         .category,
-      "antiArtBlock",
+      "art",
     );
     assert.equal(paletteCommand.options[0].name, "count");
     assert.equal(paletteCommand.options[0].min_value, 2);
@@ -535,7 +533,7 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
     );
     assert.ok(
       commands
-        .find((command) => command.name === "art-both-ocgen")
+        .find((command) => command.id === "art-both-ocgen")
         .options.some((option) => option.name === "random_hex"),
     );
     for (const name of [
@@ -544,11 +542,11 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
       "art-both-emoji-scene",
     ])
       assert.equal(
-        commands.find((command) => command.name === name).category,
-        "antiArtBlock",
+        commands.find((command) => command.id === name).category,
+        "art",
       );
     const emojiOC = commands.find(
-      (command) => command.name === "art-both-emoji-oc",
+      (command) => command.id === "art-both-emoji-oc",
     );
     assert.deepEqual(
       emojiOC.options
@@ -556,34 +554,16 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
         .choices.map((choice) => choice.value),
       ["fantasy", "modern", "sci-fi", "gothic"],
     );
-    const group = CommandGroups[0];
-    group.commands.push({
-      data: new SlashCommandBuilder()
-        .setName("new-catalog-command")
-        .setDescription("A newly registered command")
-        .addIntegerOption((option) =>
-          option
-            .setName("size")
-            .setDescription("How many")
-            .setMinValue(2)
-            .setMaxValue(8),
-        ),
-      run: async () => {},
-    });
-    try {
-      const updated = await (
-        await request(`${baseUrl}/api/commands`, cookieOptions)
-      ).json();
-      const added = updated.find(
-        (command) => command.name === "new-catalog-command",
-      );
-      assert.equal(added.category, group.name);
-      assert.equal(added.subcategory, "Other");
-      assert.equal(added.options[0].name, "size");
-      assert.equal(added.options[0].max_value, 8);
-    } finally {
-      group.commands.pop();
-    }
+    const frenchCommands = await (
+      await request(`${baseUrl}/api/commands?locale=fr`, cookieOptions)
+    ).json();
+    const frenchPrompt = frenchCommands.find(
+      (command) => command.id === "art-write-prompt",
+    );
+    assert.equal(frenchPrompt.name, "art écrire idée");
+    assert.equal(frenchPrompt.options[0].name, "univers");
+    assert.equal(frenchPrompt.options[0].choices[0].name, "fantastique");
+    assert.equal(frenchPrompt.options[0].choices[0].value, "fantasy");
 
     let refEmbed = new EmbedBuilder().setImage(
       "https://images.unsplash.com/test",

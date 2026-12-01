@@ -1,7 +1,7 @@
 import { ActionRowBuilder, ButtonBuilder, ButtonStyle } from "discord.js";
 import { SavedPromptKind } from "../../../storage";
 import type { SupportedLocale } from "../../../i18n";
-import { scheduledMessages } from "../../../i18n/scheduled";
+import { translate } from "../../../i18n/messages";
 
 export function savePromptButton(
   kind: SavedPromptKind,
@@ -10,7 +10,7 @@ export function savePromptButton(
   return new ActionRowBuilder<ButtonBuilder>().addComponents(
     new ButtonBuilder()
       .setCustomId(`save-generated-prompt:${kind}`)
-      .setLabel(scheduledMessages[locale].save)
+      .setLabel(translate(locale, "saveButton"))
       .setStyle(ButtonStyle.Secondary)
       .setEmoji("🔖"),
   );

@@ -14,16 +14,20 @@ import {
 } from "../../../features/community/channels";
 import { getWritingChannel } from "../../../storage";
 import { savePromptButton } from "../../../components/common/promptButtons/promptButtons";
+import { resolveLocale } from "../../../i18n";
+import { translate } from "../../../i18n/messages";
 
 export const challenge = generatedCommand(
   new SlashCommandBuilder()
     .setName("community-write-challenge")
     .setDescription("Try a fresh micro-writing challenge"),
   "challenge",
-  () =>
+  (interaction) =>
     new EmbedBuilder()
-      .setTitle("A small challenge, a fresh start")
-      .setDescription(writingChallenge()),
+      .setTitle(translate(resolveLocale(interaction.locale), "challengeTitle"))
+      .setDescription(
+        writingChallenge(undefined, resolveLocale(interaction.locale)),
+      ),
 );
 
 export const daily = generatedCommand(
@@ -33,15 +37,18 @@ export const daily = generatedCommand(
       "Today's shared writing challenge (resets at midnight UTC)",
     ),
   "challenge",
-  () => {
+  (interaction) => {
     const now = new Date();
+    const locale = resolveLocale(interaction.locale);
     return new EmbedBuilder()
       .setTitle(
-        `Daily writing challenge | ${now.toISOString().slice(0, 10)} UTC`,
+        translate(locale, "dailyChallengeTitle", {
+          date: now.toISOString().slice(0, 10),
+        }),
       )
-      .setDescription(writingChallenge(now))
+      .setDescription(writingChallenge(now, locale))
       .setFooter({
-        text: "The same challenge for everyone today. Changes at midnight UTC.",
+        text: translate(locale, "dailyChallengeFooter"),
       });
   },
 );
@@ -56,7 +63,7 @@ export const groupPrompt: Command = {
   run: async (interaction) => {
     if (!interaction.guildId) {
       await interaction.reply({
-        content: "Use /community-write-group-prompt in a server.",
+        content: "Use /community write group-prompt in a server.",
         flags: MessageFlags.Ephemeral,
       });
       return;
@@ -66,7 +73,7 @@ export const groupPrompt: Command = {
       const channelId = await getWritingChannel(interaction.guildId);
       if (!channelId) {
         await interaction.editReply(
-          "Ask a server manager to set a dedicated channel using /admin-config-writing-channel or the dashboard.",
+          "Ask a server manager to set a dedicated channel using /admin config writing-channel or the dashboard.",
         );
         return;
       }
