@@ -18,6 +18,11 @@ export const numberedOptionsFrench = {
 };
 
 export const commandDescriptionsFrench: Record<string, string> = {
+  "art-lore-faction":
+    "Générez un groupe avec un but, un symbole distinctif et une tension interne",
+  "art-lore-artifact":
+    "Découvrez un objet, sa matière, son effet inhabituel et qui le convoite",
+  "art-lore-location": "Générez un lieu, son ambiance et un détail marquant",
   "art-character-interview":
     "Découvrez la voix d'un personnage avec trois ou quatre questions rapides",
   "art-write-blindbrief":
@@ -62,6 +67,7 @@ export const commandDescriptionsFrench: Record<string, string> = {
 };
 
 export const groupFrench: Record<string, string> = {
+  lore: "Création d'univers et histoire des lieux",
   write: "Outils d'écriture",
   draw: "Outils pour le dessin",
   character: "Création de personnages",

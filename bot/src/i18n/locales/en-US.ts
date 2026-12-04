@@ -1,4 +1,16 @@
 export const enUS = {
+  loreFactionTitle: "A faction for your world",
+  lorePurpose: "Purpose",
+  loreSymbol: "Signature symbol / motif",
+  loreTension: "Internal tension",
+  loreArtifactTitle: "An artifact with a story",
+  loreMaterial: "Material",
+  loreEffect: "Quirk / effect",
+  loreWantedBy: "Who wants it",
+  loreLocationTitle: "A place worth exploring",
+  lorePlaceType: "Place type",
+  loreAtmosphere: "Atmosphere",
+  loreDetail: "One notable detail",
   interviewTitle: "OC rapid-fire interview",
   interviewAnyOC: "one of your OCs",
   interviewInstructions:

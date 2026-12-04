@@ -1,5 +1,5 @@
 import { Interaction, MessageFlags } from "discord.js";
-import { help } from "../commands/slashCommands/administrationAndUtilities/help";
+import { help } from "../commands/slashCommands/help";
 import { catalogue, findCommand } from "../commands/slashCommands/catalogue";
 import { resolveLocale } from "../i18n";
 import { translate } from "../i18n/messages";
@@ -7,14 +7,14 @@ import {
   saveGeneratedPrompt,
   showSavedPrompt,
 } from "../features/savedPrompts/savedPrompts";
-import { handleSavedPromptsButton } from "../commands/slashCommands/personalCreations/savedPrompts";
+import { handleSavedPromptsButton } from "../commands/slashCommands/library/prompt/saved";
 import { savedPromptKinds } from "../storage";
 import { adoptOC } from "../features/adoptions/adoptions";
-import { autocompleteSavedOC } from "../commands/slashCommands/personalCreations/adopt";
+import { autocompleteSavedOC } from "../commands/slashCommands/library/oc/adopt";
 import {
   generateSelectedOC,
   updateOCOmissions,
-} from "../commands/slashCommands/antiArtBlock/ocGenerator/selection";
+} from "../commands/slashCommands/art/write/oc/selection";
 import {
   handleChainStoryButton,
   handleChainStoryModal,

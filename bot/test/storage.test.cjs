@@ -14,7 +14,7 @@ const {
 } = require("../src/features/savedPrompts/savedPrompts");
 const {
   savedPrompts,
-} = require("../src/commands/slashCommands/personalCreations/savedPrompts");
+} = require("../src/commands/slashCommands/library/prompt/saved");
 const { onMessageCommand } = require("../src/events/onMessageCommand");
 const { onInteraction } = require("../src/events/onInteraction");
 const { ChannelType, MessageFlags } = require("discord.js");

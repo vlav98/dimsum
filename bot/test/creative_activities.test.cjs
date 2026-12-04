@@ -19,10 +19,10 @@ const french = require("../src/data/generators/fr/creativeActivities");
 const {
   ocInterview,
   blindBrief,
-} = require("../src/commands/slashCommands/antiArtBlock/creativeActivities");
+} = require("../src/commands/slashCommands/art");
 const {
   chainStory,
-} = require("../src/commands/slashCommands/productivityAndSharing/chainStory");
+} = require("../src/commands/slashCommands/community/write/chainstory");
 const {
   createChainStory,
   withChainStory,

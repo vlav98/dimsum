@@ -1,6 +1,18 @@
 import type { enUS } from "./en-US";
 
 export const fr = {
+  loreFactionTitle: "Une faction pour votre univers",
+  lorePurpose: "But",
+  loreSymbol: "Symbole / motif distinctif",
+  loreTension: "Tension interne",
+  loreArtifactTitle: "Un artefact chargé d'histoire",
+  loreMaterial: "Matière",
+  loreEffect: "Particularité / effet",
+  loreWantedBy: "Qui le convoite",
+  loreLocationTitle: "Un lieu à explorer",
+  lorePlaceType: "Type de lieu",
+  loreAtmosphere: "Ambiance",
+  loreDetail: "Un détail marquant",
   interviewTitle: "Entretien express avec un personnage",
   interviewAnyOC: "un de vos personnages",
   interviewInstructions:

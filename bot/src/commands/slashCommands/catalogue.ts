@@ -1,30 +1,53 @@
 import { CommandList } from "./index";
 import type { Command } from "../../interfaces/Command";
 import { commandDescriptionsFrench } from "../../i18n/locales/fr-commands";
-import { help } from "./administrationAndUtilities/help";
-import { Hello } from "./administrationAndUtilities/hello";
-import { react } from "./administrationAndUtilities/react";
-import { reactionRoles } from "./administrationAndUtilities/reactionRoles";
-import { writingChannelCommand } from "./administrationAndUtilities/writingChannel";
-import { prompt, tag, twist, name } from "./antiArtBlock";
-import { RandomOCGenerator } from "./antiArtBlock/ocGenerator/randomOCGenerator";
-import { randomPrompt, fanficPrompt } from "./antiArtBlock/randomPrompt";
-import { twoCharPrompt } from "./antiArtBlock/twoCharPrompt";
-import { pose } from "./antiArtBlock/pose";
-import { palette } from "./antiArtBlock/palette";
-import { ocArtVibe } from "./antiArtBlock/ocArtVibe";
-import { drawThisInPalette } from "./antiArtBlock/drawThisInPalette";
-import { emojiOC, emojiPalette, emojiScene } from "./antiArtBlock/emojiArt";
-import { blindBrief, ocInterview } from "./antiArtBlock/creativeActivities";
-import { chainStory } from "./productivityAndSharing/chainStory";
-import { challenge, daily, groupPrompt } from "./productivityAndSharing";
-import { ocDuel, matchup, roulette } from "./serverGames";
-import { adopt } from "./personalCreations/adopt";
-import { savedPrompts } from "./personalCreations/savedPrompts";
+import { help } from "./help";
+import { Hello, react } from "./utility";
+import { reactionRoles, writingChannelCommand } from "./admin";
+import {
+  prompt,
+  tag,
+  twist,
+  name,
+  RandomOCGenerator,
+  randomPrompt,
+  fanficPrompt,
+  twoCharPrompt,
+  pose,
+  palette,
+  ocArtVibe,
+  drawThisInPalette,
+  emojiOC,
+  emojiPalette,
+  emojiScene,
+  blindBrief,
+  ocInterview,
+  artifact,
+  faction,
+  location,
+} from "./art";
+import { chainStory, challenge, daily, groupPrompt } from "./community";
+import { ocDuel, matchup, roulette } from "./game";
+import { adopt, savedPrompts } from "./library";
 
 type Path = readonly [root: string, group: string, subcommand: string];
 
 const definitions: { id: string; path: Path; command: Command }[] = [
+  {
+    id: "art-lore-faction",
+    path: ["art", "lore", "faction"],
+    command: faction,
+  },
+  {
+    id: "art-lore-artifact",
+    path: ["art", "lore", "artifact"],
+    command: artifact,
+  },
+  {
+    id: "art-lore-location",
+    path: ["art", "lore", "location"],
+    command: location,
+  },
   {
     id: "art-character-interview",
     path: ["art", "character", "interview"],

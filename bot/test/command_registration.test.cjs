@@ -13,6 +13,18 @@ const {
 } = require("../src/commands/slashCommands/registration");
 const { onInteraction } = require("../src/events/onInteraction");
 
+test("each canonical slash path resolves to its dedicated handler module", () => {
+  for (const entry of catalogue) {
+    const handler = require(
+      `../src/commands/slashCommands/${entry.path.join("/")}`,
+    );
+    assert.ok(
+      Object.values(handler).includes(entry.command),
+      entry.path.join(" "),
+    );
+  }
+});
+
 test("requested command paths are present and the old scene path still routes", () => {
   const expected = [
     "art write idea",
@@ -29,6 +41,9 @@ test("requested command paths are present and the old scene path still routes", 
     "art character emoji",
     "art character interview",
     "art write blindbrief",
+    "art lore faction",
+    "art lore artifact",
+    "art lore location",
     "community write challenge",
     "community write daily",
     "community write groupprompt",

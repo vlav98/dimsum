@@ -106,8 +106,10 @@ components belong in that page's `components/<ComponentName>/` folder.
 Reusable UI belongs in `dashboard/src/components/common/<ComponentName>/`,
 with component styles and tests beside it. The app shell lives in `src/app/`.
 
-The bot keeps themed commands under `bot/src/commands/`, reusable generators
-under `src/generators/`, and community services under `src/features/`.
+The bot's slash handlers follow their root/group/subcommand hierarchy under
+`bot/src/commands/slashCommands/` (for example `art/lore/faction.ts`).
+Reusable generators stay under `src/generators/`, and community services under
+`src/features/`.
 Curated lists live in `bot/src/data/`; generator choices and static policies
 live in `bot/src/config/`, separate from PostgreSQL runtime storage.
 Its dashboard API and sessions live in `src/dashboard/`, persistence in
@@ -138,6 +140,11 @@ content and much of the dashboard remain English.
 | Productivity and sharing | `/community write challenge`, `/community write daily`, `/community write groupprompt`, `/community write chainstory` |
 | Server games | `/game oc duel` (alias `/game oc matchup`), `/game writing roulette` |
 | Personal creations | `/library oc adopt`, `/library prompt saved` |
+
+Worldbuilding tools live under `/art lore`: `faction` rolls a group's purpose,
+symbol and internal tension; `artifact` rolls an object's material, effect and
+who wants it; `location` rolls a place type, atmosphere and notable detail.
+All three support English/French and **Save prompt**.
 
 Generators use curated local lists, with no external AI or AO3 connection.
 `/art character interview` asks three or four questions to answer in character.

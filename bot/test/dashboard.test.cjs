@@ -560,6 +560,9 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
     for (const [id, name] of [
       ["art-character-interview", "art character interview"],
       ["art-write-blindbrief", "art write blindbrief"],
+      ["art-lore-faction", "art lore faction"],
+      ["art-lore-artifact", "art lore artifact"],
+      ["art-lore-location", "art lore location"],
       ["community-write-chainstory", "community write chainstory"],
     ]) {
       const english = commands.find((command) => command.id === id);

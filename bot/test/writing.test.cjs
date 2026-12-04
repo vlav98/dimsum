@@ -15,9 +15,7 @@ const {
   catalogue,
   findCommand,
 } = require("../src/commands/slashCommands/catalogue");
-const {
-  help,
-} = require("../src/commands/slashCommands/administrationAndUtilities/help");
+const { help } = require("../src/commands/slashCommands/help");
 const { onInteraction } = require("../src/events/onInteraction");
 const {
   generateNames,

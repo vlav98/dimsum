@@ -1,12 +1,11 @@
 import { Command } from "../../interfaces/Command";
-import { administrationAndUtilitiesCommands } from "./administrationAndUtilities";
-import {
-  antiArtBlockCommands,
-  antiArtBlockSubcategories,
-} from "./antiArtBlock";
-import { personalCreationsCommands } from "./personalCreations";
-import { productivityAndSharingCommands } from "./productivityAndSharing";
-import { serverGamesCommands } from "./serverGames";
+import * as art from "./art";
+import * as community from "./community";
+import * as game from "./game";
+import * as library from "./library";
+import * as admin from "./admin";
+import * as utility from "./utility";
+import { help } from "./help";
 
 type CommandGroup = {
   name: string;
@@ -37,18 +36,80 @@ export function getCommandSections(group: CommandGroup) {
   return [...sections.values()];
 }
 
+// Presentation groups remain independent of Discord's command paths.
+const artSubcategories = [
+  {
+    name: "Writing",
+    emoji: "✍️",
+    commands: [
+      art.prompt,
+      art.tag,
+      art.twist,
+      art.randomPrompt,
+      art.fanficPrompt,
+    ],
+  },
+  {
+    name: "Visual art",
+    emoji: "🎨",
+    commands: [
+      art.pose,
+      art.palette,
+      art.ocArtVibe,
+      art.drawThisInPalette,
+      art.emojiPalette,
+    ],
+  },
+  {
+    name: "Both",
+    emoji: "🎨✍️",
+    commands: [
+      art.name,
+      art.twoCharPrompt,
+      art.RandomOCGenerator,
+      art.emojiOC,
+      art.emojiScene,
+      art.ocInterview,
+      art.blindBrief,
+      art.faction,
+      art.artifact,
+      art.location,
+    ],
+  },
+];
+
 export const CommandGroups: CommandGroup[] = [
   {
     name: "antiArtBlock",
-    commands: antiArtBlockCommands,
-    subcategories: antiArtBlockSubcategories,
+    commands: artSubcategories.flatMap((subcategory) => subcategory.commands),
+    subcategories: artSubcategories,
   },
-  { name: "Productivity & sharing", commands: productivityAndSharingCommands },
-  { name: "Server games", commands: serverGamesCommands },
-  { name: "Managing personal creations", commands: personalCreationsCommands },
+  {
+    name: "Productivity & sharing",
+    commands: [
+      community.challenge,
+      community.daily,
+      community.groupPrompt,
+      community.chainStory,
+    ],
+  },
+  {
+    name: "Server games",
+    commands: [game.ocDuel, game.matchup, game.roulette],
+  },
+  {
+    name: "Managing personal creations",
+    commands: [library.adopt, library.savedPrompts],
+  },
   {
     name: "Administration & utilities",
-    commands: administrationAndUtilitiesCommands,
+    commands: [
+      admin.writingChannelCommand,
+      admin.reactionRoles,
+      help,
+      utility.Hello,
+      utility.react,
+    ],
   },
 ];
 

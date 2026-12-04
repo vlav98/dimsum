@@ -111,6 +111,9 @@ button and type filters in `/library prompt saved` and the dashboard.
 | `/art character name` | Optional `style`, `count` from 1–5, and `nickname:true`. Returns distinct suggestions. |
 | `/art character interview` | Optional OC `name` and `count` (3 or 4; otherwise random). Public rapid-fire questions to answer in character, with a Save prompt button. |
 | `/art write blindbrief` | Public prompt with a submission thread for texts and images. Each participant can receive their own private constraint via a button; the command author receives theirs immediately. |
+| `/art lore faction` | Rolls a group or organization with its purpose, signature symbol/motif and internal tension. |
+| `/art lore artifact` | Rolls a notable object with its material, quirk/effect and who wants it. |
+| `/art lore location` | Rolls a place type, atmosphere and one notable detail for backgrounds or setting notes. |
 | `/community write challenge` | Draws a fresh micro-writing task. |
 | `/community write daily` | Everyone gets the same challenge throughout the UTC day, changing at midnight UTC. The curated challenge list cycles; this is not an automatic posting schedule. |
 | `/game oc duel` or `/game oc matchup` | Optional `first` and `second` descriptions, including autocomplete for your saved OCs; omitted characters are generated. Optional `situation`: debate, survival, or contest. Members decide the outcome; the bot never picks a winner. |
@@ -140,8 +143,19 @@ Examples:
 /game oc duel first:Aster, a stubborn gardener second:Vale, a shy archivist situation:debate
 /art character interview name:Aster count:4
 /art write blindbrief
+/art lore faction
+/art lore artifact
+/art lore location
 /community write chainstory mode:managed format:paragraph
 ```
+
+The `/art lore` commands work for both writing and visual-art studies. They
+use curated pools in `src/data/generators/worldbuilding.ts` and its `fr/`
+counterpart. Titles, field labels and content follow the user's supported
+Discord language; command names remain English. Use **Save prompt** to keep a
+result in your library under **Other**. These commands introduce no database
+migration or server-wide settings. Deploy the new bot and sync `/art` using the
+preview-first registration process to make the new group visible on Discord.
 
 ### Collaborative stories and creative activities
 
@@ -255,27 +269,36 @@ localized starter-message deadlines.
 
 ### Command organization
 
-All slash commands live in camelCase theme folders under
-`src/commands/slashCommands`:
+Slash-command handler paths mirror the Discord hierarchy under
+`src/commands/slashCommands/<root>/<group>/<subcommand>.ts`:
 
 | Folder | Commands |
 | --- | --- |
-| `antiArtBlock/` | `/art write idea`, `/art write tag`, `/art write twist`, `/art character name`, `/art character interview`, `/art write blindbrief`, `/art write randomprompt`, `/art write fanficprompt`, `/art write otpprompt`, `/art write oc`, `/art draw pose`, `/art draw palette`, `/art draw ocvibe`, `/art draw palettechallenge`, `/art character emoji`, `/art draw emojipalette`, `/art draw emojiscene` |
-| `productivityAndSharing/` | `/community write challenge`, `/community write daily`, `/community write groupprompt`, `/community write chainstory` |
-| `serverGames/` | `/game oc duel`, `/game oc matchup`, `/game writing roulette` |
-| `personalCreations/` | `/library oc adopt`, `/library prompt saved` |
-| `administrationAndUtilities/` | `/admin config writingchannel`, `/admin reactionroles create`, `/help`, `/utility fun hello`, `/utility fun react` |
+| `art/write/` | `idea`, `tag`, `twist`, `randomprompt`, `fanficprompt`, `otpprompt`, `oc`, `blindbrief` |
+| `art/draw/` | `pose`, `palette`, `ocvibe`, `palettechallenge`, `emojipalette`, `emojiscene` |
+| `art/character/` | `name`, `emoji`, `interview` |
+| `art/lore/` | `faction`, `artifact`, `location` |
+| `community/write/` | `challenge`, `daily`, `groupprompt`, `chainstory` |
+| `game/oc/`, `game/writing/` | `duel`, `matchup`; `roulette` |
+| `library/oc/`, `library/prompt/` | `adopt`; `saved` |
+| `admin/config/`, `admin/reactionroles/` | `writingchannel`; `create` |
+| `utility/fun/` | `hello`, `react` |
+| `help.ts` | Standalone `/help` |
 
-Each theme's `index.ts` exports its command list. The parent `index.ts` combines
-them into `CommandGroups` and `CommandList`, used by registration, `/help`, and
-dashboard categories.
+Each leaf file defines one subcommand. Root `index.ts` files only re-export
+handlers; the slash-command parent `index.ts` retains `CommandGroups` and
+`CommandList`, including their existing presentation labels and ordering.
+Presentation groups and creative-medium labels are independent of file paths.
+Command-specific helpers stay beside their handler (for example
+`art/write/oc/`); aliases reuse their sibling handler's factory.
 Command builders use their subcommand names; `catalogue.ts` associates them
 with their root and group. The catalogue retains legacy IDs for dashboard
 settings and routing older Discord registrations.
 The dashboard derives names, descriptions, categories, and option metadata
 from these local command definitions; restart the bot and refresh the
 dashboard after adding one. Custom settings panels require separate UI work.
-Shared OC randomizers live in
+Moving handlers alone does not require Discord re-registration or a database
+migration. Shared OC randomizers live in
 `src/generators/character/`; reusable writing generation lives in
 `src/generators/writing.ts`. Discord slash-command names and behavior are
 unchanged.
