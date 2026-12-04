@@ -18,6 +18,12 @@ export const numberedOptionsFrench = {
 };
 
 export const commandDescriptionsFrench: Record<string, string> = {
+  "art-character-interview":
+    "Découvrez la voix d'un personnage avec trois ou quatre questions rapides",
+  "art-write-blindbrief":
+    "Partagez une idée publique et recevez une contrainte surprise en privé",
+  "community-write-chainstory":
+    "Lancez une histoire collective dans un fil, libre ou à tours gérés",
   "art-write-prompt": "Créez une idée de départ avec des filtres d'écriture",
   "art-write-tag": "Tirez des mots-clés comme contraintes d'écriture",
   "art-write-twist": "Ajoutez un rebondissement inattendu à votre histoire",
@@ -68,6 +74,15 @@ export const groupFrench: Record<string, string> = {
 };
 
 export const optionDescriptionsFrench: Record<string, string> = {
+  "Name of the OC answering the interview":
+    "Nom du personnage qui répond à l'entretien",
+  "Number of interview questions (3 or 4; random if omitted)":
+    "Nombre de questions (3 ou 4 ; aléatoire si omis)",
+  "Turn-taking mode (default: open)": "Gestion des tours (par défaut : open)",
+  "Contribution format (default: paragraph)":
+    "Format des contributions (par défaut : paragraph)",
+  "Custom story starter (otherwise generated)":
+    "Début d'histoire personnalisé (sinon généré)",
   "Story universe": "Univers de l'histoire",
   "Emotional direction": "Ambiance émotionnelle",
   "Story trope": "Thème de l'histoire",

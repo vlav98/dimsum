@@ -15,6 +15,8 @@ import { palette } from "./antiArtBlock/palette";
 import { ocArtVibe } from "./antiArtBlock/ocArtVibe";
 import { drawThisInPalette } from "./antiArtBlock/drawThisInPalette";
 import { emojiOC, emojiPalette, emojiScene } from "./antiArtBlock/emojiArt";
+import { blindBrief, ocInterview } from "./antiArtBlock/creativeActivities";
+import { chainStory } from "./productivityAndSharing/chainStory";
 import { challenge, daily, groupPrompt } from "./productivityAndSharing";
 import { ocDuel, matchup, roulette } from "./serverGames";
 import { adopt } from "./personalCreations/adopt";
@@ -23,6 +25,21 @@ import { savedPrompts } from "./personalCreations/savedPrompts";
 type Path = readonly [root: string, group: string, subcommand: string];
 
 const definitions: { id: string; path: Path; command: Command }[] = [
+  {
+    id: "art-character-interview",
+    path: ["art", "character", "interview"],
+    command: ocInterview,
+  },
+  {
+    id: "art-write-blindbrief",
+    path: ["art", "write", "blindbrief"],
+    command: blindBrief,
+  },
+  {
+    id: "community-write-chainstory",
+    path: ["community", "write", "chainstory"],
+    command: chainStory,
+  },
   { id: "art-write-prompt", path: ["art", "write", "idea"], command: prompt },
   { id: "art-write-tag", path: ["art", "write", "tag"], command: tag },
   { id: "art-write-twist", path: ["art", "write", "twist"], command: twist },

@@ -8,6 +8,7 @@ import { palette } from "./palette";
 import { ocArtVibe } from "./ocArtVibe";
 import { drawThisInPalette } from "./drawThisInPalette";
 import { emojiOC, emojiPalette, emojiScene } from "./emojiArt";
+import { blindBrief, ocInterview } from "./creativeActivities";
 import {
   moods,
   nameStyles,
@@ -153,7 +154,15 @@ export const antiArtBlockSubcategories = [
   {
     name: "Both",
     emoji: "🎨✍️",
-    commands: [name, twoCharPrompt, RandomOCGenerator, emojiOC, emojiScene],
+    commands: [
+      name,
+      twoCharPrompt,
+      RandomOCGenerator,
+      emojiOC,
+      emojiScene,
+      ocInterview,
+      blindBrief,
+    ],
   },
 ];
 

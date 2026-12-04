@@ -427,7 +427,11 @@ test("upgrades version 1 databases and preserves existing settings", async () =>
     const { database } = require("../src/storage/database");
     await storage.setGuildPrefix("guild-a", "??");
     await database().query("DROP TABLE guild_languages");
-    await database().query("DELETE FROM schema_migrations WHERE version = 2");
+    await database().query("DROP TABLE chain_stories");
+    await database().query("DROP TABLE blind_brief_constraints");
+    await database().query(
+      "DELETE FROM schema_migrations WHERE version IN (2, 3, 4)",
+    );
     await closeDatabase();
     await initializeDatabase();
     assert.equal(await storage.getGuildPrefix("guild-a"), "??");
@@ -450,6 +454,15 @@ test("language migration can be rolled back and reapplied without losing data", 
       rollbackLanguageMigration,
     } = require("../src/storage/rollbackLanguageMigration");
     await storage.setGuildLanguage("guild-a", "fr");
+    await assert.rejects(
+      rollbackLanguageMigration(),
+      /exactly schema versions/,
+    );
+    await database().query("DROP TABLE chain_stories");
+    await database().query("DROP TABLE blind_brief_constraints");
+    await database().query(
+      "DELETE FROM schema_migrations WHERE version IN (3, 4)",
+    );
     await rollbackLanguageMigration();
     assert.deepEqual(
       (
@@ -466,6 +479,42 @@ test("language migration can be rolled back and reapplied without losing data", 
     await closeDatabase();
     await initializeDatabase();
     assert.equal(await storage.getGuildLanguage("guild-a"), "fr");
+  } finally {
+    await cleanup();
+  }
+});
+
+test("upgrading version 3 preserves managed stories and adds private brief assignments", async () => {
+  const cleanup = await setupTestDatabase();
+  try {
+    const { database } = require("../src/storage/database");
+    const {
+      createChainStory,
+      withChainStory,
+    } = require("../src/storage/chainStories");
+    const { assignBlindConstraint } = require("../src/storage/blindBriefs");
+    const story = {
+      threadId: "thread",
+      guildId: "guild",
+      ownerId: "owner",
+      locale: "fr",
+      format: "paragraph",
+      participants: ["owner", "friend"],
+      turn: 4,
+      beats: 4,
+      closed: false,
+    };
+    await createChainStory(story);
+    await database().query("DROP TABLE blind_brief_constraints");
+    await database().query("DELETE FROM schema_migrations WHERE version = 4");
+    await closeDatabase();
+    await initializeDatabase();
+    assert.deepEqual(
+      await withChainStory("thread", "guild", async (saved) => saved),
+      story,
+    );
+    assert.equal(await assignBlindConstraint("brief", "owner", 2), 2);
+    assert.equal(await assignBlindConstraint("brief", "owner", 4), 2);
   } finally {
     await cleanup();
   }

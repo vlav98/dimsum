@@ -557,6 +557,21 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
     const frenchCommands = await (
       await request(`${baseUrl}/api/commands?locale=fr`, cookieOptions)
     ).json();
+    for (const [id, name] of [
+      ["art-character-interview", "art character interview"],
+      ["art-write-blindbrief", "art write blindbrief"],
+      ["community-write-chainstory", "community write chainstory"],
+    ]) {
+      const english = commands.find((command) => command.id === id);
+      const french = frenchCommands.find((command) => command.id === id);
+      assert.equal(english.name, name);
+      assert.equal(french.name, name);
+      assert.notEqual(french.description, english.description);
+      assert.deepEqual(
+        french.options.map((option) => [option.name, option.choices]),
+        english.options.map((option) => [option.name, option.choices]),
+      );
+    }
     const frenchPrompt = frenchCommands.find(
       (command) => command.id === "art-write-prompt",
     );

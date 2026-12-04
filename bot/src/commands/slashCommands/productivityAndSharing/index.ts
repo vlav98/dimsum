@@ -16,6 +16,7 @@ import { getWritingChannel } from "../../../storage";
 import { savePromptButton } from "../../../components/common/promptButtons/promptButtons";
 import { resolveLocale } from "../../../i18n";
 import { translate } from "../../../i18n/messages";
+import { chainStory } from "./chainStory";
 
 export const challenge = generatedCommand(
   new SlashCommandBuilder()
@@ -119,4 +120,9 @@ export const groupPrompt: Command = {
   },
 };
 
-export const productivityAndSharingCommands = [challenge, daily, groupPrompt];
+export const productivityAndSharingCommands = [
+  challenge,
+  daily,
+  groupPrompt,
+  chainStory,
+];

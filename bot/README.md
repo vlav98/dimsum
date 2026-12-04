@@ -109,11 +109,14 @@ button and type filters in `/library prompt saved` and the dashboard.
 | `/art write tag` | Optional `count` from 1–5; draws distinct evocative keywords. |
 | `/art write twist` | Draws a plot twist for a work in progress. |
 | `/art character name` | Optional `style`, `count` from 1–5, and `nickname:true`. Returns distinct suggestions. |
+| `/art character interview` | Optional OC `name` and `count` (3 or 4; otherwise random). Public rapid-fire questions to answer in character, with a Save prompt button. |
+| `/art write blindbrief` | Public prompt with a submission thread for texts and images. Each participant can receive their own private constraint via a button; the command author receives theirs immediately. |
 | `/community write challenge` | Draws a fresh micro-writing task. |
 | `/community write daily` | Everyone gets the same challenge throughout the UTC day, changing at midnight UTC. The curated challenge list cycles; this is not an automatic posting schedule. |
 | `/game oc duel` or `/game oc matchup` | Optional `first` and `second` descriptions, including autocomplete for your saved OCs; omitted characters are generated. Optional `situation`: debate, survival, or contest. Members decide the outcome; the bot never picks a winner. |
 | `/library oc adopt` | Offers a full OC in a server, optionally choosing its `style` or one of your saved OCs with `saved_oc`. The first member to click **Adopt this OC** permanently claims it. |
 | `/community write groupprompt` | Posts one shared scenario in the server's manager-configured writing channel. |
+| `/community write chainstory` | Creates a collaborative thread here. Optional `mode`: open (default) or managed; `format`: line, paragraph (default), or sketch; `starter`: custom opening of up to 1000 characters. |
 | `/game writing roulette` | Mixes a trope, location, object, and absurd constraint. |
 | `/art draw pose` | Shows a random pose reference photo from Unsplash, with photographer credit. Requires `UNSPLASH_ACCESS_KEY` from [Unsplash](https://unsplash.com/developers). Uses Unsplash's strict content filter, which cannot guarantee non-nude or AI-free results. |
 | `/art draw palette` | Generates a color-harmony palette with swatches and hex codes. Optional `count` from 2–8 and `harmony`; omitted values are random. Harmonies needing three colors expand a two-color request to three. No external service is needed. |
@@ -135,7 +138,61 @@ Examples:
 /art write oc random_hex:true heterochromia:true
 /art draw palettechallenge view_minutes:10 submit_minutes:60
 /game oc duel first:Aster, a stubborn gardener second:Vale, a shy archivist situation:debate
+/art character interview name:Aster count:4
+/art write blindbrief
+/community write chainstory mode:managed format:paragraph
 ```
+
+### Collaborative stories and creative activities
+
+`/community write chainstory` works in server text and announcement channels;
+it does not require the configured community writing channel. Both the bot and
+the invoking member need View Channel, Send Messages and Send Messages in Threads.
+The bot also needs Embed Links and Create Public Threads.
+
+Open mode posts the starter and instructions, leaving members to coordinate
+their turns. Sketches can be uploaded directly to the thread.
+
+Managed mode puts the command author first in a round-robin queue. **Join**
+adds a member to the end of the queue, **Leave** removes them, and **Add beat**
+opens a private form only for the current participant. A successful submission
+is posted publicly with its author's mention and passes the turn to the next
+member. Line contributions are a single line of up to 300 characters; paragraphs
+and written sketch beats allow up to 1500 characters. Drawing attachments can
+be shared separately. Ordinary chat is not deleted or counted as official turns.
+Members may skip their own turn; the starter or a member with Manage Threads can
+skip stalled turns or end the story. Ending stops official submissions but
+leaves the thread readable. Old controls reject further actions on ended stories.
+
+Managed queues and turn counters persist in PostgreSQL across restarts. A
+version-3 migration creates `chain_stories` at bot startup; back up the database
+before upgrading. Older application versions require explicitly rolling back
+that table and migration entry first. Open threads do not need stored queue
+state. Threads auto-archive after a day of inactivity; unarchive them to resume.
+
+Interview questions and blind-brief constraints are curated in
+`src/data/generators/creativeActivities.ts` and its `fr/` counterpart. The public
+blind brief contains no secret constraint. It opens a public thread for everyone
+to share text or images, with a **Get my secret constraint** button on both the
+prompt and the thread instructions. Each assignment is sent ephemerally only to
+that participant. The command author receives theirs immediately; the button
+returns the same constraint on repeat clicks. Different participants may receive
+the same constraint. Random assignments are stored privately in PostgreSQL and
+survive restarts and language changes. Keep the English/French constraint lists
+in matching order, and append new entries rather than reordering existing ones.
+
+Blind briefs must start in a server text or announcement channel and require the
+same bot and invoking-member permissions as chain stories. Participants need
+Send Messages in Threads to contribute, plus Attach Files to upload images.
+Submission threads auto-archive after a day of inactivity and can be unarchived.
+Startup adds schema version 4 (`blind_brief_constraints`); back up PostgreSQL
+before upgrading. Returning to a version-3 application requires explicitly rolling
+back that table and its migration entry first.
+
+All three commands use English paths and localized English/French responses.
+The existing catalogue automatically includes them in `/help` and the dashboard.
+After deploying the new bot, use the preview-first command-sync process in the
+root README to update `/art` and `/community` on Discord.
 
 ### Community channel and adoption
 
@@ -203,8 +260,8 @@ All slash commands live in camelCase theme folders under
 
 | Folder | Commands |
 | --- | --- |
-| `antiArtBlock/` | `/art write idea`, `/art write tag`, `/art write twist`, `/art character name`, `/art write randomprompt`, `/art write fanficprompt`, `/art write otpprompt`, `/art write oc`, `/art draw pose`, `/art draw palette`, `/art draw ocvibe`, `/art draw palettechallenge`, `/art character emoji`, `/art draw emojipalette`, `/art draw emojiscene` |
-| `productivityAndSharing/` | `/community write challenge`, `/community write daily`, `/community write groupprompt` |
+| `antiArtBlock/` | `/art write idea`, `/art write tag`, `/art write twist`, `/art character name`, `/art character interview`, `/art write blindbrief`, `/art write randomprompt`, `/art write fanficprompt`, `/art write otpprompt`, `/art write oc`, `/art draw pose`, `/art draw palette`, `/art draw ocvibe`, `/art draw palettechallenge`, `/art character emoji`, `/art draw emojipalette`, `/art draw emojiscene` |
+| `productivityAndSharing/` | `/community write challenge`, `/community write daily`, `/community write groupprompt`, `/community write chainstory` |
 | `serverGames/` | `/game oc duel`, `/game oc matchup`, `/game writing roulette` |
 | `personalCreations/` | `/library oc adopt`, `/library prompt saved` |
 | `administrationAndUtilities/` | `/admin config writingchannel`, `/admin reactionroles create`, `/help`, `/utility fun hello`, `/utility fun react` |

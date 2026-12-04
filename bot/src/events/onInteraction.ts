@@ -15,6 +15,11 @@ import {
   generateSelectedOC,
   updateOCOmissions,
 } from "../commands/slashCommands/antiArtBlock/ocGenerator/selection";
+import {
+  handleChainStoryButton,
+  handleChainStoryModal,
+} from "../features/community/chainStories";
+import { handleBlindBriefButton } from "../features/community/blindBriefs";
 
 export const onInteraction = async (interaction: Interaction) => {
   if (interaction.isAutocomplete()) {
@@ -45,6 +50,14 @@ export const onInteraction = async (interaction: Interaction) => {
   }
 
   if (interaction.isButton()) {
+    if (interaction.customId.startsWith("blindbrief:")) {
+      await handleBlindBriefButton(interaction);
+      return;
+    }
+    if (interaction.customId.startsWith("chainstory:")) {
+      await handleChainStoryButton(interaction);
+      return;
+    }
     if (interaction.customId.startsWith("oc-generate:")) {
       await generateSelectedOC(interaction);
       return;
@@ -100,5 +113,12 @@ export const onInteraction = async (interaction: Interaction) => {
         flags: MessageFlags.Ephemeral,
       });
     }
+    return;
+  }
+  if (
+    interaction.isModalSubmit() &&
+    interaction.customId.startsWith("chainstory:")
+  ) {
+    await handleChainStoryModal(interaction);
   }
 };

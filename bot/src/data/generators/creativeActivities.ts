@@ -1,0 +1,33 @@
+export const interviewQuestions = [
+  "What accusation would offend you because it is almost true?",
+  "How do you greet someone you secretly want to impress?",
+  "What do you say when you need help but refuse to admit it?",
+  "Which promise would you break first to protect someone?",
+  "What harmless habit in other people drives you up the wall?",
+  "Someone gives you a sincere compliment. What comes out of your mouth?",
+  "What do you keep that you would never explain to a stranger?",
+  "What is your most convincing lie about yourself?",
+  "What would make you leave a room without saying goodbye?",
+  "Who gets a softer version of you, and why?",
+  "What do you order when someone else is paying?",
+  "What is the first thing you notice about a potential rival?",
+  "How do you apologize when you know you were wrong?",
+  "What question do you always answer with another question?",
+  "What tiny victory would make your whole day?",
+  "What would you say to your younger self in just five words?",
+];
+
+export const blindConstraints = [
+  "The apparent antagonist is quietly protecting the protagonist. Hint at it without explaining.",
+  "An ordinary object in the scene is a disguised apology. Never name the apology.",
+  "A character knows how this ends but cannot warn anyone directly.",
+  "Make the safest-looking place the one your character refuses to enter.",
+  "Repeat one small gesture three times, changing its meaning each time.",
+  "Let an important choice happen entirely through body language.",
+  "A gift in the scene is actually a farewell. Keep that hidden until the last beat.",
+  "Nobody may use a proper name. Make every character recognizable anyway.",
+  "The character who seems most confident is following someone else's instructions.",
+  "End with the same image or sentence you began with, but reverse its meaning.",
+  "Something everyone treats as precious is worthless to your main character.",
+  "The victory must cost a small, deeply personal comfort rather than money or power.",
+];

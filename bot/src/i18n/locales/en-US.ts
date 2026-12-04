@@ -1,4 +1,86 @@
 export const enUS = {
+  interviewTitle: "OC rapid-fire interview",
+  interviewAnyOC: "one of your OCs",
+  interviewInstructions:
+    "Answer as {name}, without overthinking. Let their word choices, evasions and attitude do the work.",
+  blindBriefTitle: "Blind brief | The public prompt",
+  blindBriefPublicFooter:
+    "Join the thread to write or draw this scene. Each participant can receive a private constraint!",
+  blindBriefSecretTitle: "Your secret constraint",
+  blindBriefSecretFooter:
+    "Only you can see this. Work it into your response without spoiling the surprise.",
+  blindBriefPosted: "Share your text or images in the submission thread: {url}",
+  blindBriefThreadName: "Blind brief | Submissions",
+  blindBriefThreadInstructions:
+    "Everyone is welcome! Use Get my secret constraint, then share your text or image here without revealing the constraint. The button gives you the same assignment if you click again; different participants may share a constraint.",
+  blindBriefSecretButton: "Get my secret constraint",
+  blindBriefGuildOnly:
+    "Start a blind brief in a server text or announcement channel.",
+  blindBriefPermissions:
+    "DimSum needs View Channel, Send Messages, Embed Links, Create Public Threads and Send Messages in Threads to start a blind brief.",
+  blindBriefMemberPermissions:
+    "You need View Channel, Send Messages and Send Messages in Threads here.",
+  blindBriefUnavailable:
+    "This blind-brief button is invalid or unavailable. Use the button on a server's public brief or submission thread.",
+  blindBriefSecretFailed:
+    "Your private constraint could not be delivered. Please try the button again.",
+  blindBriefIncomplete:
+    "This blind brief could not be set up completely. Please start a new one.",
+  blindBriefFailed:
+    "The blind brief could not be completed. Check whether a public prompt was posted before trying again; any secret above is still private.",
+  chainStoryTitle: "Pass the pen",
+  chainStoryPreparing: "Preparing a collaborative story...",
+  chainStoryCreated: "Your collaborative story is ready: {url}",
+  chainStoryFailed: "The story could not be started. Please try again.",
+  chainStoryIncomplete:
+    "This story could not be started completely. Please start a new one.",
+  chainStoryGuildOnly:
+    "Start a chain story in a server text or announcement channel.",
+  chainStoryPermissions:
+    "DimSum needs View Channel, Send Messages, Embed Links, Create Public Threads and Send Messages in Threads.",
+  chainStoryMemberPermissions:
+    "You need View Channel, Send Messages and Send Messages in Threads here.",
+  chainStoryOpen:
+    "Open story: take turns adding {format}. Read the previous entry and build on it. Let someone else contribute before posting again. Coordinate turns yourselves; sketches can be uploaded directly.",
+  chainStoryManaged:
+    "Managed story: join the queue, then use Add beat on your turn to submit {format}. Sketch beats are written descriptions; share drawing attachments separately. Only button/modal submissions count as official turns; normal chat is not moderated. The starter can skip stalled turns or end the story.",
+  chainStoryLine: "one line",
+  chainStoryParagraph: "one paragraph",
+  chainStorySketch: "one sketch beat",
+  chainStoryTurn: "Next: <@{userId}> | Participants: {count}",
+  chainStoryWaiting: "No participants queued. Join to take the next turn.",
+  chainStoryJoin: "Join",
+  chainStoryLeave: "Leave",
+  chainStoryAdd: "Add beat",
+  chainStorySkip: "Skip turn",
+  chainStoryEnd: "End story",
+  chainStoryJoined: "<@{userId}> joined the story.",
+  chainStoryLeft: "<@{userId}> left the queue.",
+  chainStorySkipped: "The current turn was skipped.",
+  chainStoryEnded:
+    "This story has ended. Its thread remains available to read.",
+  chainStoryUpdated: "Story updated.",
+  chainStoryMissing:
+    "This managed story is unavailable. Use its controls inside the original thread.",
+  chainStoryClosed: "This story has already ended.",
+  chainStoryAlreadyJoined: "You are already in the queue.",
+  chainStoryNotJoined: "You are not in the queue. Join first.",
+  chainStoryNotYourTurn:
+    "It is not your turn. The next participant is <@{userId}>.",
+  chainStoryNoTurn: "Nobody is queued yet. Join first.",
+  chainStoryOwnerOnly:
+    "Only the story starter or a member with Manage Threads can do that.",
+  chainStoryStale:
+    "The turn changed while this form was open. Use Add beat again on your next turn.",
+  chainStoryEmpty:
+    "Please write a non-empty contribution of at most 1500 characters.",
+  chainStoryLineOnly:
+    "For a line story, submit a single line of at most 300 characters.",
+  chainStoryModalTitle: "Your story beat",
+  chainStoryModalLabel: "Continue the story",
+  chainStoryBeat: "Beat {number} | <@{userId}>",
+  chainStoryActionFailed:
+    "The story action could not be completed. Check the latest thread messages before retrying.",
   noPrompt: "This message does not contain a prompt to save.",
   visibilityGuild: "You and this server’s admins can view it in the dashboard.",
   visibilityPrivate: "Only you can view it in the dashboard.",

@@ -1,0 +1,33 @@
+export const interviewQuestions = [
+  "Quelle accusation vous vexerait parce qu'elle est presque vraie ?",
+  "Comment saluez-vous une personne que vous voulez secrètement impressionner ?",
+  "Que dites-vous quand vous avez besoin d'aide sans vouloir l'admettre ?",
+  "Quelle promesse briseriez-vous en premier pour protéger quelqu'un ?",
+  "Quelle habitude anodine des autres vous exaspère ?",
+  "On vous fait un compliment sincère. Que répondez-vous spontanément ?",
+  "Quel objet gardez-vous sans jamais vouloir l'expliquer à une personne inconnue ?",
+  "Quel est votre mensonge le plus convaincant à votre propre sujet ?",
+  "Qu'est-ce qui vous ferait quitter une pièce sans dire au revoir ?",
+  "Qui a droit à une version plus douce de vous, et pourquoi ?",
+  "Que commandez-vous quand quelqu'un d'autre paie ?",
+  "Que remarquez-vous en premier chez un rival potentiel ?",
+  "Comment vous excusez-vous quand vous savez avoir eu tort ?",
+  "À quelle question répondez-vous toujours par une autre question ?",
+  "Quelle petite victoire suffirait à illuminer votre journée ?",
+  "Que diriez-vous à votre version plus jeune en cinq mots seulement ?",
+];
+
+export const blindConstraints = [
+  "L'antagoniste apparent protège discrètement le personnage principal. Suggérez-le sans l'expliquer.",
+  "Un objet banal de la scène est une excuse déguisée. Ne nommez jamais cette excuse.",
+  "Un personnage connaît la fin, mais ne peut prévenir personne directement.",
+  "Le lieu qui semble le plus sûr est celui où votre personnage refuse d'entrer.",
+  "Répétez trois fois un petit geste en changeant son sens à chaque fois.",
+  "Faites passer une décision importante uniquement par le langage corporel.",
+  "Un cadeau dans la scène est en réalité un adieu. Cachez-le jusqu'au dernier instant.",
+  "Personne ne peut utiliser de nom propre. Rendez chaque personnage reconnaissable malgré tout.",
+  "Le personnage qui semble le plus sûr de lui suit les instructions de quelqu'un d'autre.",
+  "Terminez par l'image ou la phrase du début, mais inversez-en le sens.",
+  "Une chose que tout le monde juge précieuse ne vaut rien pour votre personnage principal.",
+  "La victoire doit coûter un petit réconfort personnel plutôt que de l'argent ou du pouvoir.",
+];

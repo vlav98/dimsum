@@ -1,6 +1,90 @@
 import type { enUS } from "./en-US";
 
 export const fr = {
+  interviewTitle: "Entretien express avec un personnage",
+  interviewAnyOC: "un de vos personnages",
+  interviewInstructions:
+    "Répondez en incarnant {name}, sans trop réfléchir. Laissez parler son vocabulaire, ses esquives et son attitude.",
+  blindBriefTitle: "Défi surprise | L'idée publique",
+  blindBriefPublicFooter:
+    "Rejoignez le fil pour écrire ou dessiner cette scène. Chaque personne peut recevoir une contrainte privée !",
+  blindBriefSecretTitle: "Votre contrainte secrète",
+  blindBriefSecretFooter:
+    "Vous seul voyez ce message. Intégrez la contrainte sans gâcher la surprise.",
+  blindBriefPosted:
+    "Partagez vos textes ou images dans le fil de contributions : {url}",
+  blindBriefThreadName: "Défi surprise | Contributions",
+  blindBriefThreadInstructions:
+    "Tout le monde est bienvenu ! Utilisez Ma contrainte secrète, puis partagez votre texte ou image ici sans révéler la contrainte. Le bouton vous redonne la même contrainte si vous recliquez ; plusieurs personnes peuvent recevoir la même.",
+  blindBriefSecretButton: "Ma contrainte secrète",
+  blindBriefGuildOnly:
+    "Lancez un défi surprise dans un salon textuel ou d'annonces d'un serveur.",
+  blindBriefPermissions:
+    "Pour lancer un défi surprise, DimSum doit pouvoir voir le salon, envoyer des messages et des liens intégrés, créer des fils publics et y envoyer des messages.",
+  blindBriefMemberPermissions:
+    "Vous devez pouvoir voir le salon et envoyer des messages ici et dans ses fils.",
+  blindBriefUnavailable:
+    "Ce bouton de défi surprise est invalide ou indisponible. Utilisez celui de l'idée publique ou du fil de contributions dans un serveur.",
+  blindBriefSecretFailed:
+    "Votre contrainte privée n'a pas pu être envoyée. Réessayez avec le bouton.",
+  blindBriefIncomplete:
+    "Ce défi surprise n'a pas pu être préparé complètement. Veuillez en créer un nouveau.",
+  blindBriefFailed:
+    "Le défi surprise n'a pas pu être terminé. Vérifiez si une idée publique a été publiée avant de réessayer ; tout secret ci-dessus reste privé.",
+  chainStoryTitle: "Passez la plume",
+  chainStoryPreparing: "Préparation d'une histoire collective...",
+  chainStoryCreated: "Votre histoire collective est prête : {url}",
+  chainStoryFailed: "L'histoire n'a pas pu être lancée. Veuillez réessayer.",
+  chainStoryIncomplete:
+    "Cette histoire n'a pas pu être lancée complètement. Veuillez en créer une nouvelle.",
+  chainStoryGuildOnly:
+    "Lancez une histoire collective dans un salon textuel ou d'annonces d'un serveur.",
+  chainStoryPermissions:
+    "DimSum a besoin de voir le salon, d'envoyer des messages et des liens intégrés, de créer des fils publics et d'y envoyer des messages.",
+  chainStoryMemberPermissions:
+    "Vous devez pouvoir voir le salon et envoyer des messages ici et dans ses fils.",
+  chainStoryOpen:
+    "Histoire libre : ajoutez {format} à tour de rôle. Lisez la contribution précédente et poursuivez-la. Laissez quelqu'un d'autre participer avant de republier. Organisez les tours entre vous ; les dessins peuvent être envoyés directement.",
+  chainStoryManaged:
+    "Histoire à tours gérés : rejoignez la file, puis utilisez Ajouter à votre tour pour proposer {format}. Les étapes dessinées sont décrites par écrit ; envoyez les dessins séparément. Seuls les envois par bouton et formulaire comptent comme tours officiels ; le chat ordinaire n'est pas modéré. La personne à l'origine de l'histoire peut passer un tour bloqué ou terminer l'histoire.",
+  chainStoryLine: "une ligne",
+  chainStoryParagraph: "un paragraphe",
+  chainStorySketch: "une étape de dessin",
+  chainStoryTurn: "À suivre : <@{userId}> | Participants : {count}",
+  chainStoryWaiting:
+    "La file est vide. Rejoignez-la pour prendre le prochain tour.",
+  chainStoryJoin: "Rejoindre",
+  chainStoryLeave: "Quitter",
+  chainStoryAdd: "Ajouter",
+  chainStorySkip: "Passer le tour",
+  chainStoryEnd: "Terminer",
+  chainStoryJoined: "<@{userId}> rejoint l'histoire.",
+  chainStoryLeft: "<@{userId}> quitte la file.",
+  chainStorySkipped: "Le tour actuel a été passé.",
+  chainStoryEnded:
+    "Cette histoire est terminée. Son fil reste disponible à la lecture.",
+  chainStoryUpdated: "Histoire mise à jour.",
+  chainStoryMissing:
+    "Cette histoire à tours gérés est indisponible. Utilisez les boutons dans son fil d'origine.",
+  chainStoryClosed: "Cette histoire est déjà terminée.",
+  chainStoryAlreadyJoined: "Vous êtes déjà dans la file.",
+  chainStoryNotJoined: "Vous n'êtes pas dans la file. Rejoignez-la d'abord.",
+  chainStoryNotYourTurn:
+    "Ce n'est pas votre tour. La prochaine personne est <@{userId}>.",
+  chainStoryNoTurn: "La file est vide. Rejoignez-la d'abord.",
+  chainStoryOwnerOnly:
+    "Seule la personne à l'origine de l'histoire ou une personne pouvant gérer les fils peut faire cela.",
+  chainStoryStale:
+    "Le tour a changé pendant que ce formulaire était ouvert. Utilisez Ajouter à nouveau lors de votre prochain tour.",
+  chainStoryEmpty:
+    "Écrivez une contribution non vide de 1500 caractères maximum.",
+  chainStoryLineOnly:
+    "Pour une histoire ligne par ligne, envoyez une seule ligne de 300 caractères maximum.",
+  chainStoryModalTitle: "Votre étape de l'histoire",
+  chainStoryModalLabel: "Continuez l'histoire",
+  chainStoryBeat: "Étape {number} | <@{userId}>",
+  chainStoryActionFailed:
+    "L'action n'a pas pu être terminée. Vérifiez les derniers messages du fil avant de réessayer.",
   noPrompt: "Ce message ne contient aucune idée à enregistrer.",
   visibilityGuild:
     "Vous et les administrateurs de ce serveur pouvez la consulter dans le tableau de bord.",

@@ -74,6 +74,15 @@ preview; append the same approval and apply flags when ready.
 
 ### Roll back the language migration
 
+Collaborative stories add schema version 3; per-participant blind-brief secrets
+add version 4. The language rollback script below only accepts schema versions
+1 and 2, and safely refuses later versions. Before returning to an older
+application, stop all bot instances and back up the database, then explicitly
+roll back newer tables and migration entries in reverse order:
+`blind_brief_constraints` (version 4), then `chain_stories` (version 3) if needed.
+This removes private assignments and managed queues, not Discord thread
+messages; restore the backup to recover that state.
+
 An older bot version does not recognize database schema version 2. To return to
 that version, first stop **all** newer bot instances and back up the database.
 With the same database configuration, run:
@@ -125,12 +134,17 @@ content and much of the dashboard remain English.
 
 | Theme | Commands |
 | --- | --- |
-| antiArtBlock | `/art write idea`, `/art write oc`, `/art write tag`, `/art write twist`, `/art character name`, `/art draw pose`, `/art draw palette`, `/art draw ocvibe`, `/art draw palettechallenge`, `/art character emoji`, `/art draw emojipalette`, `/art draw emojiscene` |
-| Productivity and sharing | `/community write challenge`, `/community write daily`, `/community write groupprompt` |
+| antiArtBlock | `/art write idea`, `/art write oc`, `/art write tag`, `/art write twist`, `/art character name`, `/art character interview`, `/art write blindbrief`, `/art draw pose`, `/art draw palette`, `/art draw ocvibe`, `/art draw palettechallenge`, `/art character emoji`, `/art draw emojipalette`, `/art draw emojiscene` |
+| Productivity and sharing | `/community write challenge`, `/community write daily`, `/community write groupprompt`, `/community write chainstory` |
 | Server games | `/game oc duel` (alias `/game oc matchup`), `/game writing roulette` |
 | Personal creations | `/library oc adopt`, `/library prompt saved` |
 
 Generators use curated local lists, with no external AI or AO3 connection.
+`/art character interview` asks three or four questions to answer in character.
+`/art write blindbrief` opens a shared prompt thread for texts and images.
+Each participant can request a private constraint using its button.
+`/community write chainstory` creates an open collaborative thread or a persistent,
+button-managed turn queue. See [the command reference](bot/README.md#collaborative-stories-and-creative-activities).
 `/community write daily` is shared for the UTC day. Managers can separately enable automatic
 daily posts in the dashboard.
 `/art draw pose` retrieves a random drawing reference from Unsplash and requires an

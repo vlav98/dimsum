@@ -37,7 +37,7 @@ export function initializeDatabase(): Promise<void> {
       const { rows } = await client.query<{ version: number }>(
         "SELECT version FROM schema_migrations",
       );
-      if (rows.some(({ version }) => version !== 1 && version !== 2))
+      if (rows.some(({ version }) => ![1, 2, 3, 4].includes(version)))
         throw new Error(
           "The database schema is newer than this application supports.",
         );
@@ -68,6 +68,27 @@ export function initializeDatabase(): Promise<void> {
           );
         `);
         await client.query("INSERT INTO schema_migrations(version) VALUES (2)");
+      }
+      if (!rows.some(({ version }) => version === 3)) {
+        await client.query(`
+          CREATE TABLE chain_stories (
+            thread_id text PRIMARY KEY,
+            guild_id text NOT NULL,
+            data jsonb NOT NULL
+          );
+        `);
+        await client.query("INSERT INTO schema_migrations(version) VALUES (3)");
+      }
+      if (!rows.some(({ version }) => version === 4)) {
+        await client.query(`
+          CREATE TABLE blind_brief_constraints (
+            brief_id text NOT NULL,
+            user_id text NOT NULL,
+            constraint_index integer NOT NULL CHECK (constraint_index >= 0),
+            PRIMARY KEY (brief_id, user_id)
+          );
+        `);
+        await client.query("INSERT INTO schema_migrations(version) VALUES (4)");
       }
       await client.query("COMMIT");
     } catch (error) {
