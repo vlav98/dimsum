@@ -68,7 +68,7 @@ test("hierarchy keeps English names while localizing descriptions and preserving
   const definitions = getRegistrationCommandData();
   assert.deepEqual(
     definitions.map((entry) => entry.name),
-    ["art", "community", "game", "library", "admin", "utility", "help"],
+    ["art", "community", "game", "library", "admin", "utility", "nsfw", "help"],
   );
   assert.equal(
     definitions.find((entry) => entry.name === "admin")

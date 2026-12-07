@@ -10,6 +10,7 @@ const rootEmojis: Record<string, string> = {
   library: "📚",
   admin: "⚙️",
   utility: "✨",
+  nsfw: "🔞",
 };
 
 export const help: Command = {

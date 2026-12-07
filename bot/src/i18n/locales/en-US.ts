@@ -1,4 +1,10 @@
 export const enUS = {
+  adultFicAgeRestricted:
+    "Use this command in an age-restricted server channel or its threads. It is not available in DMs.",
+  adultFicAdultsOnly:
+    "This command is only for consenting adult characters (18+). Confirm with adults:true.",
+  adultFicInvalidTheme:
+    "Choose romance, intimacy or fantasy, or omit the theme.",
   auInvalidFilters:
     "Choose setting:apocalypse with category:natural, manmade, supernatural or romance; or setting:mermaid with category:general, transformation or horror. Category is optional. Omit both options to roll an AU name.",
   auHorrorAgeRestricted:

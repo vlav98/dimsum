@@ -189,6 +189,7 @@ content and much of the dashboard remain English.
 | Productivity and sharing | `/community write challenge`, `/community write daily`, `/community write groupprompt`, `/community write chainstory` |
 | Server games | `/game oc duel` (alias `/game oc matchup`), `/game writing roulette` |
 | Personal creations | `/library oc adopt`, `/library prompt saved` |
+| Adult fiction (18+) | `/nsfw fic prompt` (private; age-restricted server channels only) |
 
 Worldbuilding tools live under `/art lore`: `faction` rolls a group's purpose,
 symbol and internal tension; `artifact` rolls an object's material, effect and

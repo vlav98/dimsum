@@ -5,6 +5,7 @@ export const rootDescriptions: Record<string, string> = {
   library: "Your creations and saved ideas",
   admin: "Server administration",
   utility: "Utilities and entertainment",
+  nsfw: "Age-restricted fiction prompts for consenting adults (18+)",
 };
 
 export const groupDescriptions: Record<string, string> = {
@@ -19,4 +20,5 @@ export const groupDescriptions: Record<string, string> = {
   config: "Server configuration",
   reactionroles: "Roles assigned by reaction",
   fun: "Fun commands",
+  fic: "Adult fiction prompts",
 };

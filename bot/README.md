@@ -76,6 +76,7 @@ command's implementation.
 | `src/data/generators/alternateUniverses.ts` | English alternate-universe names; mature entries are flagged individually |
 | `src/data/generators/apocalypse.ts` | English apocalypse causes and post-apocalyptic romance prompts |
 | `src/data/generators/mermaids.ts` | English mermaid encounters, transformations and age-restricted horror prompts |
+| `src/data/generators/adultFic.ts` | Manually reviewed, non-explicit adult fic prompts from the supplied collection |
 | `src/data/reactionEmojis.ts` | Default reaction-role emojis |
 
 These are typed TypeScript modules bundled with the bot, not runtime storage.
@@ -103,7 +104,7 @@ Not all bot responses, generator content, or dashboard screens are localized yet
 ## Writing tools
 
 Run `/help` for commands grouped by theme. All generators use curated local
-lists, not an external AI service. Writing generators offer a **Save prompt**
+lists, not an external AI service. Most writing generators offer a **Save prompt**
 button and type filters in `/library prompt saved` and the dashboard.
 
 | Command | Options and behavior |
@@ -115,6 +116,7 @@ button and type filters in `/library prompt saved` and the dashboard.
 | `/art resources promptlists` | Privately browse links to English-language prompt lists for writing or drawing by category. The explicitly adult AU list is shown only in age-restricted server channels or their threads; other external pages may also contain mature themes. |
 | `/art resources dialogue` | Rolls an original English dialogue prompt for writing or drawing, with a Save prompt button. Optional `theme`: general, comfort, fluff, angst, argument, friendship or soulmates. Optional `rating`: sfw (default) or mature. Mature results require an age-restricted server channel or its threads. |
 | `/art resources au` | With no options, rolls one equally weighted English AU name. Choose `setting:apocalypse` or `setting:mermaid` for a themed English prompt. Category requires a matching setting. Adult and disturbing AU names and mermaid horror prompts are eligible only in age-restricted server channels or their threads. Includes Save prompt support. |
+| `/nsfw fic prompt` | Private English prompts for consenting adult characters. Requires `adults:true` in an age-restricted server channel or its threads. Optional `theme`: romance, intimacy or fantasy; `first` and `second`: character names. No Save prompt button. |
 | `/art character name` | Optional `style`, `count` from 1–5, and `nickname:true`. Returns distinct suggestions. |
 | `/art character interview` | Optional OC `name` and `count` (3 or 4; otherwise random). Public rapid-fire questions to answer in character, with a Save prompt button. |
 | `/art write blindbrief` | Public prompt with a submission thread for texts and images. Each participant can receive their own private constraint via a button; the command author receives theirs immediately. |
@@ -190,6 +192,35 @@ than returning a different rating. Saved copies keep their rating and warnings.
 Adding author-sourced prompts later requires confirmed bot-redistribution
 permission and author/source attribution. No database migration is needed;
 deploy and sync `/art` using the preview-first registration process.
+
+### Adult fiction
+
+`/nsfw fic prompt adults:true theme:romance first:Aster second:Vale` uses a
+manually reviewed subset, with non-explicit adaptations of selected ideas from
+the supplied collection. The full pasted list is
+not imported or executed. Age-play, age-regression, underage, coercive and
+impaired-consent material is excluded; retained prompts are non-explicit.
+Future additions require manual review, not just keyword filtering.
+
+The separate `/nsfw` root is registered with Discord's `nsfw:true` and
+guild-only context. Runtime checks also reject DMs, ordinary channels, threads
+without a known age-restricted parent and missing/false adult confirmation.
+Discord handles user age eligibility; the confirmation concerns the fictional
+characters, not verification of the user's age.
+
+All results are ephemeral and mention-safe. Saving is intentionally disabled:
+the existing saved-prompt library and dashboard do not enforce age-restricted
+viewing. Only command metadata appears in `/help` and the dashboard. Prompt text
+stays English regardless of locale. No database migration is needed.
+
+To deploy and register the new root for the first time:
+
+```bash
+npm run deploy -- --global --only=nsfw
+```
+
+For later updates, include the `/nsfw` ID from a registration preview using
+`--allow-update=ID`. `/art` and other command roots are not made age-restricted.
 
 ### Collaborative stories and creative activities
 
@@ -318,6 +349,7 @@ Slash-command handler paths mirror the Discord hierarchy under
 | `library/oc/`, `library/prompt/` | `adopt`; `saved` |
 | `admin/config/`, `admin/reactionroles/` | `writingchannel`; `create` |
 | `utility/fun/` | `hello`, `react` |
+| `nsfw/fic/` | `prompt` |
 | `help.ts` | Standalone `/help` |
 
 Each leaf file defines one subcommand. Root `index.ts` files only re-export

@@ -32,10 +32,16 @@ import {
 import { chainStory, challenge, daily, groupPrompt } from "./community";
 import { ocDuel, matchup, roulette } from "./game";
 import { adopt, savedPrompts } from "./library";
+import { ficPrompt } from "./nsfw";
 
 type Path = readonly [root: string, group: string, subcommand: string];
 
 const definitions: { id: string; path: Path; command: Command }[] = [
+  {
+    id: "nsfw-fic-prompt",
+    path: ["nsfw", "fic", "prompt"],
+    command: ficPrompt,
+  },
   {
     id: "art-resources-au",
     path: ["art", "resources", "au"],

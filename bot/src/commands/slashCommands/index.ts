@@ -5,6 +5,7 @@ import * as game from "./game";
 import * as library from "./library";
 import * as admin from "./admin";
 import * as utility from "./utility";
+import * as nsfw from "./nsfw";
 import { help } from "./help";
 
 type CommandGroup = {
@@ -113,6 +114,10 @@ export const CommandGroups: CommandGroup[] = [
       utility.Hello,
       utility.react,
     ],
+  },
+  {
+    name: "Adult fiction (18+)",
+    commands: [nsfw.ficPrompt],
   },
 ];
 

@@ -5,6 +5,7 @@ export const rootFrench: Record<string, string> = {
   library: "Vos créations et idées enregistrées",
   admin: "Administration du serveur",
   utility: "Utilitaires et divertissement",
+  nsfw: "Idées de fiction pour adultes consentants (18+)",
 };
 
 export const helpFrench = {
@@ -18,6 +19,8 @@ export const numberedOptionsFrench = {
 };
 
 export const commandDescriptionsFrench: Record<string, string> = {
+  "nsfw-fic-prompt":
+    "Recevez une idée de fiction non explicite en privé pour adultes consentants (18+)",
   "art-resources-au":
     "Tirez un nom d'univers alternatif ou une idée pour un univers choisi",
   "art-resources-dialogue":
@@ -84,9 +87,16 @@ export const groupFrench: Record<string, string> = {
   config: "Configuration du serveur",
   reactionroles: "Rôles attribués par réaction",
   fun: "Commandes de divertissement",
+  fic: "Idées de fiction pour adultes",
 };
 
 export const optionDescriptionsFrench: Record<string, string> = {
+  "Confirm all characters are consenting adults (18+)":
+    "Confirmer que tous les personnages sont adultes et consentants (18+)",
+  "Adult fic theme (any if omitted)":
+    "Thème de fiction pour adultes (tous si omis)",
+  "First adult character's name": "Nom du premier personnage adulte",
+  "Second adult character's name": "Nom du second personnage adulte",
   "Choose an AU prompt pool; omit to roll an AU name":
     "Choisissez un univers pour une idée ; omettez pour tirer un nom d'univers",
   "Prompt category for the selected AU setting":

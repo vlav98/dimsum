@@ -1,6 +1,12 @@
 import type { enUS } from "./en-US";
 
 export const fr = {
+  adultFicAgeRestricted:
+    "Utilisez cette commande dans un salon de serveur soumis à une limite d'âge ou ses fils. Elle est indisponible en messages privés.",
+  adultFicAdultsOnly:
+    "Cette commande est réservée aux personnages adultes et consentants (18+). Confirmez avec adults:true.",
+  adultFicInvalidTheme:
+    "Choisissez romance, intimacy ou fantasy, ou omettez le thème.",
   auInvalidFilters:
     "Choisissez setting:apocalypse avec category:natural, manmade, supernatural ou romance ; ou setting:mermaid avec category:general, transformation ou horror. La catégorie est facultative. Omettez les deux options pour tirer un nom d'univers alternatif.",
   auHorrorAgeRestricted:

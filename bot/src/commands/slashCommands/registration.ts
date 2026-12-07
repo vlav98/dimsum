@@ -46,6 +46,12 @@ export function getRegistrationCommandData() {
               contexts: [InteractionContextType.Guild],
             }
           : {}),
+        ...(rootName === "nsfw"
+          ? {
+              nsfw: true,
+              contexts: [InteractionContextType.Guild],
+            }
+          : {}),
       };
       roots.set(rootName, root);
     }
