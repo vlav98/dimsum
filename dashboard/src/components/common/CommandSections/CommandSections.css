@@ -1,24 +1,36 @@
-.command-subcategory + .command-subcategory {
-  margin-top: 20px;
+.command-section-grid {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  min-width: 0;
+  align-items: start;
 }
-.command-subcategory h4 {
-  margin-bottom: 12px;
-  font-size: 14px;
+.command-section-grid-single {
+  grid-template-columns: minmax(0, 1fr);
 }
-.command-panel {
+.command-subcategory {
+  min-width: 0;
   padding: 16px;
   border: 1px solid var(--border);
   border-radius: 8px;
+  background: var(--surface);
 }
-.command-panel summary {
+.command-subcategory summary {
   color: var(--text);
   cursor: pointer;
   font-size: 14px;
   font-weight: 600;
 }
-.command-panel[open] summary {
+.command-subcategory[open] summary {
   margin-bottom: 12px;
 }
-.command-panel .command-list {
+.command-subcategory .command-list {
   margin-top: 0;
+}
+
+@media (max-width: 700px) {
+  .command-section-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }

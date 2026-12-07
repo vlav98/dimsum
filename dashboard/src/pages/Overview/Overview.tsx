@@ -84,6 +84,7 @@ export default function Overview({
           <div key={category} className="command-group">
             <h3>{category}</h3>
             <CommandSections
+              category={category}
               commands={dashboard.commands.filter(
                 (command) => (command.category ?? 'Utilities') === category,
               )}

@@ -20,7 +20,7 @@ test('art commands and options are shown from the catalog', async () => {
   expect(within(panel).getByText('/art-draw-oc-vibe')).toBeInTheDocument();
   const artCatalog = within(panel)
     .getByText('/art-draw-oc-vibe')
-    .closest('.art-command-catalog')!;
+    .closest('.command-catalog')!;
   expect(artCatalog.closest('.content-card')).toBeNull();
   expect(within(panel).getByRole('separator')).toBeInTheDocument();
   await user.click(within(panel).getByText('Options for /art-draw-palette'));

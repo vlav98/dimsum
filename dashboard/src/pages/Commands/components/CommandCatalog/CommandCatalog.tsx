@@ -1,6 +1,5 @@
 import type { DashboardData } from '../../../../types/dashboard';
 import CommandSections from '../../../../components/common/CommandSections/CommandSections';
-import ContentCard from '../../../../components/common/ContentCard/ContentCard';
 
 export default function CommandCatalog({
   category,
@@ -9,13 +8,6 @@ export default function CommandCatalog({
   category: string;
   commands: DashboardData['commands'];
 }) {
-  const isArtCatalog =
-    category === 'art' ||
-    category === 'antiArtBlock' ||
-    commands.some(
-      (command) =>
-        command.name.startsWith('art ') || command.id?.startsWith('art-'),
-    );
   const configurable = [
     'community-write-daily',
     'community-write-group-prompt',
@@ -26,7 +18,7 @@ export default function CommandCatalog({
   const contents = (
     <>
       <h3>{category}</h3>
-      <CommandSections commands={commands} />
+      <CommandSections category={category} commands={commands} />
       {!commands.some((command) =>
         configurable.includes(command.id ?? command.name),
       ) && (
@@ -37,10 +29,5 @@ export default function CommandCatalog({
       )}
     </>
   );
-  if (isArtCatalog)
-    return <div className="art-command-catalog">{contents}</div>;
-
-  return (
-    <ContentCard>{contents}</ContentCard>
-  );
+  return <div className="command-catalog">{contents}</div>;
 }

@@ -9,13 +9,11 @@ setupDashboardTests();
 
 function expectSubcategories(container: HTMLElement) {
   for (const [heading, command] of [
-    ['Writing', '/art-write-prompt'],
-    ['Visual art', '/art-draw-palette'],
-    ['Both', '/art-both-ocgen'],
+    ['/art writing', '/art-write-prompt'],
+    ['/art visual art', '/art-draw-palette'],
+    ['/art both', '/art-both-ocgen'],
   ]) {
-    const section = within(container).getByRole('heading', {
-      name: heading,
-    }).parentElement!;
+    const section = within(container).getByText(heading).closest('details')!;
     expect(within(section).getByText(command)).toBeInTheDocument();
   }
 }
