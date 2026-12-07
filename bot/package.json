@@ -8,6 +8,7 @@
   "scripts": {
     "start": "ts-node -r tsconfig-paths/register src/app.ts",
     "dev": "ts-node-dev --respawn --transpile-only -r tsconfig-paths/register src/app.ts",
+    "deploy": "ts-node -r tsconfig-paths/register src/deploy.ts",
     "sync-commands": "ts-node -r tsconfig-paths/register src/sync-commands.ts",
     "rollback-language-migration": "ts-node -r tsconfig-paths/register src/rollback-language-migration.ts",
     "build": "tsc --project tsconfig.json",

@@ -1,6 +1,25 @@
 import type { enUS } from "./en-US";
 
 export const fr = {
+  auInvalidFilters:
+    "Choisissez setting:apocalypse avec category:natural, manmade, supernatural ou romance ; ou setting:mermaid avec category:general, transformation ou horror. La catégorie est facultative. Omettez les deux options pour tirer un nom d'univers alternatif.",
+  auHorrorAgeRestricted:
+    "Les idées d'horreur sur les sirènes sont réservées aux salons de serveur soumis à une limite d'âge et à leurs fils. Choisissez category:general ou transformation ici.",
+  dialogueInvalid: "Choisissez un thème et une classification valides.",
+  dialogueAgeRestricted:
+    "Les idées matures sont réservées aux salons de serveur soumis à une limite d'âge et à leurs fils. Utilisez rating:sfw ici.",
+  dialogueNoMatch:
+    "Aucune idée ne correspond encore à ce thème et cette classification. Changez de thème ou retirez ce filtre.",
+  promptListsGeneral: "Listes d'idées générales",
+  promptListsFluff: "Listes d'idées tendres",
+  promptListsKissing: "Listes d'idées de baisers",
+  promptListsAngst: "Listes d'idées dramatiques",
+  promptListsAU: "Listes d'idées d'univers alternatifs",
+  promptListsWarning:
+    "Les pages externes peuvent changer ou aborder des thèmes adultes. Les listes sont en anglais.",
+  promptListsAdultHidden:
+    "Une liste explicitement réservée aux adultes est disponible uniquement dans un salon de serveur soumis à une limite d'âge.",
+  promptListsInvalid: "Choisissez une catégorie de listes valide.",
   loreFactionTitle: "Une faction pour votre univers",
   lorePurpose: "But",
   loreSymbol: "Symbole / motif distinctif",

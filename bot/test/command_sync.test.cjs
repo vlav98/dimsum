@@ -7,7 +7,84 @@ require("tsconfig-paths/register");
 const {
   syncCommands,
   guildCommandData,
+  parseSyncArgs,
+  selectCommandDefinitions,
 } = require("../src/commands/syncCommands");
+
+test("sync can target approved root commands without updating other roots", async () => {
+  const options = parseSyncArgs([
+    "--global",
+    "--only=art",
+    "--apply",
+    "--allow-update=1",
+  ]);
+  const definitions = selectCommandDefinitions(
+    [
+      { name: "art", description: "Art" },
+      { name: "community", description: "Community" },
+      { name: "help", description: "Help" },
+    ],
+    options.only,
+  );
+  const calls = [];
+  await syncCommands(
+    {
+      get: async () => [
+        { id: "1", name: "art", type: 1 },
+        { id: "2", name: "community", type: 1 },
+        { id: "3", name: "unrelated", type: 1 },
+      ],
+      patch: async (route) => calls.push(route),
+      post: async () => assert.fail("unexpected creation"),
+      delete: async () => assert.fail("unexpected deletion"),
+    },
+    "/commands",
+    definitions,
+    options.approvedIds,
+    options.apply,
+  );
+  assert.deepEqual(calls, ["/commands/1"]);
+  await assert.rejects(
+    syncCommands(
+      { get: async () => [{ id: "1", name: "art", type: 1 }] },
+      "/commands",
+      definitions,
+      new Set(),
+      true,
+    ),
+    /No commands were changed/,
+  );
+});
+
+test("sync selection validates flags and names before any request", () => {
+  const definitions = [
+    { name: "art", description: "Art" },
+    { name: "community", description: "Community" },
+  ];
+  assert.deepEqual(
+    selectCommandDefinitions(definitions, new Set()),
+    definitions,
+  );
+  const options = parseSyncArgs(["--guild", "--only=art", "--only=community"]);
+  assert.equal(options.scope, "guild");
+  assert.deepEqual(
+    selectCommandDefinitions(definitions, options.only),
+    definitions,
+  );
+  assert.throws(
+    () => selectCommandDefinitions(definitions, new Set(["unknown"])),
+    /Unknown command root/,
+  );
+  for (const args of [
+    [],
+    ["--global", "--guild"],
+    ["--global", "--only="],
+    ["--global", "--only=art,community"],
+    ["--global", "--only=art", "--delete-legacy=1"],
+    ["--global", "--unknown"],
+  ])
+    assert.throws(() => parseSyncArgs(args));
+});
 
 test("sync previews and requires explicit approval before changing any existing command", async () => {
   const calls = [];

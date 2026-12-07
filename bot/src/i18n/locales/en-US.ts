@@ -1,4 +1,23 @@
 export const enUS = {
+  auInvalidFilters:
+    "Choose setting:apocalypse with category:natural, manmade, supernatural or romance; or setting:mermaid with category:general, transformation or horror. Category is optional. Omit both options to roll an AU name.",
+  auHorrorAgeRestricted:
+    "Mermaid horror prompts are only available in an age-restricted server channel or its threads. Choose category:general or transformation here.",
+  dialogueInvalid: "Choose a valid dialogue theme and rating.",
+  dialogueAgeRestricted:
+    "Mature prompts are only available in an age-restricted server channel or its threads. Use rating:sfw here.",
+  dialogueNoMatch:
+    "No prompts match that theme and rating yet. Choose another theme or omit the theme filter.",
+  promptListsGeneral: "General prompt lists",
+  promptListsFluff: "Fluff prompt lists",
+  promptListsKissing: "Kissing prompt lists",
+  promptListsAngst: "Angst prompt lists",
+  promptListsAU: "AU prompt lists",
+  promptListsWarning:
+    "External pages may change or contain mature themes. The linked lists are in English.",
+  promptListsAdultHidden:
+    "An explicitly adult list is only available in an age-restricted server channel.",
+  promptListsInvalid: "Please choose a valid prompt-list category.",
   loreFactionTitle: "A faction for your world",
   lorePurpose: "Purpose",
   loreSymbol: "Signature symbol / motif",

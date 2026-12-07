@@ -18,6 +18,12 @@ export const numberedOptionsFrench = {
 };
 
 export const commandDescriptionsFrench: Record<string, string> = {
+  "art-resources-au":
+    "Tirez un nom d'univers alternatif ou une idée pour un univers choisi",
+  "art-resources-dialogue":
+    "Tirez une réplique originale en anglais pour écrire ou dessiner",
+  "art-resources-promptlists":
+    "Parcourez des listes d'idées pour l'écriture et le dessin",
   "art-lore-faction":
     "Générez un groupe avec un but, un symbole distinctif et une tension interne",
   "art-lore-artifact":
@@ -68,6 +74,7 @@ export const commandDescriptionsFrench: Record<string, string> = {
 
 export const groupFrench: Record<string, string> = {
   lore: "Création d'univers et histoire des lieux",
+  resources: "Ressources créatives pour l'écriture et le dessin",
   write: "Outils d'écriture",
   draw: "Outils pour le dessin",
   character: "Création de personnages",
@@ -80,6 +87,14 @@ export const groupFrench: Record<string, string> = {
 };
 
 export const optionDescriptionsFrench: Record<string, string> = {
+  "Choose an AU prompt pool; omit to roll an AU name":
+    "Choisissez un univers pour une idée ; omettez pour tirer un nom d'univers",
+  "Prompt category for the selected AU setting":
+    "Catégorie d'idée pour l'univers alternatif choisi",
+  "Dialogue theme (any if omitted)": "Thème du dialogue (tous si omis)",
+  "Content rating (default: sfw; mature requires an age-restricted channel)":
+    "Classification (sfw par défaut ; mature exige un salon soumis à une limite d'âge)",
+  "Category of prompt links": "Catégorie de liens vers des idées",
   "Name of the OC answering the interview":
     "Nom du personnage qui répond à l'entretien",
   "Number of interview questions (3 or 4; random if omitted)":

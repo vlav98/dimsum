@@ -63,6 +63,9 @@ npm run sync-commands --workspace=bot -- --guild --apply --allow-update=12345678
 Repeat `--allow-update=ID` for every existing command in the preview. For
 global registration, use `--global` instead of `--guild` after testing in a
 development guild. Existing commands not in the catalogue are not deleted.
+To update just one root and its subcommands, add `--only=art` to both the
+preview and apply commands. Repeat `--only=ROOT` for additional roots. Unknown
+roots are rejected; only matching selected command IDs need approval.
 Registration never bulk-replaces commands. After verifying an obsolete legacy
 command's ID and scope in the preview, add `--delete-legacy=ID` (repeatable)
 with `--apply` to remove it individually. Discord may display guild and global
@@ -71,6 +74,52 @@ commands with the same name simultaneously.
 In the production Docker image, use the compiled script instead, for example
 `docker compose exec dimsum node bot/prod/sync-commands.js --guild` for a
 preview; append the same approval and apply flags when ready.
+
+For example, after deploying an `/art` change, preview its global registration:
+
+```bash
+docker compose exec -T dimsum node bot/prod/sync-commands.js --global --only=art
+```
+
+Then copy the `/art` ID from that preview:
+
+```bash
+docker compose exec -T dimsum node bot/prod/sync-commands.js --global --only=art --apply --allow-update=YOUR_ART_COMMAND_ID
+```
+
+Replace `YOUR_ART_COMMAND_ID` with the numeric ID. Use the ID from the selected
+scope: guild and global IDs are different. `--only` cannot be combined with
+legacy deletion flags.
+
+### Deploy and sync in one command
+
+From a checkout with development dependencies installed (`npm ci` on first
+setup), use the same scope, root names and approved IDs:
+
+```bash
+npm run deploy -- --global --only=art --allow-update=YOUR_ART_COMMAND_ID
+```
+
+This rebuilds the Docker image, starts the bot and its database dependency with
+`docker compose up --build --wait dimsum`, previews selected registrations, then
+applies them. Repeat `--only=ROOT` and `--allow-update=ID` for other commands.
+Use `--guild` for development-guild deployment instead. For newly created
+commands there is no existing ID to approve; selecting the root authorizes
+creation. Existing commands still require their exact IDs.
+
+The helper only syncs explicitly selected roots, never bulk-replaces commands,
+and does not accept deletion flags. It is an explicit deployment action, not a
+startup hook: ordinary restarts do not change registrations. No token is
+passed on the command line; the sync runs with the container's existing
+environment. Save this command in your deployment script or shell alias to
+reuse your approved IDs on future deployments.
+
+If deployment, preview or registration fails, the helper exits with an error
+and stops. Registration is not transactional: a failure can leave earlier
+selected roots updated. A sync failure also leaves the new bot running; fix
+the reported issue and rerun registration. Registration is needed for changed
+command names, descriptions, options and choices, but not just for additions
+to a generator's data lists.
 
 ### Roll back the language migration
 
@@ -297,6 +346,9 @@ Build and start the bot and production dashboard together:
 docker compose up --build -d
 docker compose logs -f
 ```
+
+For command definition changes, use the deploy-and-sync helper above instead
+of a deployment-only restart, or run the manual registration step afterward.
 
 For local bot development, start only the database with
 `docker compose up -d postgres` and set `DATABASE_URL` in `bot/.env`.

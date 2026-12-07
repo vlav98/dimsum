@@ -72,6 +72,10 @@ command's implementation.
 | `src/data/generators/games.ts` | Roulette pools and OC-matchup scenarios |
 | `src/data/generators/fanfic.ts` | Fanfic prompts, settings, genres, tropes, and additional tags |
 | `src/data/generators/otp.ts` | Two-character prompt templates |
+| `src/data/generators/dialogue.ts` | Original English dialogue prompts, themes, ratings and content warnings |
+| `src/data/generators/alternateUniverses.ts` | English alternate-universe names; mature entries are flagged individually |
+| `src/data/generators/apocalypse.ts` | English apocalypse causes and post-apocalyptic romance prompts |
+| `src/data/generators/mermaids.ts` | English mermaid encounters, transformations and age-restricted horror prompts |
 | `src/data/reactionEmojis.ts` | Default reaction-role emojis |
 
 These are typed TypeScript modules bundled with the bot, not runtime storage.
@@ -108,6 +112,9 @@ button and type filters in `/library prompt saved` and the dashboard.
 | `/art write oc` | Optional property overrides; leave any blank to randomize. Set `random_hex:true` to generate hex colors for unspecified hair and eyes instead of named colors; explicit colors take precedence. Leave `style` and `section` blank for a quick random OC, or set either for a styled character sheet. Set `omit:true` to choose properties to leave out before generating. Life status is randomized from alive, deceased, undead, missing, or unknown. |
 | `/art write tag` | Optional `count` from 1–5; draws distinct evocative keywords. |
 | `/art write twist` | Draws a plot twist for a work in progress. |
+| `/art resources promptlists` | Privately browse links to English-language prompt lists for writing or drawing by category. The explicitly adult AU list is shown only in age-restricted server channels or their threads; other external pages may also contain mature themes. |
+| `/art resources dialogue` | Rolls an original English dialogue prompt for writing or drawing, with a Save prompt button. Optional `theme`: general, comfort, fluff, angst, argument, friendship or soulmates. Optional `rating`: sfw (default) or mature. Mature results require an age-restricted server channel or its threads. |
+| `/art resources au` | With no options, rolls one equally weighted English AU name. Choose `setting:apocalypse` or `setting:mermaid` for a themed English prompt. Category requires a matching setting. Adult and disturbing AU names and mermaid horror prompts are eligible only in age-restricted server channels or their threads. Includes Save prompt support. |
 | `/art character name` | Optional `style`, `count` from 1–5, and `nickname:true`. Returns distinct suggestions. |
 | `/art character interview` | Optional OC `name` and `count` (3 or 4; otherwise random). Public rapid-fire questions to answer in character, with a Save prompt button. |
 | `/art write blindbrief` | Public prompt with a submission thread for texts and images. Each participant can receive their own private constraint via a button; the command author receives theirs immediately. |
@@ -143,11 +150,27 @@ Examples:
 /game oc duel first:Aster, a stubborn gardener second:Vale, a shy archivist situation:debate
 /art character interview name:Aster count:4
 /art write blindbrief
+/art resources promptlists category:general
+/art resources dialogue theme:comfort
+/art resources dialogue theme:angst rating:mature
+/art resources au
+/art resources au setting:apocalypse category:romance
+/art resources au setting:apocalypse category:natural
+/art resources au setting:mermaid category:transformation
+/art resources au setting:mermaid category:horror
 /art lore faction
 /art lore artifact
 /art lore location
 /community write chainstory mode:managed format:paragraph
 ```
+
+Apocalypse categories are `natural`, `manmade`, `supernatural` and `romance`.
+Mermaid categories are `general`, `transformation` and `horror` (Serenephobia).
+Discord shows one static category dropdown for both settings; the bot rejects
+mismatched setting/category pairs rather than returning unrelated prompts.
+Omit the category to mix eligible prompts within the chosen setting. Mermaid
+horror is excluded outside age-restricted server channels and their threads,
+including when no category is specified.
 
 The `/art lore` commands work for both writing and visual-art studies. They
 use curated pools in `src/data/generators/worldbuilding.ts` and its `fr/`
@@ -156,6 +179,17 @@ Discord language; command names remain English. Use **Save prompt** to keep a
 result in your library under **Other**. These commands introduce no database
 migration or server-wide settings. Deploy the new bot and sync `/art` using the
 preview-first registration process to make the new group visible on Discord.
+
+Dialogue text, theme/rating labels and content warnings remain English for every
+Discord locale. Prompts are original DimSum content, not copied from the linked
+Tumblr lists. Mature entries cover non-explicit themes such as bereavement,
+imprisonment and war aftermath; they are opt-in even in age-restricted channels.
+Warnings are displayed separately from the rating, including for SFW conflict.
+Some theme/rating combinations have no entries yet; the bot reports this rather
+than returning a different rating. Saved copies keep their rating and warnings.
+Adding author-sourced prompts later requires confirmed bot-redistribution
+permission and author/source attribution. No database migration is needed;
+deploy and sync `/art` using the preview-first registration process.
 
 ### Collaborative stories and creative activities
 
@@ -278,6 +312,7 @@ Slash-command handler paths mirror the Discord hierarchy under
 | `art/draw/` | `pose`, `palette`, `ocvibe`, `palettechallenge`, `emojipalette`, `emojiscene` |
 | `art/character/` | `name`, `emoji`, `interview` |
 | `art/lore/` | `faction`, `artifact`, `location` |
+| `art/resources/` | `promptlists`, `dialogue`, `au` |
 | `community/write/` | `challenge`, `daily`, `groupprompt`, `chainstory` |
 | `game/oc/`, `game/writing/` | `duel`, `matchup`; `roulette` |
 | `library/oc/`, `library/prompt/` | `adopt`; `saved` |

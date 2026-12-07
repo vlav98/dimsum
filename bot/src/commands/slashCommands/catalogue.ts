@@ -25,6 +25,9 @@ import {
   artifact,
   faction,
   location,
+  promptListCommand,
+  dialogue,
+  au,
 } from "./art";
 import { chainStory, challenge, daily, groupPrompt } from "./community";
 import { ocDuel, matchup, roulette } from "./game";
@@ -33,6 +36,21 @@ import { adopt, savedPrompts } from "./library";
 type Path = readonly [root: string, group: string, subcommand: string];
 
 const definitions: { id: string; path: Path; command: Command }[] = [
+  {
+    id: "art-resources-au",
+    path: ["art", "resources", "au"],
+    command: au,
+  },
+  {
+    id: "art-resources-dialogue",
+    path: ["art", "resources", "dialogue"],
+    command: dialogue,
+  },
+  {
+    id: "art-resources-promptlists",
+    path: ["art", "resources", "promptlists"],
+    command: promptListCommand,
+  },
   {
     id: "art-lore-faction",
     path: ["art", "lore", "faction"],
@@ -199,6 +217,7 @@ export const catalogue: CatalogueEntry[] = CommandList.filter(
 });
 
 const previousPaths: Record<string, string> = {
+  "art/write/promptlists": "art-resources-promptlists",
   "art/write/prompt": "art-write-prompt",
   "art/write/random-prompt": "art-write-randomprompt",
   "art/write/fanfic-prompt": "art-write-fanficprompt",

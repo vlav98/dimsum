@@ -9,6 +9,7 @@ export const rootDescriptions: Record<string, string> = {
 
 export const groupDescriptions: Record<string, string> = {
   lore: "Worldbuilding and setting lore",
+  resources: "Creative resources for writing and drawing",
   write: "Writing tools",
   draw: "Drawing tools",
   character: "Character creation",

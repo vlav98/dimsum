@@ -111,7 +111,7 @@ export async function syncCommands(
   }
 }
 
-export async function main(args: string[]): Promise<void> {
+export function parseSyncArgs(args: string[]) {
   const scope = args.filter((arg) => arg === "--guild" || arg === "--global");
   if (
     scope.length !== 1 ||
@@ -120,17 +120,62 @@ export async function main(args: string[]): Promise<void> {
         arg !== "--guild" &&
         arg !== "--global" &&
         arg !== "--apply" &&
+        !/^--only=[a-z][a-z0-9_]{0,31}$/.test(arg) &&
         !/^--allow-update=\d+$/.test(arg) &&
         !/^--delete-legacy=\d+$/.test(arg),
     )
   )
     throw new Error(
-      "Usage: sync-commands --guild|--global [--apply] [--allow-update=ID ...] [--delete-legacy=ID ...]",
+      "Usage: sync-commands --guild|--global [--only=ROOT ...] [--apply] [--allow-update=ID ...] [--delete-legacy=ID ...]",
     );
+  const only = new Set(
+    args
+      .filter((arg) => arg.startsWith("--only="))
+      .map((arg) => arg.slice("--only=".length)),
+  );
+  const deleteIds = new Set(
+    args
+      .filter((arg) => arg.startsWith("--delete-legacy="))
+      .map((arg) => arg.slice("--delete-legacy=".length)),
+  );
+  if (only.size && deleteIds.size)
+    throw new Error("--only cannot be combined with --delete-legacy.");
+  return {
+    scope: scope[0] === "--guild" ? ("guild" as const) : ("global" as const),
+    only,
+    apply: args.includes("--apply"),
+    approvedIds: new Set(
+      args
+        .filter((arg) => arg.startsWith("--allow-update="))
+        .map((arg) => arg.slice("--allow-update=".length)),
+    ),
+    deleteIds,
+  };
+}
+
+export function selectCommandDefinitions(
+  definitions: Definition[],
+  only: ReadonlySet<string>,
+) {
+  for (const name of only) {
+    if (!definitions.some((definition) => definition.name === name))
+      throw new Error(`Unknown command root: ${name}`);
+  }
+  return only.size
+    ? definitions.filter((definition) => only.has(definition.name))
+    : definitions;
+}
+
+export async function main(args: string[]): Promise<void> {
+  const options = parseSyncArgs(args);
+  const definitions = selectCommandDefinitions(
+    getRegistrationCommandData(),
+    options.only,
+  );
   const token = process.env.DISCORD_TOKEN;
   if (!token) throw new Error("DISCORD_TOKEN is required.");
   const guildId = process.env.GUILD_ID;
-  if (scope[0] === "--guild" && !guildId)
+  if (options.scope === "guild" && !guildId)
     throw new Error("GUILD_ID is required for guild registration.");
   const rest = new REST({ version: "10" }).setToken(token);
   const application = await rest.get(Routes.oauth2CurrentApplication());
@@ -142,27 +187,18 @@ export async function main(args: string[]): Promise<void> {
   )
     throw new Error("Discord returned an invalid application.");
   const route =
-    scope[0] === "--guild" && guildId
+    options.scope === "guild" && guildId
       ? Routes.applicationGuildCommands(application.id, guildId)
       : Routes.applicationCommands(application.id);
   await syncCommands(
     rest,
     route,
-    getRegistrationCommandData().map((definition) =>
-      scope[0] === "--guild" ? guildCommandData(definition) : definition,
+    definitions.map((definition) =>
+      options.scope === "guild" ? guildCommandData(definition) : definition,
     ),
-    new Set(
-      args
-        .filter((arg) => arg.startsWith("--allow-update="))
-        .map((arg) => arg.slice("--allow-update=".length)),
-    ),
-    args.includes("--apply"),
-    new Set(
-      args
-        .filter((arg) => arg.startsWith("--delete-legacy="))
-        .map((arg) => arg.slice("--delete-legacy=".length)),
-    ),
+    options.approvedIds,
+    options.apply,
+    options.deleteIds,
   );
-  if (!args.includes("--apply"))
-    console.log("Preview only; no commands changed.");
+  if (!options.apply) console.log("Preview only; no commands changed.");
 }
