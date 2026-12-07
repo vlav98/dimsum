@@ -18,6 +18,11 @@ test('art commands and options are shown from the catalog', async () => {
   await user.click(await screen.findByRole('tab', { name: 'antiArtBlock' }));
   const panel = await screen.findByRole('tabpanel');
   expect(within(panel).getByText('/art-draw-oc-vibe')).toBeInTheDocument();
+  const artCatalog = within(panel)
+    .getByText('/art-draw-oc-vibe')
+    .closest('.art-command-catalog')!;
+  expect(artCatalog.closest('.content-card')).toBeNull();
+  expect(within(panel).getByRole('separator')).toBeInTheDocument();
   await user.click(within(panel).getByText('Options for /art-draw-palette'));
   expect(within(panel).getByText('count')).toBeInTheDocument();
   expect(within(panel).getByText('Range: 2–8')).toBeInTheDocument();
@@ -29,6 +34,7 @@ test('art commands and options are shown from the catalog', async () => {
   expect(
     within(panel).getByRole('heading', { name: 'Drawing challenges' }),
   ).toBeInTheDocument();
+  expect(panel.querySelectorAll('.feature-grid > .feature-card')).toHaveLength(2);
   expect(
     within(panel)
       .getByRole('heading', { name: 'Drawing challenges' })

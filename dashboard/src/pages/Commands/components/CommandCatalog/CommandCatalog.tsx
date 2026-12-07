@@ -9,6 +9,13 @@ export default function CommandCatalog({
   category: string;
   commands: DashboardData['commands'];
 }) {
+  const isArtCatalog =
+    category === 'art' ||
+    category === 'antiArtBlock' ||
+    commands.some(
+      (command) =>
+        command.name.startsWith('art ') || command.id?.startsWith('art-'),
+    );
   const configurable = [
     'community-write-daily',
     'community-write-group-prompt',
@@ -16,8 +23,8 @@ export default function CommandCatalog({
     'admin-config-reactionroles',
     'art-draw-palette-challenge',
   ];
-  return (
-    <ContentCard>
+  const contents = (
+    <>
       <h3>{category}</h3>
       <CommandSections commands={commands} />
       {!commands.some((command) =>
@@ -28,6 +35,12 @@ export default function CommandCatalog({
           server-wide settings are needed.
         </p>
       )}
-    </ContentCard>
+    </>
+  );
+  if (isArtCatalog)
+    return <div className="art-command-catalog">{contents}</div>;
+
+  return (
+    <ContentCard>{contents}</ContentCard>
   );
 }

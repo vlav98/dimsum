@@ -7,6 +7,27 @@
 .command-theme-panel > .feature-grid:empty {
   display: none;
 }
+.command-theme-panel > .feature-grid:empty + .command-section-divider {
+  display: none;
+}
+.command-section-divider {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--border);
+}
+.art-command-catalog {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 22px;
+  row-gap: 24px;
+  align-items: start;
+  min-width: 0;
+}
+.art-command-catalog > h3,
+.art-command-catalog > .field-help {
+  grid-column: 1 / -1;
+}
 .art-challenge-list {
   display: grid;
   gap: 16px;
@@ -23,9 +44,26 @@
 
 .feature-grid {
   display: grid;
-  grid-template-columns: minmax(220px, 0.7fr) minmax(0, 1.3fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
   gap: 22px;
+}
+.feature-card {
+  display: grid;
+  align-content: start;
+  gap: 18px;
+}
+.feature-section {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  background: var(--surface);
+}
+.feature-section > :last-child {
+  margin-bottom: 0;
 }
 fieldset.reaction-form {
   display: grid;
@@ -66,9 +104,7 @@ fieldset.reaction-form {
   color: var(--danger);
 }
 .configured-messages {
-  margin-top: 26px;
-  padding-top: 20px;
-  border-top: 1px solid var(--border);
+  margin: 0;
 }
 .configured-list li {
   display: flex;
@@ -98,6 +134,11 @@ fieldset.reaction-form {
 }
 @media (max-width: 1100px) {
   .feature-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 700px) {
+  .art-command-catalog {
     grid-template-columns: 1fr;
   }
 }

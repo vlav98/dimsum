@@ -5,3 +5,20 @@
   margin-bottom: 12px;
   font-size: 14px;
 }
+.command-panel {
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.command-panel summary {
+  color: var(--text);
+  cursor: pointer;
+  font-size: 14px;
+  font-weight: 600;
+}
+.command-panel[open] summary {
+  margin-bottom: 12px;
+}
+.command-panel .command-list {
+  margin-top: 0;
+}

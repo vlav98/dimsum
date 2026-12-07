@@ -85,6 +85,7 @@ export default function Commands({
             <ReactionRoles details={details} editor={editor} />
           )}
         </div>
+        <hr className="command-section-divider" />
         <CommandCatalog category={activeCategory} commands={activeCommands} />
       </div>
     </div>

@@ -21,22 +21,24 @@ export default function DailyPostSettings({
         automatically. Times are UTC. After downtime, today's post is sent when
         the bot returns if its time has passed; older days are skipped.
       </p>
-      <Feedback error={model.error} notice={model.notice} />
-      {!model.settings ? (
-        <LoadState
-          error={model.error}
-          label="Loading daily schedule…"
-          onRetry={model.refresh}
-        />
-      ) : (
-        <DailyPostForm
-          settings={model.settings}
-          onChange={model.setSettings}
-          onSubmit={model.save}
-          busy={model.busy}
-          channels={channels}
-        />
-      )}
+      <section className="feature-section">
+        <Feedback error={model.error} notice={model.notice} />
+        {!model.settings ? (
+          <LoadState
+            error={model.error}
+            label="Loading daily schedule…"
+            onRetry={model.refresh}
+          />
+        ) : (
+          <DailyPostForm
+            settings={model.settings}
+            onChange={model.setSettings}
+            onSubmit={model.save}
+            busy={model.busy}
+            channels={channels}
+          />
+        )}
+      </section>
     </ContentCard>
   );
 }

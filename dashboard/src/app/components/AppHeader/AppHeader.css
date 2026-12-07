@@ -33,9 +33,28 @@
   justify-content: flex-end;
   gap: 12px;
 }
-.topbar-server-select {
+.topbar-server-select-wrap {
+  position: relative;
   flex: 1 1 180px;
   max-width: 280px;
+  min-width: 0;
+}
+.topbar-server-select-wrap::after {
+  position: absolute;
+  top: 45%;
+  right: 15px;
+  width: 8px;
+  height: 8px;
+  transform: rotate(45deg);
+  border-right: 1.5px solid var(--muted);
+  border-bottom: 1.5px solid var(--muted);
+  content: '';
+  pointer-events: none;
+}
+.topbar-server-select {
+  width: 100%;
+  padding-right: 36px;
+  appearance: none;
 }
 .account {
   display: flex;
@@ -78,7 +97,7 @@
   .topbar-actions {
     display: contents;
   }
-  .topbar-server-select {
+  .topbar-server-select-wrap {
     order: 1;
     flex-basis: 100%;
     max-width: none;

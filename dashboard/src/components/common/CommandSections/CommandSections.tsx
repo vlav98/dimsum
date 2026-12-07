@@ -10,9 +10,16 @@ export default function CommandSections({
   if (!commands.some((command) => command.subcategory))
     return <CommandList commands={commands} />;
 
+  const isArtCatalog = commands.some(
+    (command) =>
+      command.name.startsWith('art ') || command.id?.startsWith('art-'),
+  );
   const sections = new Map<string, DashboardData['commands']>();
   for (const command of commands) {
-    const name = command.subcategory ?? 'Other';
+    const name =
+      isArtCatalog && command.subcategory
+        ? `/art ${command.subcategory.toLowerCase()}`
+        : (command.subcategory ?? 'Other');
     const section = sections.get(name) ?? [];
     section.push(command);
     sections.set(name, section);
@@ -20,10 +27,17 @@ export default function CommandSections({
   return (
     <>
       {[...sections].map(([name, section]) => (
-        <section className="command-subcategory" key={name}>
-          <h4>{name}</h4>
-          <CommandList commands={section} />
-        </section>
+        isArtCatalog ? (
+          <details className="command-subcategory command-panel" key={name} open>
+            <summary>{name}</summary>
+            <CommandList commands={section} />
+          </details>
+        ) : (
+          <section className="command-subcategory" key={name}>
+            <h4>{name}</h4>
+            <CommandList commands={section} />
+          </section>
+        )
       ))}
     </>
   );

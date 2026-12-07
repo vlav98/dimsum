@@ -23,15 +23,19 @@ export default function ReactionRoles({
         Members gain a role when they react and lose it when they remove their
         reaction. Editing does not retroactively change roles already assigned.
       </p>
-      {details.channels.length === 0 || details.roles.length === 0 ? (
-        <p className="empty-state">
-          The bot needs Manage Roles, an accessible text channel, and a role
-          above the roles being offered.
-        </p>
-      ) : (
-        <ReactionRoleForm details={details} editor={editor} />
-      )}
-      <ConfiguredMessages messages={details.messages} editor={editor} />
+      <section className="feature-section">
+        {details.channels.length === 0 || details.roles.length === 0 ? (
+          <p className="empty-state">
+            The bot needs Manage Roles, an accessible text channel, and a role
+            above the roles being offered.
+          </p>
+        ) : (
+          <ReactionRoleForm details={details} editor={editor} />
+        )}
+      </section>
+      <section className="feature-section">
+        <ConfiguredMessages messages={details.messages} editor={editor} />
+      </section>
     </ContentCard>
   );
 }

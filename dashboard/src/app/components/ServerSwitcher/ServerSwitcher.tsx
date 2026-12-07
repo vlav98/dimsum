@@ -17,28 +17,30 @@ export default function ServerSwitcher({
       : 'Select a server';
 
   return (
-    <select
-      className="server-select topbar-server-select"
-      aria-label="Switch server"
-      value={guild?.botPresent ? guild.id : ''}
-      disabled={available.length === 0}
-      onChange={(event) => {
-        const target = available.find(
-          (entry) => entry.id === event.target.value,
-        );
-        if (!target) return;
-        const page = !target.canManage ? 'saved' : (serverPage ?? 'settings');
-        window.location.hash = `#/servers/${target.id}/${page}`;
-      }}
-    >
-      <option value="" disabled>
-        {placeholder}
-      </option>
-      {available.map((entry) => (
-        <option key={entry.id} value={entry.id}>
-          {entry.name}
+    <div className="topbar-server-select-wrap">
+      <select
+        className="server-select topbar-server-select"
+        aria-label="Switch server"
+        value={guild?.botPresent ? guild.id : ''}
+        disabled={available.length === 0}
+        onChange={(event) => {
+          const target = available.find(
+            (entry) => entry.id === event.target.value,
+          );
+          if (!target) return;
+          const page = !target.canManage ? 'saved' : (serverPage ?? 'settings');
+          window.location.hash = `#/servers/${target.id}/${page}`;
+        }}
+      >
+        <option value="" disabled>
+          {placeholder}
         </option>
-      ))}
-    </select>
+        {available.map((entry) => (
+          <option key={entry.id} value={entry.id}>
+            {entry.name}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }
