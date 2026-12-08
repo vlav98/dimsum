@@ -1,0 +1,43 @@
+import type { Express } from "express";
+import type { Client } from "discord.js";
+import { registerOverviewRoutes } from "./overview";
+import { registerPersonalPromptListRoutes } from "./personalPromptList";
+import { registerPromptPoolSettingsRoutes } from "./promptPoolSettings";
+import { registerPromptPoolWritesRoutes } from "./promptPoolWrites";
+import { registerPromptPoolDeleteRoutes } from "./promptPoolDelete";
+import { registerPersonalLibraryRoutes } from "./personalLibrary";
+import { registerGuildLibraryRoutes } from "./guildLibrary";
+import { registerNicknameRoutes } from "./nickname";
+import { registerChallengeListsRoutes } from "./challengeLists";
+import { registerChallengeParticipantsRoutes } from "./challengeParticipants";
+import { registerChallengeActionsRoutes } from "./challengeActions";
+import { registerDailyScheduleRoutes } from "./dailySchedule";
+import { registerWritingChannelRoutes } from "./writingChannel";
+import { registerSettingsRoutes } from "./settings";
+import { registerPrefixRoutes } from "./prefix";
+import { registerChannelsRoutes } from "./channels";
+import { registerRolesAndEmojisRoutes } from "./rolesAndEmojis";
+import { registerReactionRoleListAndCreateRoutes } from "./reactionRoleListAndCreate";
+import { registerReactionRoleChangesRoutes } from "./reactionRoleChanges";
+
+export function registerDashboardRoutes(app: Express, client: Client): void {
+  registerOverviewRoutes(app, client);
+  registerPersonalPromptListRoutes(app);
+  registerPromptPoolSettingsRoutes(app, client);
+  registerPromptPoolWritesRoutes(app, client);
+  registerPromptPoolDeleteRoutes(app, client);
+  registerPersonalLibraryRoutes(app);
+  registerGuildLibraryRoutes(app);
+  registerNicknameRoutes(app, client);
+  registerChallengeListsRoutes(app, client);
+  registerChallengeParticipantsRoutes(app, client);
+  registerChallengeActionsRoutes(app, client);
+  registerDailyScheduleRoutes(app, client);
+  registerWritingChannelRoutes(app, client);
+  registerSettingsRoutes(app, client);
+  registerPrefixRoutes(app);
+  registerChannelsRoutes(app, client);
+  registerRolesAndEmojisRoutes(app, client);
+  registerReactionRoleListAndCreateRoutes(app, client);
+  registerReactionRoleChangesRoutes(app, client);
+}

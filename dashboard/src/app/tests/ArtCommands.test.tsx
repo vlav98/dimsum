@@ -34,7 +34,9 @@ test('art commands and options are shown from the catalog', async () => {
   expect(
     within(panel).getByRole('heading', { name: 'Drawing challenges' }),
   ).toBeInTheDocument();
-  expect(panel.querySelectorAll('.feature-grid > .feature-card')).toHaveLength(2);
+  expect(panel.querySelectorAll('.feature-grid > .feature-card')).toHaveLength(
+    2,
+  );
   expect(
     within(panel)
       .getByRole('heading', { name: 'Drawing challenges' })
