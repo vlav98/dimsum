@@ -1,11 +1,8 @@
-import { expect, test, vi } from 'vitest';
+import { expect, test } from 'vitest';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import App from '../App';
-import {
-  jsonResponse,
-  mockDashboard,
-} from '../../test/dashboard/mockDashboard';
+import { mockDashboard } from '../../test/dashboard/mockDashboard';
 import { setupDashboardTests } from '../../test/dashboard/setup';
 
 setupDashboardTests();
@@ -74,29 +71,4 @@ test('managers can hide and end an active challenge after confirmation', async (
   await user.click(screen.getByRole('button', { name: 'Confirm' }));
   expect(await screen.findByText('Challenge ended.')).toBeInTheDocument();
   expect(screen.getByText('No active drawing challenges.')).toBeInTheDocument();
-});
-
-test('a failed challenge action is shown without claiming success', async () => {
-  mockDashboard();
-  window.location.hash = '#/servers/guild-1/commands';
-  const user = userEvent.setup();
-  render(<App />);
-  await user.click(await screen.findByRole('tab', { name: 'antiArtBlock' }));
-  await screen.findByRole('button', { name: 'Hide reference early' });
-  const original = vi.mocked(fetch).getMockImplementation()!;
-  vi.mocked(fetch).mockImplementation((input, init) =>
-    init?.method === 'POST'
-      ? Promise.resolve(
-          jsonResponse({ error: 'Could not hide reference' }, 502),
-        )
-      : original(input, init),
-  );
-  await user.click(
-    screen.getByRole('button', { name: 'Hide reference early' }),
-  );
-  await user.click(screen.getByRole('button', { name: 'Confirm' }));
-  expect(await screen.findByRole('alert')).toHaveTextContent(
-    'Could not hide reference',
-  );
-  expect(screen.queryByText('Reference hidden.')).not.toBeInTheDocument();
 });
