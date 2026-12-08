@@ -6,11 +6,17 @@ import { choosePoolValues } from "../../../../generators/promptPools";
 import { personalities } from "../../../../data/generators/character";
 import { resolveLocale } from "../../../../i18n";
 import { translate } from "../../../../i18n/messages";
+import {
+  addCharacterVisibilityOptions,
+  getCharacterVisibilityOptions,
+} from "../../../characterVisibility";
 
 export const ocArtVibe: Command = {
-  data: new SlashCommandBuilder()
-    .setName("ocvibe")
-    .setDescription("Generate an OC concept, palette, and color script"),
+  data: addCharacterVisibilityOptions(
+    new SlashCommandBuilder()
+      .setName("ocvibe")
+      .setDescription("Generate an OC concept, palette, and color script"),
+  ),
   async run(interaction) {
     if (interaction.guildId) await interaction.deferReply();
     try {
@@ -25,14 +31,23 @@ export const ocArtVibe: Command = {
             2,
           )
         : undefined;
-      const oc = generateOC(undefined, undefined, {}, choices);
+      const oc = generateOC(
+        undefined,
+        undefined,
+        getCharacterVisibilityOptions(interaction),
+        choices,
+      );
       const fields = oc.toJSON().fields ?? [];
       oc.setTitle("OC art vibe")
         .setFields(
           fields.filter((field) =>
-            ["Name", "Personality", "Aesthetic", "Power / role"].includes(
-              field.name,
-            ),
+            [
+              "Name",
+              "Life status",
+              "Personality",
+              "Aesthetic",
+              "Power / role",
+            ].includes(field.name),
           ),
         )
         .addFields(

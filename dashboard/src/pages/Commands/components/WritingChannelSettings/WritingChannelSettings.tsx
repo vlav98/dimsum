@@ -1,3 +1,4 @@
+import Heading from '../../../../components/common/Heading/Heading';
 import ChannelCombobox from '../../../../components/common/ChannelCombobox/ChannelCombobox';
 import ContentCard from '../../../../components/common/ContentCard/ContentCard';
 import Button from '../../../../components/common/Button/Button';
@@ -14,7 +15,7 @@ export default function WritingChannelSettings({
   return (
     <ContentCard className="feature-card">
       <div>
-        <h2>Community writing channel</h2>
+        <Heading level={2}>Community writing channel</Heading>
         <p className="form-description">
           /community write groupprompt posts here, never in an arbitrary
           channel. The bot needs View Channel, Send Messages, and Embed Links.

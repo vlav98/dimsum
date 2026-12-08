@@ -76,7 +76,6 @@ test("story filters affect scenarios and OC sections keep the requested traits",
   );
   const full = generateOC("modern", "full").toJSON();
   for (const field of [
-    "Name",
     "Personality",
     "Flaw",
     "Phobia",
@@ -91,7 +90,7 @@ test("story filters affect scenarios and OC sections keep the requested traits",
   const partial = generateOC("fantasy", "personality").toJSON();
   assert.deepEqual(
     partial.fields.map((field) => field.name),
-    ["Name", "Personality", "Flaw", "Phobia"],
+    ["Personality", "Flaw", "Phobia"],
   );
   const customized = generateOC("modern", "full", {
     name: "Mira",
@@ -510,7 +509,7 @@ test("saved OC autocomplete only offers the caller's OCs and adoption copies the
 
     const inaccessible = await invoke(
       "library-oc-adopt",
-      { saved_oc: "owner:saved-oc" },
+      { saved_oc: "owner:saved-oc", show_name: false, show_life_status: false },
       {
         user: { id: "someone-else", username: "someone-else" },
         guildId: "guild",
@@ -548,7 +547,7 @@ test("saved OC autocomplete only offers the caller's OCs and adoption copies the
 
     const response = await invoke(
       "library-oc-adopt",
-      { saved_oc: "owner:saved-oc" },
+      { saved_oc: "owner:saved-oc", show_name: false, show_life_status: false },
       {
         user: { id: "owner", username: "owner", globalName: "Owner" },
         guildId: "guild",
@@ -576,6 +575,7 @@ test("saved OC autocomplete only offers the caller's OCs and adoption copies the
         confirmation = value;
       },
     });
+
     assert.match(confirmation, /OC adopted/);
     assert.match(
       (await storage.listSavedPromptsForUser("adopter", "oc"))[0].content,
@@ -585,6 +585,31 @@ test("saved OC autocomplete only offers the caller's OCs and adoption copies the
       (await storage.listSavedPromptsForUser("owner", "oc")).length,
       2,
     );
+  });
+});
+
+test("new adoption offers honor OC visibility options", async () => {
+  await withStore(async () => {
+    for (const show of [false, true]) {
+      const response = await invoke(
+        "library-oc-adopt",
+        show ? { show_name: true, show_life_status: true } : {},
+        {
+          guildId: "guild",
+          guild: { name: "Guild" },
+          fetchReply: async () => ({ id: `offer-${show}` }),
+        },
+      );
+      const fields = response.embeds[0].toJSON().fields;
+      assert.equal(
+        fields.some(({ name }) => name === "Name"),
+        show,
+      );
+      assert.equal(
+        fields.some(({ name }) => name === "Life status"),
+        show,
+      );
+    }
   });
 });
 

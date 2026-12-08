@@ -1,3 +1,4 @@
+import Heading from '../../../components/common/Heading/Heading';
 import type { Guild } from '../../../lib/api';
 import type { DashboardData } from '../../../types/dashboard';
 import BotSettings from '../../../pages/BotSettings/BotSettings';
@@ -17,7 +18,7 @@ export default function ServerPage({
   return (
     <>
       <div className="page-heading">
-        <h1>{guild.name}</h1>
+        <Heading level={1}>{guild.name}</Heading>
       </div>
       {page === 'saved' ? (
         <SavedPrompts key={guild.id} guild={guild} />

@@ -110,7 +110,7 @@ button and type filters in `/library prompt saved` and the dashboard.
 | Command | Options and behavior |
 | --- | --- |
 | `/art write idea` | Optional `universe` (fantasy, modern, sci-fi, historical, supernatural), `mood`, and `trope`. Filters shape the scenario, rather than only adding labels. |
-| `/art write oc` | Optional property overrides; leave any blank to randomize. Set `random_hex:true` to generate hex colors for unspecified hair and eyes instead of named colors; explicit colors take precedence. Leave `style` and `section` blank for a quick random OC, or set either for a styled character sheet. Set `omit:true` to choose properties to leave out before generating. Life status is randomized from alive, deceased, undead, missing, or unknown. |
+| `/art write oc` | Optional property overrides; blank properties are randomized except name and life status, which are hidden unless supplied or enabled with `show_name:true` or `show_life_status:true`. Explicit `false` hides supplied values; omission takes precedence. Set `random_hex:true` for hex hair and eye colors. Leave `style` and `section` blank for a quick random OC, or set either for a styled character sheet. Set `omit:true` to choose properties to leave out. |
 | `/art write tag` | Optional `count` from 1–5; draws distinct evocative keywords. |
 | `/art write twist` | Draws a plot twist for a work in progress. |
 | `/art resources promptlists` | Privately browse links to English-language prompt lists for writing or drawing by category. The explicitly adult AU list is shown only in age-restricted server channels or their threads; other external pages may also contain mature themes. |
@@ -132,7 +132,7 @@ button and type filters in `/library prompt saved` and the dashboard.
 | `/game writing roulette` | Mixes a trope, location, object, and absurd constraint. |
 | `/art draw pose` | Shows a random pose reference photo from Unsplash, with photographer credit. Requires `UNSPLASH_ACCESS_KEY` from [Unsplash](https://unsplash.com/developers). Uses Unsplash's strict content filter, which cannot guarantee non-nude or AI-free results. |
 | `/art draw palette` | Generates a color-harmony palette with swatches and hex codes. Optional `count` from 2–8 and `harmony`; omitted values are random. Harmonies needing three colors expand a two-color request to three. No external service is needed. |
-| `/art draw ocvibe` | Generates an OC concept, palette swatches, and a short color-use script. |
+| `/art draw ocvibe` | Generates an OC concept, palette swatches, and a short color-use script. Use `show_name:true` or `show_life_status:true` to include those normally hidden fields. |
 | `/art character emoji` | Rolls 3–4 character design emojis. Optionally choose `genre` (fantasy, modern, sci-fi, gothic) and `count` (3 or 4). |
 | `/art draw emojipalette` | Rolls a curated two-emoji, five-color palette with a 70/30 color-use suggestion. |
 | `/art draw emojiscene` | Combines a setting, time or weather, and focal object into an illustration prompt. |

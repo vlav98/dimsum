@@ -1,3 +1,5 @@
+import TextInput from '../../components/common/TextInput/TextInput';
+import Heading from '../../components/common/Heading/Heading';
 import { useState } from 'react';
 import type { SavedPrompt } from '../../lib/api';
 import Button from '../../components/common/Button/Button';
@@ -46,7 +48,7 @@ export default function CharacterCard({
 
   return (
     <article className="character-card">
-      <h2>{name}</h2>
+      <Heading level={2}>{name}</Heading>
       <p>
         {character.guildName ?? 'Direct message'} ·{' '}
         {new Date(character.createdAt).toLocaleDateString()}
@@ -67,9 +69,9 @@ export default function CharacterCard({
         </div>
       ))}
       <label htmlFor={`notes-${character.id}`}>Character notes</label>
-      <textarea
+      <TextInput
+        multiline
         id={`notes-${character.id}`}
-        className="text-input"
         maxLength={4000}
         value={notes}
         onChange={(event) => setNotes(event.target.value)}

@@ -1,3 +1,4 @@
+import Heading from '../../components/common/Heading/Heading';
 import type { Guild } from '../../lib/api';
 import ContentCard from '../../components/common/ContentCard/ContentCard';
 import Feedback from '../../components/common/Feedback/Feedback';
@@ -12,7 +13,7 @@ export default function BotSettings({ guild }: { guild: Guild }) {
   const { settings, nicknameSettings } = model;
   return (
     <ContentCard>
-      <h2>Bot settings</h2>
+      <Heading level={2}>Bot settings</Heading>
       <Feedback error={model.error} notice={model.notice} />
       {!settings || !nicknameSettings ? (
         <LoadState

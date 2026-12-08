@@ -1,3 +1,4 @@
+import Heading from '../../../../components/common/Heading/Heading';
 import type { RoleMessage } from '../../types';
 import Button from '../../../../components/common/Button/Button';
 import type { ReactionRoleEditor } from '../../hooks/useReactionRoleEditor';
@@ -11,7 +12,7 @@ export default function ConfiguredMessages({
 }) {
   return (
     <div className="configured-messages">
-      <h3>Configured messages</h3>
+      <Heading level={3}>Configured messages</Heading>
       {messages.length === 0 ? (
         <p className="empty-state">No reaction-role messages yet.</p>
       ) : (

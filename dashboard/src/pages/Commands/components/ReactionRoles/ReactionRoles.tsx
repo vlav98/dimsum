@@ -1,3 +1,4 @@
+import Heading from '../../../../components/common/Heading/Heading';
 import type { Details } from '../../types';
 import ContentCard from '../../../../components/common/ContentCard/ContentCard';
 import type { ReactionRoleEditor } from '../../hooks/useReactionRoleEditor';
@@ -14,11 +15,11 @@ export default function ReactionRoles({
   return (
     <ContentCard className="feature-card">
       <p className="eyebrow">SELF-ASSIGNABLE ROLES</p>
-      <h2>
+      <Heading level={2}>
         {editor.editing
           ? 'Edit reaction-role message'
           : 'Create reaction-role message'}
-      </h2>
+      </Heading>
       <p className="form-description">
         Members gain a role when they react and lose it when they remove their
         reaction. Editing does not retroactively change roles already assigned.

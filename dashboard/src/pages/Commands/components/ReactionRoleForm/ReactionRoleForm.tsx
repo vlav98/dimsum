@@ -1,3 +1,4 @@
+import TextInput from '../../../../components/common/TextInput/TextInput';
 import type { Details } from '../../types';
 import Button from '../../../../components/common/Button/Button';
 import type { ReactionRoleEditor } from '../../hooks/useReactionRoleEditor';
@@ -18,9 +19,10 @@ export default function ReactionRoleForm({
         <label className="field-label" htmlFor="reaction-content">
           Message
         </label>
-        <textarea
+        <TextInput
+          multiline
           id="reaction-content"
-          className="text-input message-textarea"
+          className="message-textarea"
           value={editor.content}
           maxLength={2000}
           required

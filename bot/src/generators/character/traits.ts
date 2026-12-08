@@ -22,10 +22,11 @@ function randomHexColor(): number {
 }
 
 export function characterTraits(
-  style?: string,
-  options: CharacterOptions = {},
+  style: string | undefined,
+  options: CharacterOptions,
+  visibility: { name: boolean; lifeStatus: boolean },
 ) {
-  const name = options.name ?? generateNames(style)[0];
+  const name = visibility.name ? (options.name ?? generateNames(style)[0]) : "";
   const gender = options.gender ?? randomizeGender();
   const species =
     options.species ?? (style === "modern" ? "Human" : randomizeSpecies());
@@ -38,7 +39,9 @@ export function characterTraits(
         ).join(", ")
       : randomizeHairColor().join(", "));
   const hairLength = options.hairLength ?? randomizeHairLength();
-  const lifeStatus = options.lifeStatus ?? pick(lifeStatuses);
+  const lifeStatus = visibility.lifeStatus
+    ? (options.lifeStatus ?? pick(lifeStatuses))
+    : "";
   let heterochromia: Heterochromia | "Custom";
   let eyeColor: string;
   if (options.eyeColor) {

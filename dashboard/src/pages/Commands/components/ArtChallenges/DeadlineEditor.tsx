@@ -1,3 +1,4 @@
+import TextInput from '../../../../components/common/TextInput/TextInput';
 import { useState } from 'react';
 import Button from '../../../../components/common/Button/Button';
 import type { ArtChallenge } from '../../hooks/useArtChallenges';
@@ -40,7 +41,7 @@ export default function DeadlineEditor({
       {!challenge.hidden && (
         <label>
           Reference hiding time
-          <input
+          <TextInput
             type="datetime-local"
             required
             value={hide}
@@ -50,7 +51,7 @@ export default function DeadlineEditor({
       )}
       <label>
         Submission deadline
-        <input
+        <TextInput
           type="datetime-local"
           required
           value={end}

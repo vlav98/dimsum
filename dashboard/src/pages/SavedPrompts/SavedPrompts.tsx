@@ -1,17 +1,20 @@
+import Heading from '../../components/common/Heading/Heading';
 import { kindLabels, type Guild } from '../../lib/api';
 import ContentCard from '../../components/common/ContentCard/ContentCard';
 import Feedback from '../../components/common/Feedback/Feedback';
 import TabList from '../../components/common/TabList/TabList';
 import Select from '../../components/common/Select/Select';
 import Button from '../../components/common/Button/Button';
-import SavedPromptList from './components/SavedPromptList/SavedPromptList';
+import SavedPromptList from '../../components/prompts/SavedPromptList/SavedPromptList';
 import { useSavedPrompts } from './hooks/useSavedPrompts';
 
 export default function SavedPrompts({ guild }: { guild?: Guild }) {
   const model = useSavedPrompts(guild);
   return (
     <ContentCard className="feature-card">
-      <h2>{guild ? `Saved in ${guild.name}` : 'My saved prompts'}</h2>
+      <Heading level={2}>
+        {guild ? `Saved in ${guild.name}` : 'My saved prompts'}
+      </Heading>
       {guild && (
         <TabList
           label="Saved prompt libraries"

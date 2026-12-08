@@ -1,5 +1,9 @@
 import { characterOptions } from "../../../../../config/characterProperties";
 import { ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js";
+import {
+  addCharacterVisibilityOptions,
+  getCharacterVisibilityOptions,
+} from "../../../../characterVisibility";
 
 export function addCharacterOptions(command: SlashCommandBuilder) {
   for (const [name, description] of characterOptions) {
@@ -7,6 +11,7 @@ export function addCharacterOptions(command: SlashCommandBuilder) {
       option.setName(name).setDescription(description).setMaxLength(100),
     );
   }
+  addCharacterVisibilityOptions(command);
   return command
     .addBooleanOption((option) =>
       option
@@ -29,6 +34,7 @@ function optionalText(value: string | null): string | undefined {
 
 export function getCharacterOptions(interaction: ChatInputCommandInteraction) {
   return {
+    ...getCharacterVisibilityOptions(interaction),
     name: optionalText(interaction.options.getString("name")),
     gender: optionalText(interaction.options.getString("gender")),
     sexuality: optionalText(interaction.options.getString("sexuality")),

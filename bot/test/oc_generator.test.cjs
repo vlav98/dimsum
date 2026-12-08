@@ -14,7 +14,7 @@ const {
 const {
   randomizeSpecies,
 } = require("../src/generators/character/randomSpecies");
-const { generateRandomOC } = require("../src/generators/writing");
+const { generateRandomOC, generateOC } = require("../src/generators/writing");
 const {
   fanficPrompt,
   randomPrompt,
@@ -153,7 +153,7 @@ test("OC generator omits selected fields while keeping other generated fields", 
     embed.fields.find(({ name }) => name === "Eyes").value,
     /Color:/,
   );
-  assert.ok(fields.includes("Life status"));
+  assert.ok(!fields.includes("Life status"));
   assert.equal(
     generateRandomOC({ omit: "hair_color, hair_length" })
       .toJSON()
@@ -250,6 +250,8 @@ test("OC generator exposes unified options and omission is opt-in", async () => 
     "hair_length",
     "eye_color",
     "life_status",
+    "show_name",
+    "show_life_status",
     "heterochromia",
     "random_hex",
     "style",
@@ -285,6 +287,78 @@ test("OC generator exposes unified options and omission is opt-in", async () => 
       .autocomplete,
     true,
   );
+  for (const commandName of ["oc", "ocvibe", "adopt"]) {
+    const options = CommandList.find(
+      ({ data }) => data.name === commandName,
+    ).data.toJSON().options;
+    for (const name of ["show_name", "show_life_status"]) {
+      assert.ok(options.some((option) => option.name === name));
+    }
+    assert.ok(options.length <= 25);
+  }
+});
+
+test("OC slash options control generated fields", async () => {
+  let response;
+  await RandomOCGenerator.run({
+    options: {
+      getString: (name) => (name === "name" ? "Mira" : null),
+      getBoolean: (name) =>
+        ({ show_name: false, show_life_status: true })[name] ?? null,
+    },
+    reply: async (value) => {
+      response = value;
+    },
+  });
+  const fields = response.embeds[0].toJSON().fields;
+  assert.ok(!fields.some(({ name }) => name === "Name"));
+  assert.ok(fields.find(({ name }) => name === "Life status")?.value);
+});
+
+test("OC visibility defaults and explicit overrides apply to both sheet types", () => {
+  for (const generate of [
+    (options) => generateRandomOC(options).toJSON(),
+    (options) => generateOC("modern", "personality", options).toJSON(),
+  ]) {
+    const defaults = generate({});
+    assert.ok(
+      !defaults.fields.some(({ name }) =>
+        ["Name", "Life status"].includes(name),
+      ),
+    );
+    const shown = generate({ showName: true, showLifeStatus: true });
+    assert.ok(shown.fields.find(({ name }) => name === "Name")?.value);
+    assert.ok(shown.fields.find(({ name }) => name === "Life status")?.value);
+    const supplied = generate({ name: "Mira", lifeStatus: "undead" });
+    assert.equal(
+      supplied.fields.find(({ name }) => name === "Name")?.value,
+      "Mira",
+    );
+    assert.equal(
+      supplied.fields.find(({ name }) => name === "Life status")?.value,
+      "undead",
+    );
+    const hidden = generate({
+      name: "Mira",
+      lifeStatus: "undead",
+      showName: false,
+      showLifeStatus: false,
+    });
+    assert.ok(
+      !hidden.fields.some(({ name }) => ["Name", "Life status"].includes(name)),
+    );
+    assert.doesNotMatch(hidden.description, /Mira/);
+    const omitted = generate({
+      showName: true,
+      showLifeStatus: true,
+      omit: "name, life_status",
+    });
+    assert.ok(
+      !omitted.fields.some(({ name }) =>
+        ["Name", "Life status"].includes(name),
+      ),
+    );
+  }
 });
 
 test("random hex colors respect heterochromia, custom overrides, and both OC modes", async (t) => {

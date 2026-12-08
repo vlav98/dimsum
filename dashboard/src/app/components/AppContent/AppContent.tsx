@@ -1,3 +1,4 @@
+import Heading from '../../../components/common/Heading/Heading';
 import type { Guild } from '../../../lib/api';
 import ContentCard from '../../../components/common/ContentCard/ContentCard';
 import Button from '../../../components/common/Button/Button';
@@ -26,7 +27,7 @@ export default function AppContent({
   if (!dashboard)
     return (
       <ContentCard>
-        <h1>Dashboard unavailable</h1>
+        <Heading level={1}>Dashboard unavailable</Heading>
         <Button onClick={onRefresh}>Try again</Button>
       </ContentCard>
     );
@@ -51,7 +52,7 @@ export default function AppContent({
     );
   return (
     <ContentCard>
-      <h1>Page unavailable</h1>
+      <Heading level={1}>Page unavailable</Heading>
       <p>This server is not shared with the bot, or you do not have access.</p>
       <a href="#/">Back to Overview</a>
     </ContentCard>

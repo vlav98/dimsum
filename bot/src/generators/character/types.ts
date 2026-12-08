@@ -7,6 +7,8 @@ export interface CharacterOptions {
   hairLength?: string;
   eyeColor?: string;
   lifeStatus?: string;
+  showName?: boolean;
+  showLifeStatus?: boolean;
   heterochromia?: boolean | null;
   randomHex?: boolean;
   omit?: string;

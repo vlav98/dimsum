@@ -226,8 +226,13 @@ and Embed Links there. See [the command reference](bot/README.md#writing-tools)
 for options and examples.
 
 `/art write oc` accepts optional name, gender, sexuality, species, hair/eye color,
-hair length, life status, and heterochromia overrides; blank properties are
-randomized. Leave `style` and `section` blank for a quick random OC, or set
+hair length, life status, and heterochromia overrides. Name and life status are
+hidden by default; supply a value or set `show_name:true` or
+`show_life_status:true` to generate one. Explicit `false` hides even a supplied
+value, and omission takes precedence. The same show options are available for
+new OCs in `/art draw ocvibe` and `/library oc adopt`; saved adoption sheets
+are copied unchanged. Other blank properties are randomized. Leave `style` and
+`section` blank for a quick random OC, or set
 either to generate a styled character sheet. Set `omit:true` to open the
 private multi-select panel and choose properties to leave out before
 generating. `/library oc adopt saved_oc:<your character>` lets you offer one of your saved

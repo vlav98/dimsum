@@ -1,3 +1,4 @@
+import TextInput from '../../../../components/common/TextInput/TextInput';
 import { useState } from 'react';
 import Button from '../../../../components/common/Button/Button';
 import './EmojiInput.css';
@@ -31,8 +32,7 @@ export default function EmojiInput({
   );
   return (
     <div className="emoji-control">
-      <input
-        className="text-input"
+      <TextInput
         aria-label={`Emoji ${index + 1}`}
         placeholder="Emoji or :name:"
         value={value}
@@ -51,8 +51,7 @@ export default function EmojiInput({
       )}
       <details className="emoji-picker">
         <summary>Choose emoji {index + 1}</summary>
-        <input
-          className="text-input"
+        <TextInput
           aria-label={`Search emojis ${index + 1}`}
           placeholder="Search emojis"
           value={query}

@@ -1,3 +1,4 @@
+import Heading from '../../components/common/Heading/Heading';
 import ContentCard from '../../components/common/ContentCard/ContentCard';
 import Button from '../../components/common/Button/Button';
 import Feedback from '../../components/common/Feedback/Feedback';
@@ -10,7 +11,7 @@ export default function Characters() {
   const model = useCharacters();
   return (
     <ContentCard>
-      <h1>My characters</h1>
+      <Heading level={1}>My characters</Heading>
       <p>
         Your generated and adopted characters, including those saved in DMs.
         Notes are private to you.

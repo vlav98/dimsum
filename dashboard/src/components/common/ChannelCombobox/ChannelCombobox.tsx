@@ -1,3 +1,4 @@
+import TextInput from '../TextInput/TextInput';
 import { NavArrowDown } from 'iconoir-react';
 import ChannelOptions from './components/ChannelOptions/ChannelOptions';
 import type { ChannelComboboxProps } from './types';
@@ -21,10 +22,9 @@ export default function ChannelCombobox(props: ChannelComboboxProps) {
         {label}
       </label>
       <div className="channel-combobox-control">
-        <input
+        <TextInput
           ref={model.inputRef}
           id={id}
-          className="text-input"
           role="combobox"
           aria-autocomplete="list"
           aria-expanded={model.open}

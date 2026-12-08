@@ -1,3 +1,4 @@
+import TextInput from '../../../../components/common/TextInput/TextInput';
 import type { Channel } from '../../../../components/common/ChannelCombobox/types';
 import type { ReactionRoleEditor } from '../../hooks/useReactionRoleEditor';
 import Select from '../../../../components/common/Select/Select';
@@ -19,9 +20,8 @@ export default function ReactionChannelFields({
       <label className="field-label" htmlFor="channel-search">
         Search channels
       </label>
-      <input
+      <TextInput
         id="channel-search"
-        className="text-input"
         placeholder="Channel or category name"
         value={editor.channelQuery}
         disabled={!!editor.editing}

@@ -1,3 +1,4 @@
+import Heading from '../../../../components/common/Heading/Heading';
 import { ArrowRight } from 'iconoir-react';
 import type { Guild } from '../../../../lib/api';
 import ContentCard from '../../../../components/common/ContentCard/ContentCard';
@@ -8,7 +9,7 @@ export default function ServerList({ guilds }: { guilds: Guild[] }) {
   return (
     <ContentCard>
       <div className="section-heading">
-        <h2>Your servers</h2>
+        <Heading level={2}>Your servers</Heading>
         <span className="count-pill">{guilds.length}</span>
       </div>
       {guilds.length === 0 ? (

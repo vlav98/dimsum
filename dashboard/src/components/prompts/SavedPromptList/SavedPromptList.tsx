@@ -1,5 +1,5 @@
-import { kindLabels, type SavedPrompt } from '../../../../lib/api';
-import Button from '../../../../components/common/Button/Button';
+import { kindLabels, type SavedPrompt } from '../../../lib/api';
+import Button from '../../common/Button/Button';
 import './SavedPromptList.css';
 
 export default function SavedPromptList({

@@ -1,3 +1,4 @@
+import Heading from '../../../../components/common/Heading/Heading';
 import type { DashboardData } from '../../../../types/dashboard';
 import CommandSections from '../../../../components/common/CommandSections/CommandSections';
 
@@ -17,7 +18,7 @@ export default function CommandCatalog({
   ];
   const contents = (
     <>
-      <h3>{category}</h3>
+      <Heading level={3}>{category}</Heading>
       <CommandSections category={category} commands={commands} />
       {!commands.some((command) =>
         configurable.includes(command.id ?? command.name),

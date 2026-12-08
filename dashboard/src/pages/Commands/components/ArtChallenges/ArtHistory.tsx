@@ -1,3 +1,4 @@
+import Heading from '../../../../components/common/Heading/Heading';
 import { useEffect, useState } from 'react';
 import { errorMessage, getJson } from '../../../../lib/api';
 import Button from '../../../../components/common/Button/Button';
@@ -24,7 +25,7 @@ export default function ArtHistory({ guildId }: { guildId: string }) {
   const pages = Math.ceil((history?.length ?? 0) / 5);
   return (
     <section>
-      <h3>Completed drawing challenges</h3>
+      <Heading level={3}>Completed drawing challenges</Heading>
       <p>
         History starts with challenges completed after this update. Participants
         are unique non-bot users who posted an attachment before the deadline.

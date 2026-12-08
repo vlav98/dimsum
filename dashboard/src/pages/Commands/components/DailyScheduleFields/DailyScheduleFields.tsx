@@ -1,3 +1,4 @@
+import TextInput from '../../../../components/common/TextInput/TextInput';
 import ChannelCombobox, {
   type Channel,
 } from '../../../../components/common/ChannelCombobox/ChannelCombobox';
@@ -47,9 +48,8 @@ export default function DailyScheduleFields({
       <label className="field-label" htmlFor="daily-time">
         Posting time (UTC)
       </label>
-      <input
+      <TextInput
         id="daily-time"
-        className="text-input"
         type="time"
         required
         value={settings.time}

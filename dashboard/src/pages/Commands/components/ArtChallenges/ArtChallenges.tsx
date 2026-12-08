@@ -1,3 +1,4 @@
+import Heading from '../../../../components/common/Heading/Heading';
 import ContentCard from '../../../../components/common/ContentCard/ContentCard';
 import Feedback from '../../../../components/common/Feedback/Feedback';
 import LoadState from '../../../../components/common/LoadState/LoadState';
@@ -15,7 +16,7 @@ export default function ArtChallenges({ guildId }: { guildId: string }) {
   return (
     <>
       <ContentCard className="feature-card">
-        <h2>Drawing challenges</h2>
+        <Heading level={2}>Drawing challenges</Heading>
         <p className="form-description">
           Start challenges with /art draw palettechallenge in Discord. Ending
           early announces the deadline; it does not lock the thread. Saved

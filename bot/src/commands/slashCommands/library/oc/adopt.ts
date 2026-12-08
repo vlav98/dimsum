@@ -16,28 +16,36 @@ import { savedOCName } from "../../../../features/savedPrompts/oc";
 import { resolveLocale } from "../../../../i18n";
 import { translate } from "../../../../i18n/messages";
 import {
+  addCharacterVisibilityOptions,
+  getCharacterVisibilityOptions,
+} from "../../../characterVisibility";
+import {
   createAdoptionOffer,
   getSavedPromptForUser,
   listSavedPromptsForUser,
 } from "../../../../storage";
 
 export const adopt: Command = {
-  data: new SlashCommandBuilder()
-    .setName("adopt")
-    .setDescription("Offer a new OC for the first member to adopt")
-    .setContexts(InteractionContextType.Guild)
-    .addStringOption((option) =>
-      option
-        .setName("saved_oc")
-        .setDescription("Offer one of your saved OCs instead of generating one")
-        .setAutocomplete(true),
-    )
-    .addStringOption((option) =>
-      option
-        .setName("style")
-        .setDescription("Style for a newly generated OC")
-        .addChoices(...nameStyles.map((value) => ({ name: value, value }))),
-    ),
+  data: addCharacterVisibilityOptions(
+    new SlashCommandBuilder()
+      .setName("adopt")
+      .setDescription("Offer a new OC for the first member to adopt")
+      .setContexts(InteractionContextType.Guild)
+      .addStringOption((option) =>
+        option
+          .setName("saved_oc")
+          .setDescription(
+            "Offer one of your saved OCs instead of generating one",
+          )
+          .setAutocomplete(true),
+      )
+      .addStringOption((option) =>
+        option
+          .setName("style")
+          .setDescription("Style for a newly generated OC")
+          .addChoices(...nameStyles.map((value) => ({ name: value, value }))),
+      ),
+  ),
   run: async (interaction) => {
     const locale = resolveLocale(interaction.locale);
     if (!interaction.guildId || !interaction.guild) {
@@ -65,7 +73,7 @@ export const adopt: Command = {
         : generateOC(
             interaction.options.getString("style"),
             undefined,
-            {},
+            getCharacterVisibilityOptions(interaction),
             await choosePoolValues(
               interaction.guildId,
               "personality",

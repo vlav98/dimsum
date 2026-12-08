@@ -1,3 +1,4 @@
+import Heading from '../../components/common/Heading/Heading';
 import './Login.css';
 
 export default function Login({ error }: { error: string }) {
@@ -8,7 +9,7 @@ export default function Login({ error }: { error: string }) {
           D
         </div>
         <p className="eyebrow">DIMSUM BOT</p>
-        <h1>Your Discord, at a glance.</h1>
+        <Heading level={1}>Your Discord, at a glance.</Heading>
         <p className="intro">
           Explore your servers, manage server settings, and browse saved writing
           prompts.

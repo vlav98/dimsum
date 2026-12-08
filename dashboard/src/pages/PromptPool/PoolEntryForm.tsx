@@ -1,3 +1,4 @@
+import TextInput from '../../components/common/TextInput/TextInput';
 import { useState, type FormEvent } from 'react';
 import Select from '../../components/common/Select/Select';
 import Button from '../../components/common/Button/Button';
@@ -53,9 +54,8 @@ export default function PoolEntryForm({
         Entry text (max {limit} characters)
       </label>
       {limit === 100 ? (
-        <input
+        <TextInput
           id={`pool-content-${id}`}
-          className="text-input"
           value={content}
           maxLength={limit}
           required
@@ -63,9 +63,9 @@ export default function PoolEntryForm({
           onChange={(event) => setContent(event.target.value)}
         />
       ) : (
-        <textarea
+        <TextInput
+          multiline
           id={`pool-content-${id}`}
-          className="text-input"
           value={content}
           maxLength={limit}
           required

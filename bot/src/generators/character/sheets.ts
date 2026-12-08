@@ -14,9 +14,19 @@ import { characterTraits } from "./traits";
 import { parseOmittedProperties } from "./omissions";
 import type { CharacterOptions } from "./types";
 
+function characterVisibility(options: CharacterOptions, omitted: Set<string>) {
+  return {
+    name: !omitted.has("name") && (options.showName ?? !!options.name),
+    lifeStatus:
+      !omitted.has("life_status") &&
+      (options.showLifeStatus ?? !!options.lifeStatus),
+  };
+}
+
 export function generateRandomOC(options: CharacterOptions = {}) {
   const omitted = parseOmittedProperties(options.omit, false);
-  const traits = characterTraits(undefined, options);
+  const visibility = characterVisibility(options, omitted);
+  const traits = characterTraits(undefined, options, visibility);
   const fields = [
     {
       properties: ["name"],
@@ -89,7 +99,8 @@ export function generateOC(
   const style = choose(nameStyles, styleValue);
   const section = sectionValue ? choose(ocSections, sectionValue) : "full";
   const omitted = parseOmittedProperties(options.omit, true);
-  const traits = characterTraits(style, options);
+  const visibility = characterVisibility(options, omitted);
+  const traits = characterTraits(style, options, visibility);
   const fields = [
     {
       properties: ["name"],
@@ -185,7 +196,7 @@ export function generateOC(
       section: "background",
     },
   ];
-  const title = `${omitted.has("name") ? "" : `${traits.name} | `}${style} | ${
+  const title = `${visibility.name ? `${traits.name} | ` : ""}${style} | ${
     section === "full" ? "Full sheet" : section
   }`;
   return new EmbedBuilder()
@@ -199,6 +210,8 @@ export function generateOC(
             field.properties.some((property) => !omitted.has(property)) &&
             (section === "full" ||
               field.section === "all" ||
+              (field.properties.includes("life_status") &&
+                visibility.lifeStatus) ||
               field.section === section),
         )
         .map(({ name, value }) => ({ name, value })),

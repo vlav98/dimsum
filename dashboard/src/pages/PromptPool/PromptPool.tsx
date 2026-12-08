@@ -1,3 +1,4 @@
+import Heading from '../../components/common/Heading/Heading';
 import type { Guild } from '../../lib/api';
 import ContentCard from '../../components/common/ContentCard/ContentCard';
 import Feedback from '../../components/common/Feedback/Feedback';
@@ -13,7 +14,7 @@ export default function PromptPool({ guild }: { guild: Guild }) {
   const model = usePromptPool(guild.id);
   return (
     <ContentCard>
-      <h2>Custom prompt pools</h2>
+      <Heading level={2}>Custom prompt pools</Heading>
       <p>
         Entries are used as written and are not translated; add English or
         French text for your community.
@@ -49,12 +50,12 @@ export default function PromptPool({ guild }: { guild: Guild }) {
             <option value="builtin_custom">Built-in + custom</option>
             <option value="custom_only">Custom only (with fallback)</option>
           </Select>
-          <h3>Add an entry</h3>
+          <Heading level={3}>Add an entry</Heading>
           <PoolEntryForm
             busy={model.busy}
             onSave={(entry) => model.save(entry)}
           />
-          <h3>Entries</h3>
+          <Heading level={3}>Entries</Heading>
           {model.entries.length ? (
             <ul className="pool-entries">
               {model.entries.map((entry) => (

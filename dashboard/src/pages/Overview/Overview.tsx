@@ -1,3 +1,4 @@
+import Heading from '../../components/common/Heading/Heading';
 import type { DashboardData, User } from '../../types/dashboard';
 import ContentCard from '../../components/common/ContentCard/ContentCard';
 import Button from '../../components/common/Button/Button';
@@ -32,14 +33,14 @@ export default function Overview({
       <div className="page-heading">
         <div>
           <p className="eyebrow">OVERVIEW</p>
-          <h1>Welcome back, {user.displayName}</h1>
+          <Heading level={1}>Welcome back, {user.displayName}</Heading>
         </div>
         <Button onClick={onRefresh}>Refresh</Button>
       </div>
       <section className="overview-banner">
         <div>
           <p className="eyebrow">YOUR COMMUNITY, SIMPLIFIED</p>
-          <h2>A home for your server tools.</h2>
+          <Heading level={2}>A home for your server tools.</Heading>
           <p>
             Set up reaction roles, customize commands, and keep your writing
             prompts in one place.
@@ -78,10 +79,10 @@ export default function Overview({
         </article>
       </div>
       <ContentCard className="personal-prompts">
-        <h2>Slash commands</h2>
+        <Heading level={2}>Slash commands</Heading>
         {categories.map((category) => (
           <div key={category} className="command-group">
-            <h3>{category}</h3>
+            <Heading level={3}>{category}</Heading>
             <CommandSections
               category={category}
               commands={dashboard.commands.filter(

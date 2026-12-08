@@ -91,6 +91,10 @@ export const groupFrench: Record<string, string> = {
 };
 
 export const optionDescriptionsFrench: Record<string, string> = {
+  "Show a name (random if not provided)":
+    "Afficher un nom (aléatoire si non fourni)",
+  "Show life status (random if not provided)":
+    "Afficher l'état de vie (aléatoire si non fourni)",
   "Confirm all characters are consenting adults (18+)":
     "Confirmer que tous les personnages sont adultes et consentants (18+)",
   "Adult fic theme (any if omitted)":

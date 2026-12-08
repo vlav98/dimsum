@@ -92,14 +92,18 @@ test("OC art vibe includes a concept, palette and usable color script", async ()
   assert.ok(command);
   let reply;
   await command.run({
+    options: { getBoolean: () => null },
     reply: async (value) => {
       reply = value;
     },
   });
   const embed = reply.embeds[0].toJSON();
-  for (const name of ["Name", "Aesthetic", "Power / role", "Color script"]) {
+  for (const name of ["Aesthetic", "Power / role", "Color script"]) {
     assert.ok(embed.fields.find((field) => field.name === name));
   }
+  assert.ok(
+    !embed.fields.some(({ name }) => ["Name", "Life status"].includes(name)),
+  );
   const palette = embed.fields.find((field) => field.name.endsWith("palette"));
   const colors = palette.value.match(/#[0-9A-F]{6}/g);
   assert.ok(colors.length >= 3 && colors.length <= 6);
@@ -110,6 +114,15 @@ test("OC art vibe includes a concept, palette and usable color script", async ()
   assert.ok(script.includes(colors.at(-1)));
   assert.equal(embed.image.url, "attachment://palette.png");
   assert.equal(reply.files[0].name, "palette.png");
+  await command.run({
+    options: { getBoolean: () => true },
+    reply: async (value) => {
+      reply = value;
+    },
+  });
+  const shown = reply.embeds[0].toJSON().fields;
+  assert.ok(shown.find(({ name }) => name === "Name")?.value);
+  assert.ok(shown.find(({ name }) => name === "Life status")?.value);
 });
 
 test("drawing challenge persists its deadlines and hides only the reference", async (t) => {

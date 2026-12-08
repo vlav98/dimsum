@@ -66,7 +66,7 @@ function selectionRows(
 }
 
 function selectionPrompt() {
-  return "Select any properties to omit, then choose **Generate OC**. Custom values are used unless omitted; all other properties are randomized.";
+  return "Select properties to omit, then choose **Generate OC**. Name and life status are hidden by default; supply a value or enable show_name / show_life_status to show them. Explicit false hides them, and omission takes precedence.";
 }
 
 function removeExpiredSelections() {

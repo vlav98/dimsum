@@ -1,3 +1,4 @@
+import Heading from '../../../../components/common/Heading/Heading';
 import type { Channel } from '../../../../components/common/ChannelCombobox/types';
 import ContentCard from '../../../../components/common/ContentCard/ContentCard';
 import Feedback from '../../../../components/common/Feedback/Feedback';
@@ -15,7 +16,7 @@ export default function DailyPostSettings({
   const model = useDailyPostSettings(guildId);
   return (
     <ContentCard className="feature-card">
-      <h2>Automatic daily posts</h2>
+      <Heading level={2}>Automatic daily posts</Heading>
       <p className="form-description">
         Post a story prompt or the /community write daily challenge
         automatically. Times are UTC. After downtime, today's post is sent when

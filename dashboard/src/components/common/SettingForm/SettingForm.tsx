@@ -1,3 +1,4 @@
+import TextInput from '../TextInput/TextInput';
 import type { InputHTMLAttributes } from 'react';
 import Button from '../Button/Button';
 
@@ -40,9 +41,8 @@ export default function SettingForm({
         {label}
       </label>
       <div className="inline-form">
-        <input
+        <TextInput
           id={id}
-          className="text-input"
           {...inputProps}
           value={value}
           onChange={(event) => onChange(event.target.value)}
