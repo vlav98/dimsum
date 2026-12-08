@@ -1,4 +1,5 @@
 import type { InputHTMLAttributes } from 'react';
+import Button from '../Button/Button';
 
 type Props = {
   id: string;
@@ -46,15 +47,10 @@ export default function SettingForm({
           value={value}
           onChange={(event) => onChange(event.target.value)}
         />
-        <button className="secondary-button">Save {name}</button>
-        <button
-          className="text-button"
-          type="button"
-          disabled={!canReset}
-          onClick={onReset}
-        >
+        <Button type="submit">Save {name}</Button>
+        <Button variant="text" disabled={!canReset} onClick={onReset}>
           Reset {name}
-        </button>
+        </Button>
       </div>
       <p className="field-help">{help}</p>
     </form>

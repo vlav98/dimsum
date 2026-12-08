@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Button from '../../../../components/common/Button/Button';
 import type { ArtChallenge } from '../../hooks/useArtChallenges';
 
 function localDateTime(timestamp: number) {
@@ -56,10 +57,12 @@ export default function DeadlineEditor({
           onChange={(event) => setEnd(event.target.value)}
         />
       </label>
-      <button disabled={busy}>Save deadlines</button>
-      <button type="button" disabled={busy} onClick={onClose}>
+      <Button type="submit" disabled={busy}>
+        Save deadlines
+      </Button>
+      <Button variant="outline" disabled={busy} onClick={onClose}>
         Cancel editing
-      </button>
+      </Button>
     </form>
   );
 }

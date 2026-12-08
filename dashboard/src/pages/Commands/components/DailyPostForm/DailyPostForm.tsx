@@ -1,5 +1,6 @@
 import type { FormEvent } from 'react';
 import type { Channel } from '../../../../components/common/ChannelCombobox/types';
+import Button from '../../../../components/common/Button/Button';
 import type { DailySettings } from '../../types';
 import DailyScheduleFields from '../DailyScheduleFields/DailyScheduleFields';
 
@@ -35,9 +36,9 @@ export default function DailyPostForm({
           channels={channels}
           busy={busy}
         />
-        <button className="secondary-button form-submit">
+        <Button type="submit" className="form-submit">
           {busy ? 'Saving…' : 'Save daily schedule'}
-        </button>
+        </Button>
         <p className="field-help">
           At most one scheduled post per UTC day.{' '}
           {settings.lastPostedDate

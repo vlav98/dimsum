@@ -1,4 +1,5 @@
 import type { KeyboardEvent } from 'react';
+import Button from '../Button/Button';
 import './TabList.css';
 
 type Tab<Value extends string> = {
@@ -55,9 +56,9 @@ export default function TabList<Value extends string>({
       onKeyDown={navigate}
     >
       {tabs.map((tab, index) => (
-        <button
+        <Button
           key={tab.value}
-          type="button"
+          variant="unstyled"
           className={tabClassName}
           role="tab"
           id={idPrefix ? `${idPrefix}-${index}` : undefined}
@@ -68,7 +69,7 @@ export default function TabList<Value extends string>({
           onClick={() => onChange(tab.value)}
         >
           {tab.label}
-        </button>
+        </Button>
       ))}
     </div>
   );

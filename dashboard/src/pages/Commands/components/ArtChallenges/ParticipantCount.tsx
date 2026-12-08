@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { errorMessage, getJson } from '../../../../lib/api';
+import Button from '../../../../components/common/Button/Button';
 
 export default function ParticipantCount({
   guildId,
@@ -27,9 +28,9 @@ export default function ParticipantCount({
   }
   return (
     <div>
-      <button type="button" disabled={busy} onClick={() => void load()}>
+      <Button variant="outline" disabled={busy} onClick={() => void load()}>
         Count participants
-      </button>
+      </Button>
       {count !== null && <span> {count} participants</span>}
       {error && <p role="alert">{error}</p>}
     </div>

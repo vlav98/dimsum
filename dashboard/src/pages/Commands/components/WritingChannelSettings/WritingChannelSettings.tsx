@@ -1,5 +1,6 @@
 import ChannelCombobox from '../../../../components/common/ChannelCombobox/ChannelCombobox';
 import ContentCard from '../../../../components/common/ContentCard/ContentCard';
+import Button from '../../../../components/common/Button/Button';
 import type { WritingChannel } from '../../hooks/useWritingChannel';
 import type { WritingSettings } from '../../types';
 
@@ -29,12 +30,9 @@ export default function WritingChannelSettings({
               emptyLabel="Disabled — no channel configured"
               disabled={model.busy}
             />
-            <button
-              className="secondary-button form-submit"
-              disabled={model.busy}
-            >
+            <Button type="submit" className="form-submit" disabled={model.busy}>
               {model.busy ? 'Saving…' : 'Save writing channel'}
-            </button>
+            </Button>
             <p className="field-help">
               {settings.channelId
                 ? 'Community prompt posting is configured.'

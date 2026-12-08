@@ -1,5 +1,6 @@
 import type { DashboardData, User } from '../../types/dashboard';
 import ContentCard from '../../components/common/ContentCard/ContentCard';
+import Button from '../../components/common/Button/Button';
 import CommandSections from '../../components/common/CommandSections/CommandSections';
 import './Overview.css';
 
@@ -33,9 +34,7 @@ export default function Overview({
           <p className="eyebrow">OVERVIEW</p>
           <h1>Welcome back, {user.displayName}</h1>
         </div>
-        <button className="secondary-button" onClick={onRefresh}>
-          Refresh
-        </button>
+        <Button onClick={onRefresh}>Refresh</Button>
       </div>
       <section className="overview-banner">
         <div>

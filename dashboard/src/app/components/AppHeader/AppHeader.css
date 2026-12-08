@@ -39,23 +39,6 @@
   max-width: 280px;
   min-width: 0;
 }
-.topbar-server-select-wrap::after {
-  position: absolute;
-  top: 45%;
-  right: 15px;
-  width: 8px;
-  height: 8px;
-  transform: rotate(45deg);
-  border-right: 1.5px solid var(--muted);
-  border-bottom: 1.5px solid var(--muted);
-  content: '';
-  pointer-events: none;
-}
-.topbar-server-select {
-  width: 100%;
-  padding-right: 36px;
-  appearance: none;
-}
 .account {
   display: flex;
   flex-shrink: 0;

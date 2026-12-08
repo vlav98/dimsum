@@ -1,4 +1,5 @@
 import ContentCard from '../../components/common/ContentCard/ContentCard';
+import Button from '../../components/common/Button/Button';
 import Feedback from '../../components/common/Feedback/Feedback';
 import LoadState from '../../components/common/LoadState/LoadState';
 import CharacterCard from './CharacterCard';
@@ -33,7 +34,7 @@ export default function Characters() {
         <p>No saved characters yet.</p>
       ) : null}
       {!model.loading && model.error && (
-        <button onClick={model.refresh}>Retry</button>
+        <Button onClick={model.refresh}>Retry</Button>
       )}
     </ContentCard>
   );

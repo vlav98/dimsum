@@ -2,6 +2,8 @@ import { Xmark } from 'iconoir-react';
 import type { Details, Mapping } from '../../types';
 import type { ReactionRoleEditor } from '../../hooks/useReactionRoleEditor';
 import EmojiInput from '../EmojiInput/EmojiInput';
+import Select from '../../../../components/common/Select/Select';
+import Button from '../../../../components/common/Button/Button';
 
 export default function MappingRow({
   mapping,
@@ -22,8 +24,7 @@ export default function MappingRow({
         emojis={details.emojis}
         onChange={(emoji) => editor.updateMapping(index, { emoji })}
       />
-      <select
-        className="server-select"
+      <Select
         aria-label={`Role ${index + 1}`}
         required
         value={mapping.roleId}
@@ -41,16 +42,17 @@ export default function MappingRow({
             {role.name}
           </option>
         ))}
-      </select>
+      </Select>
       {editor.mappings.length > 1 && (
-        <button
+        <Button
+          variant="unstyled"
           className="remove-mapping"
           type="button"
           aria-label={`Remove mapping ${index + 1}`}
           onClick={() => editor.removeMapping(index)}
         >
           <Xmark width={18} height={18} aria-hidden="true" focusable="false" />
-        </button>
+        </Button>
       )}
     </div>
   );

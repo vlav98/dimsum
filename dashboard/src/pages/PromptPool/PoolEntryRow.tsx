@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Button from '../../components/common/Button/Button';
 import PoolEntryForm from './PoolEntryForm';
 import { poolLabels, type PoolDraft, type PoolEntry } from './types';
 
@@ -36,22 +37,19 @@ export default function PoolEntryRow({
       </strong>
       <p>{entry.content}</p>
       <div className="inline-form">
-        <button disabled={busy} onClick={() => setEditing(true)}>
+        <Button disabled={busy} onClick={() => setEditing(true)}>
           Edit
-        </button>
-        <button
+        </Button>
+        <Button
+          variant="outline"
           disabled={busy}
           onClick={() => void onSave({ ...entry, enabled: !entry.enabled })}
         >
           {entry.enabled ? 'Disable' : 'Enable'}
-        </button>
-        <button
-          disabled={busy}
-          className="text-button danger-button"
-          onClick={onDelete}
-        >
+        </Button>
+        <Button disabled={busy} variant="danger" onClick={onDelete}>
           Delete
-        </button>
+        </Button>
       </div>
     </li>
   );

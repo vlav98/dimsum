@@ -2,6 +2,7 @@ import ChannelCombobox, {
   type Channel,
 } from '../../../../components/common/ChannelCombobox/ChannelCombobox';
 import type { DailySettings } from '../../types';
+import Select from '../../../../components/common/Select/Select';
 
 export default function DailyScheduleFields({
   settings,
@@ -19,9 +20,8 @@ export default function DailyScheduleFields({
       <label className="field-label" htmlFor="daily-kind">
         Daily content
       </label>
-      <select
+      <Select
         id="daily-kind"
-        className="server-select"
         value={settings.kind}
         onChange={(event) =>
           onChange({
@@ -32,7 +32,7 @@ export default function DailyScheduleFields({
       >
         <option value="prompt">Story prompt</option>
         <option value="challenge">Daily writing challenge</option>
-      </select>
+      </Select>
       <ChannelCombobox
         id="daily-channel"
         label="Daily posting channel"

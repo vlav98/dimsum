@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Button from '../../../../components/common/Button/Button';
 import type { ArtChallenge } from '../../hooks/useArtChallenges';
 import DeadlineEditor from './DeadlineEditor';
 import ParticipantCount from './ParticipantCount';
@@ -42,27 +43,27 @@ export default function ChallengeRow({
           onClose={() => setEditing(false)}
         />
       ) : (
-        <button type="button" disabled={busy} onClick={() => setEditing(true)}>
+        <Button disabled={busy} onClick={() => setEditing(true)}>
           Edit deadlines
-        </button>
+        </Button>
       )}
       <div className="art-challenge-actions">
         {!challenge.hidden && (
-          <button
+          <Button
             type="button"
             disabled={busy}
             onClick={() => setConfirmation('hide')}
           >
             Hide reference early
-          </button>
+          </Button>
         )}
-        <button
+        <Button
           type="button"
           disabled={busy}
           onClick={() => setConfirmation('end')}
         >
           End challenge early
-        </button>
+        </Button>
       </div>
       {confirmation && (
         <div>
@@ -71,7 +72,7 @@ export default function ChallengeRow({
               ? 'Hide this reference now?'
               : 'End this challenge now?'}
           </p>
-          <button
+          <Button
             type="button"
             disabled={busy}
             onClick={() => {
@@ -80,14 +81,14 @@ export default function ChallengeRow({
             }}
           >
             Confirm
-          </button>{' '}
-          <button
-            type="button"
+          </Button>{' '}
+          <Button
+            variant="outline"
             disabled={busy}
             onClick={() => setConfirmation(null)}
           >
             Cancel
-          </button>
+          </Button>
         </div>
       )}
     </li>

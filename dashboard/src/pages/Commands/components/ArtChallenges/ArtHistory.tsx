@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { errorMessage, getJson } from '../../../../lib/api';
+import Button from '../../../../components/common/Button/Button';
 import ParticipantCount from './ParticipantCount';
 
 type Entry = { threadId: string; endedAt: number };
@@ -48,23 +49,23 @@ export default function ArtHistory({ guildId }: { guildId: string }) {
       </ul>
       {pages > 1 && (
         <div className="art-challenge-actions" aria-label="History pages">
-          <button
-            type="button"
+          <Button
+            variant="outline"
             disabled={page === 0}
             onClick={() => setPage(page - 1)}
           >
             Previous history page
-          </button>
+          </Button>
           <span>
             Page {page + 1} of {pages}
           </span>
-          <button
-            type="button"
+          <Button
+            variant="outline"
             disabled={page + 1 === pages}
             onClick={() => setPage(page + 1)}
           >
             Next history page
-          </button>
+          </Button>
         </div>
       )}
     </section>

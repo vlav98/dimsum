@@ -1,5 +1,6 @@
 import type { Channel } from '../../../../components/common/ChannelCombobox/types';
 import type { ReactionRoleEditor } from '../../hooks/useReactionRoleEditor';
+import Select from '../../../../components/common/Select/Select';
 
 export default function ReactionChannelFields({
   channels,
@@ -32,9 +33,8 @@ export default function ReactionChannelFields({
       <label className="field-label" htmlFor="message-channel">
         Post in
       </label>
-      <select
+      <Select
         id="message-channel"
-        className="server-select"
         value={editor.channelId}
         required
         disabled={!!editor.editing}
@@ -52,7 +52,7 @@ export default function ReactionChannelFields({
             {channel.category ? `${channel.category} / ` : ''}# {channel.name}
           </option>
         ))}
-      </select>
+      </Select>
       {!matching.length && <p className="field-help">No matching channels.</p>}
       {editor.editing && (
         <p className="field-help">

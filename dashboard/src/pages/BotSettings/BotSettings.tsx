@@ -3,6 +3,8 @@ import ContentCard from '../../components/common/ContentCard/ContentCard';
 import Feedback from '../../components/common/Feedback/Feedback';
 import LoadState from '../../components/common/LoadState/LoadState';
 import SettingForm from '../../components/common/SettingForm/SettingForm';
+import Select from '../../components/common/Select/Select';
+import Button from '../../components/common/Button/Button';
 import { useBotSettings } from './hooks/useBotSettings';
 
 export default function BotSettings({ guild }: { guild: Guild }) {
@@ -52,8 +54,10 @@ export default function BotSettings({ guild }: { guild: Guild }) {
             }}
             help="Applies to message commands in this server, not slash commands."
           />
-          <label htmlFor="server-language">Scheduled post language</label>
-          <select
+          <label className="field-label" htmlFor="server-language">
+            Scheduled post language
+          </label>
+          <Select
             id="server-language"
             value={model.language}
             onChange={(event) =>
@@ -62,10 +66,10 @@ export default function BotSettings({ guild }: { guild: Guild }) {
           >
             <option value="en-US">English</option>
             <option value="fr">Français</option>
-          </select>
-          <button type="button" onClick={() => void model.save('language')}>
+          </Select>
+          <Button onClick={() => void model.save('language')}>
             Save language
-          </button>
+          </Button>
         </fieldset>
       )}
     </ContentCard>

@@ -1,4 +1,5 @@
 import type { Guild } from '../../lib/api';
+import Button from '../../components/common/Button/Button';
 import ServerList from './components/ServerList/ServerList';
 
 export default function Servers({
@@ -19,9 +20,7 @@ export default function Servers({
             permission.
           </p>
         </div>
-        <button className="secondary-button" onClick={onRefresh}>
-          Refresh
-        </button>
+        <Button onClick={onRefresh}>Refresh</Button>
       </div>
       <ServerList guilds={guilds} />
     </>

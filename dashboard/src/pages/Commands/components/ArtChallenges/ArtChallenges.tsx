@@ -1,6 +1,7 @@
 import ContentCard from '../../../../components/common/ContentCard/ContentCard';
 import Feedback from '../../../../components/common/Feedback/Feedback';
 import LoadState from '../../../../components/common/LoadState/LoadState';
+import Button from '../../../../components/common/Button/Button';
 import { useArtChallenges } from '../../hooks/useArtChallenges';
 import ChallengeRow from './ChallengeRow';
 import ArtHistory from './ArtHistory';
@@ -47,33 +48,28 @@ export default function ArtChallenges({ guildId }: { guildId: string }) {
         )}
         {pages > 1 && (
           <div className="art-challenge-actions" aria-label="Challenge pages">
-            <button
-              type="button"
+            <Button
+              variant="outline"
               disabled={currentPage === 0}
               onClick={() => setPage(currentPage - 1)}
             >
               Previous
-            </button>
+            </Button>
             <span>
               Page {currentPage + 1} of {pages}
             </span>
-            <button
-              type="button"
+            <Button
+              variant="outline"
               disabled={currentPage + 1 === pages}
               onClick={() => setPage(currentPage + 1)}
             >
               Next
-            </button>
+            </Button>
           </div>
         )}
-        <button
-          type="button"
-          className="secondary-button"
-          disabled={model.busy}
-          onClick={model.refresh}
-        >
+        <Button disabled={model.busy} onClick={model.refresh}>
           Refresh challenges
-        </button>
+        </Button>
       </ContentCard>
       <ContentCard className="feature-card">
         <ArtHistory

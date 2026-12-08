@@ -1,3 +1,5 @@
+import Button from '../Button/Button';
+
 export default function LoadState({
   error,
   label,
@@ -8,9 +10,7 @@ export default function LoadState({
   onRetry: () => void;
 }) {
   return error ? (
-    <button className="secondary-button" onClick={onRetry}>
-      Try again
-    </button>
+    <Button onClick={onRetry}>Try again</Button>
   ) : (
     <p role="status">{label}</p>
   );

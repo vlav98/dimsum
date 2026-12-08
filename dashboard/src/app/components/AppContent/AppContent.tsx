@@ -1,5 +1,6 @@
 import type { Guild } from '../../../lib/api';
 import ContentCard from '../../../components/common/ContentCard/ContentCard';
+import Button from '../../../components/common/Button/Button';
 import type { DashboardData, User } from '../../../types/dashboard';
 import Overview from '../../../pages/Overview/Overview';
 import Servers from '../../../pages/Servers/Servers';
@@ -26,9 +27,7 @@ export default function AppContent({
     return (
       <ContentCard>
         <h1>Dashboard unavailable</h1>
-        <button className="secondary-button" onClick={onRefresh}>
-          Try again
-        </button>
+        <Button onClick={onRefresh}>Try again</Button>
       </ContentCard>
     );
   if (route === '#/' || route === '#')

@@ -1,6 +1,7 @@
 import { ArrowRight } from 'iconoir-react';
 import type { Guild } from '../../../../lib/api';
 import ContentCard from '../../../../components/common/ContentCard/ContentCard';
+import Button from '../../../../components/common/Button/Button';
 import './ServerList.css';
 
 export default function ServerList({ guilds }: { guilds: Guild[] }) {
@@ -67,14 +68,15 @@ export default function ServerList({ guilds }: { guilds: Guild[] }) {
                     {content}
                   </a>
                 ) : (
-                  <button
+                  <Button
+                    variant="unstyled"
                     className="server-tile"
                     type="button"
                     disabled
                     aria-label={`${entry.name}: bot not added`}
                   >
                     {content}
-                  </button>
+                  </Button>
                 )}
               </li>
             );

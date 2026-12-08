@@ -1,4 +1,5 @@
 import type { Details } from '../../types';
+import Button from '../../../../components/common/Button/Button';
 import type { ReactionRoleEditor } from '../../hooks/useReactionRoleEditor';
 import MappingRow from '../MappingRow/MappingRow';
 
@@ -14,13 +15,9 @@ export default function MappingsEditor({
       <div className="mapping-heading">
         <span className="field-label">Emoji and role pairs (up to 10)</span>
         {editor.mappings.length < 10 && (
-          <button
-            className="text-button"
-            type="button"
-            onClick={editor.addMapping}
-          >
+          <Button variant="text" onClick={editor.addMapping}>
             Add pair
-          </button>
+          </Button>
         )}
       </div>
       {editor.mappings.map((mapping, index) => (

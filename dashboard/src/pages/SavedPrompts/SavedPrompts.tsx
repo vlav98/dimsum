@@ -2,6 +2,8 @@ import { kindLabels, type Guild } from '../../lib/api';
 import ContentCard from '../../components/common/ContentCard/ContentCard';
 import Feedback from '../../components/common/Feedback/Feedback';
 import TabList from '../../components/common/TabList/TabList';
+import Select from '../../components/common/Select/Select';
+import Button from '../../components/common/Button/Button';
 import SavedPromptList from './components/SavedPromptList/SavedPromptList';
 import { useSavedPrompts } from './hooks/useSavedPrompts';
 
@@ -41,9 +43,8 @@ export default function SavedPrompts({ guild }: { guild?: Guild }) {
       <label className="field-label" htmlFor="prompt-kind">
         Prompt type
       </label>
-      <select
+      <Select
         id="prompt-kind"
-        className="server-select"
         value={model.kind}
         onChange={(event) => model.setKind(event.target.value)}
       >
@@ -53,11 +54,11 @@ export default function SavedPrompts({ guild }: { guild?: Guild }) {
             {label}
           </option>
         ))}
-      </select>
+      </Select>
       <Feedback error={model.error} />
-      <button className="text-button" onClick={model.refresh}>
+      <Button variant="text" onClick={model.refresh}>
         Refresh prompts
-      </button>
+      </Button>
       {model.loading ? (
         <p role="status">Loading saved prompts…</p>
       ) : model.error && model.prompts.length === 0 ? null : (

@@ -13,7 +13,8 @@
 }
 
 .primary-button,
-.secondary-button {
+.secondary-button,
+.outline-button {
   display: inline-flex;
   min-height: 42px;
   align-items: center;
@@ -44,6 +45,14 @@
 .secondary-button:hover:not(:disabled) {
   background: var(--lemon-chiffon);
 }
+.outline-button {
+  border-color: var(--control-border);
+  background: transparent;
+  color: var(--text);
+}
+.outline-button:hover:not(:disabled) {
+  background: var(--mint);
+}
 .text-button {
   padding: 8px;
   border: 0;
@@ -60,8 +69,7 @@
 .danger-button:hover:not(:disabled) {
   color: var(--danger);
 }
-.text-input,
-.server-select {
+.text-input {
   width: 100%;
   min-width: 0;
   min-height: 42px;
@@ -71,8 +79,7 @@
   background: var(--surface);
   color: var(--text);
 }
-.text-input:focus,
-.server-select:focus {
+.text-input:focus {
   border-color: var(--accent);
 }
 .inline-form {

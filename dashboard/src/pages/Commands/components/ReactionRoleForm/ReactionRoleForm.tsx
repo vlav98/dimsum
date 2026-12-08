@@ -1,4 +1,5 @@
 import type { Details } from '../../types';
+import Button from '../../../../components/common/Button/Button';
 import type { ReactionRoleEditor } from '../../hooks/useReactionRoleEditor';
 import ReactionChannelFields from '../ReactionChannelFields/ReactionChannelFields';
 import MappingsEditor from '../MappingsEditor/MappingsEditor';
@@ -30,21 +31,17 @@ export default function ReactionRoleForm({
           such as :heart: or :server_emoji_name:.
         </p>
         <MappingsEditor details={details} editor={editor} />
-        <button className="primary-button form-submit">
+        <Button variant="primary" type="submit" className="form-submit">
           {editor.busy
             ? 'Saving…'
             : editor.editing
               ? 'Save changes'
               : 'Publish message'}
-        </button>
+        </Button>
         {editor.editing && (
-          <button
-            className="text-button"
-            type="button"
-            onClick={editor.clearEditor}
-          >
+          <Button variant="text" onClick={editor.clearEditor}>
             Cancel editing
-          </button>
+          </Button>
         )}
       </fieldset>
     </form>

@@ -1,4 +1,5 @@
 import { kindLabels, type SavedPrompt } from '../../../../lib/api';
+import Button from '../../../../components/common/Button/Button';
 import './SavedPromptList.css';
 
 export default function SavedPromptList({
@@ -24,14 +25,14 @@ export default function SavedPromptList({
             </span>
           </div>
           <pre>{prompt.content}</pre>
-          <button
-            className="text-button danger-button"
+          <Button
+            variant="danger"
             disabled={!!deleting}
             aria-label={`Delete saved prompt by ${prompt.displayName}`}
             onClick={() => onDelete(prompt)}
           >
             {deleting === prompt.id ? 'Deleting…' : 'Delete'}
-          </button>
+          </Button>
         </li>
       ))}
     </ul>

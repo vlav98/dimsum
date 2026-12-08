@@ -1,6 +1,7 @@
 import type { User } from '../../../types/dashboard';
 import type { Guild } from '../../../lib/api';
 import ServerSwitcher from '../ServerSwitcher/ServerSwitcher';
+import Button from '../../../components/common/Button/Button';
 import './AppHeader.css';
 
 export default function AppHeader({
@@ -36,9 +37,9 @@ export default function AppHeader({
             </span>
           )}
           <span className="account-name">{user.displayName}</span>
-          <button className="text-button" onClick={onLogout}>
+          <Button variant="text" onClick={onLogout}>
             Sign out
-          </button>
+          </Button>
         </div>
       </div>
     </header>

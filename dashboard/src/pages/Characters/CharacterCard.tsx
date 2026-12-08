@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { SavedPrompt } from '../../lib/api';
+import Button from '../../components/common/Button/Button';
 
 function colorsFromSheet(
   content: string,
@@ -74,22 +75,18 @@ export default function CharacterCard({
         onChange={(event) => setNotes(event.target.value)}
       />
       <div className="inline-form">
-        <button
+        <Button
           disabled={busy || notes === (character.notes ?? '')}
           onClick={() => void onSave(notes)}
         >
           Save notes
-        </button>
-        <button disabled={busy} onClick={() => void copy()}>
+        </Button>
+        <Button variant="outline" disabled={busy} onClick={() => void copy()}>
           Copy sheet
-        </button>
-        <button
-          className="text-button danger-button"
-          disabled={busy}
-          onClick={onDelete}
-        >
+        </Button>
+        <Button variant="danger" disabled={busy} onClick={onDelete}>
           Delete
-        </button>
+        </Button>
       </div>
       <span role="status">{copyMessage}</span>
     </article>

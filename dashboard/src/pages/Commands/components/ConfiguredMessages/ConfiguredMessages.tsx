@@ -1,4 +1,5 @@
 import type { RoleMessage } from '../../types';
+import Button from '../../../../components/common/Button/Button';
 import type { ReactionRoleEditor } from '../../hooks/useReactionRoleEditor';
 
 export default function ConfiguredMessages({
@@ -28,20 +29,20 @@ export default function ConfiguredMessages({
                 <p className="message-preview">{message.content}</p>
               </div>
               <div className="message-actions">
-                <button
-                  className="text-button"
+                <Button
+                  variant="text"
                   disabled={editor.busy}
                   onClick={() => editor.editMessage(message)}
                 >
                   Edit
-                </button>
-                <button
-                  className="text-button danger-button"
+                </Button>
+                <Button
+                  variant="danger"
                   disabled={editor.busy}
                   onClick={() => void editor.deleteMessage(message.messageId)}
                 >
                   Delete
-                </button>
+                </Button>
               </div>
             </li>
           ))}

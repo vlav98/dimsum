@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import Button from '../../../../components/common/Button/Button';
 import './EmojiInput.css';
 
 export type Emoji = {
@@ -66,7 +67,8 @@ export default function EmojiInput({
               {matching
                 .filter((emoji) => emoji.source === source)
                 .map((emoji) => (
-                  <button
+                  <Button
+                    variant="unstyled"
                     type="button"
                     className="emoji-choice"
                     key={emoji.value}
@@ -79,7 +81,7 @@ export default function EmojiInput({
                     ) : (
                       emoji.value
                     )}
-                  </button>
+                  </Button>
                 ))}
             </div>
           </div>

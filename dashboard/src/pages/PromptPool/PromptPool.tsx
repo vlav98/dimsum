@@ -2,6 +2,8 @@ import type { Guild } from '../../lib/api';
 import ContentCard from '../../components/common/ContentCard/ContentCard';
 import Feedback from '../../components/common/Feedback/Feedback';
 import LoadState from '../../components/common/LoadState/LoadState';
+import Select from '../../components/common/Select/Select';
+import Button from '../../components/common/Button/Button';
 import PoolEntryForm from './PoolEntryForm';
 import PoolEntryRow from './PoolEntryRow';
 import { usePromptPool } from './usePromptPool';
@@ -25,12 +27,15 @@ export default function PromptPool({ guild }: { guild: Guild }) {
       {model.loading ? (
         <LoadState label="Loading prompt pool…" onRetry={model.refresh} />
       ) : !model.loaded ? (
-        <button onClick={model.refresh}>Retry</button>
+        <Button onClick={model.refresh}>Retry</Button>
       ) : (
         <>
-          <label htmlFor="pool-mode">Generator pool</label>
-          <select
+          <label className="field-label" htmlFor="pool-mode">
+            Generator pool
+          </label>
+          <Select
             id="pool-mode"
+            wrapperClassName="pool-mode"
             disabled={model.busy}
             value={model.mode}
             onChange={(event) =>
@@ -43,7 +48,7 @@ export default function PromptPool({ guild }: { guild: Guild }) {
           >
             <option value="builtin_custom">Built-in + custom</option>
             <option value="custom_only">Custom only (with fallback)</option>
-          </select>
+          </Select>
           <h3>Add an entry</h3>
           <PoolEntryForm
             busy={model.busy}

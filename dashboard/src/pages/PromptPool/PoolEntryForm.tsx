@@ -1,4 +1,6 @@
 import { useState, type FormEvent } from 'react';
+import Select from '../../components/common/Select/Select';
+import Button from '../../components/common/Button/Button';
 import {
   poolKinds,
   poolLabels,
@@ -30,7 +32,7 @@ export default function PoolEntryForm({
   return (
     <form className="pool-form" onSubmit={(event) => void submit(event)}>
       <label htmlFor={`pool-kind-${id}`}>Category</label>
-      <select
+      <Select
         id={`pool-kind-${id}`}
         value={kind}
         disabled={busy}
@@ -46,7 +48,7 @@ export default function PoolEntryForm({
             {poolLabels[item]}
           </option>
         ))}
-      </select>
+      </Select>
       <label htmlFor={`pool-content-${id}`}>
         Entry text (max {limit} characters)
       </label>
@@ -81,13 +83,13 @@ export default function PoolEntryForm({
         Enabled
       </label>
       <div className="inline-form">
-        <button disabled={busy || !content.trim()}>
+        <Button type="submit" disabled={busy || !content.trim()}>
           {entry ? 'Save entry' : 'Add entry'}
-        </button>
+        </Button>
         {onCancel && (
-          <button type="button" disabled={busy} onClick={onCancel}>
+          <Button variant="outline" disabled={busy} onClick={onCancel}>
             Cancel
-          </button>
+          </Button>
         )}
       </div>
     </form>

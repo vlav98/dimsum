@@ -1,0 +1,23 @@
+.select-control {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+.select-control-input {
+  padding-right: 36px;
+  appearance: none;
+}
+.select-control-input:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+.select-control-arrow {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  pointer-events: none;
+}
