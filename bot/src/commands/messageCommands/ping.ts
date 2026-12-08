@@ -1,5 +1,5 @@
 import { ChannelType } from "discord.js";
-import { MessageCommand } from "interfaces/MessageCommand";
+import type { MessageCommand } from "../../interfaces/MessageCommand";
 
 export const ping: MessageCommand = {
   data: {

@@ -5,15 +5,11 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import { Command } from "../../../../interfaces/Command";
+import { pick } from "../../../../generators/random";
 import { savePromptButton } from "../../../../components/common/promptButtons/promptButtons";
 
 function fluff(character1: string, character2: string): string {
-  // Get random prompt
-  const R1 = Math.floor(Math.random() * prompts.length);
-  const str = prompts[R1];
-
-  // Replace {A} & {B} in prompt with OTP names
-  return str.replace(/{A}/g, character1).replace(/{B}/g, character2);
+  return pick(prompts).replace(/{A}/g, character1).replace(/{B}/g, character2);
 }
 
 export const twoCharPrompt: Command = {

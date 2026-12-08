@@ -8,27 +8,8 @@ import { EmbedBuilder } from "@discordjs/builders";
 import { ChatInputCommandInteraction, SlashCommandBuilder } from "discord.js";
 import { Command } from "../../../../interfaces/Command";
 import { getRandomAdditionalTags } from "../../../../generators/fanfic/tags";
+import { pick } from "../../../../generators/random";
 import { savePromptButton } from "../../../../components/common/promptButtons/promptButtons";
-
-function getSetting() {
-  var settingIndex = Math.floor(Math.random() * setting.length);
-  return setting[settingIndex];
-}
-
-function getGenre() {
-  var genreIndex = Math.floor(Math.random() * genre.length);
-  return genre[genreIndex];
-}
-
-function getTrope() {
-  var tropeIndex = Math.floor(Math.random() * trope.length);
-  return trope[tropeIndex];
-}
-
-function getPrompt() {
-  var promptIndex = Math.floor(Math.random() * phrases.length);
-  return phrases[promptIndex];
-}
 
 async function runPromptGenerator(
   interaction: ChatInputCommandInteraction,
@@ -39,9 +20,12 @@ async function runPromptGenerator(
     await interaction.deferReply();
 
     const shipName = interaction.options.getString("shipname");
-    const genre = getGenre();
-    const trope = getTrope();
-    const additionalTags = getRandomAdditionalTags([genre, trope]);
+    const selectedGenre = pick(genre);
+    const selectedTrope = pick(trope);
+    const additionalTags = getRandomAdditionalTags([
+      selectedGenre,
+      selectedTrope,
+    ]);
     const promptEmbed = new EmbedBuilder();
 
     promptEmbed.setTitle(
@@ -51,15 +35,15 @@ async function runPromptGenerator(
     promptEmbed.addFields(
       {
         name: "Setting",
-        value: getSetting(),
+        value: pick(setting),
       },
       {
         name: "Genre",
-        value: genre,
+        value: selectedGenre,
       },
       {
         name: "Trope",
-        value: trope,
+        value: selectedTrope,
       },
       {
         name: "Additional tags (AO3-style)",
@@ -67,7 +51,7 @@ async function runPromptGenerator(
       },
       {
         name: "Prompt",
-        value: getPrompt(),
+        value: pick(phrases),
       },
     );
     promptEmbed.setFooter({
