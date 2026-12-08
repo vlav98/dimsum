@@ -1,8 +1,8 @@
 import { SlashCommandBuilder } from "discord.js";
 import { generatedCommand } from "../../../generatedCommand";
 import { moods, tropes, universes } from "../../../../config/generatorOptions";
-import { generatePrompt } from "../../../../generators/writing";
 import { resolveLocale } from "../../../../i18n";
+import { generateGuildPrompt } from "../../../../generators/promptPools";
 
 export const prompt = generatedCommand(
   new SlashCommandBuilder()
@@ -27,13 +27,16 @@ export const prompt = generatedCommand(
         .addChoices(...tropes.map((value) => ({ name: value, value }))),
     ),
   "prompt",
-  (interaction) =>
-    generatePrompt(
-      {
-        universe: interaction.options.getString("universe"),
-        mood: interaction.options.getString("mood"),
-        trope: interaction.options.getString("trope"),
-      },
+  async (interaction) => {
+    const filters = {
+      universe: interaction.options.getString("universe"),
+      mood: interaction.options.getString("mood"),
+      trope: interaction.options.getString("trope"),
+    };
+    return generateGuildPrompt(
+      interaction.guildId,
+      filters,
       resolveLocale(interaction.locale),
-    ),
+    );
+  },
 );

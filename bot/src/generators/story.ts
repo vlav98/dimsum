@@ -10,12 +10,14 @@ import type { SupportedLocale } from "../i18n";
 import { frenchStory } from "../data/generators/fr/story";
 import { translate } from "../i18n/messages";
 
+export type StoryFilters = {
+  universe?: string | null;
+  mood?: string | null;
+  trope?: string | null;
+};
+
 export function generatePrompt(
-  filters: {
-    universe?: string | null;
-    mood?: string | null;
-    trope?: string | null;
-  } = {},
+  filters: StoryFilters = {},
   locale: SupportedLocale = "en-US",
 ) {
   const universe = choose(universes, filters.universe);

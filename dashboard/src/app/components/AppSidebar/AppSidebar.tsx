@@ -50,6 +50,13 @@ export default function AppSidebar({
           <Book className="nav-icon" aria-hidden="true" focusable="false" />
           My saved prompts
         </a>
+        <a
+          href="#/characters"
+          aria-current={route === '#/characters' ? 'page' : undefined}
+        >
+          <Book className="nav-icon" aria-hidden="true" focusable="false" />
+          My characters
+        </a>
       </nav>
       {guild?.botPresent && serverPage && (
         <ServerNavigation guild={guild} page={serverPage} />

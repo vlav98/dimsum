@@ -8,7 +8,9 @@ import { translate } from "../i18n/messages";
 export function generatedCommand(
   data: Command["data"],
   kind: SavedPromptKind,
-  generate: (interaction: ChatInputCommandInteraction) => EmbedBuilder,
+  generate: (
+    interaction: ChatInputCommandInteraction,
+  ) => EmbedBuilder | Promise<EmbedBuilder>,
 ): Command {
   return {
     data,
@@ -17,7 +19,7 @@ export function generatedCommand(
       await interaction.deferReply();
       try {
         await interaction.editReply({
-          embeds: [generate(interaction)],
+          embeds: [await generate(interaction)],
           components: [savePromptButton(kind, locale)],
           allowedMentions: { parse: [] },
         });

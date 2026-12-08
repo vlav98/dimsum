@@ -250,6 +250,8 @@ test("blind briefs create a public submission thread while keeping the author's 
 });
 
 test("blind brief failures do not expose secrets or silently claim publication", async (t) => {
+  const cleanup = await setupTestDatabase();
+  t.after(cleanup);
   t.mock.method(console, "error", () => {});
   for (const failure of ["post", "thread", "instructions"]) {
     const thread = threadMock();

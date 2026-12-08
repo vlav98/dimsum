@@ -26,6 +26,12 @@ export default function ServerNavigation({
             >
               Commands
             </a>
+            <a
+              href={`#/servers/${guild.id}/prompt-pool`}
+              aria-current={page === 'prompt-pool' ? 'page' : undefined}
+            >
+              Custom prompt pools
+            </a>
           </>
         )}
         <a

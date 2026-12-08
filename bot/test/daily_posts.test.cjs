@@ -9,6 +9,10 @@ const {
   createDailyPostRunner,
 } = require("../src/features/community/dailyPosts");
 const storage = require("../src/storage");
+const {
+  createCustomPrompt,
+  setPromptPoolMode,
+} = require("../src/storage/promptPools");
 const { setupTestDatabase } = require("./testDatabase.cjs");
 
 test("daily posts respect schedules and persist the last posted day", async () => {
@@ -111,19 +115,32 @@ test("daily posts respect schedules and persist the last posted day", async () =
       sent[3].components[0].toJSON().components[0].label,
       "Enregistrer l'idée",
     );
+    await setPromptPoolMode("guild", "custom_only");
+    await createCustomPrompt("guild", {
+      kind: "idea",
+      content: "Une idée personnalisée.",
+      enabled: true,
+    });
+    await run(new Date("2026-12-01T13:00:00Z"));
+    assert.equal(sent.length, 4);
+    await run(new Date("2026-12-02T09:00:00Z"));
+    assert.equal(
+      sent[4].embeds[0].toJSON().description,
+      "Une idée personnalisée.",
+    );
     await storage.setDailyPostSettings("guild", {
       enabled: true,
       channelId: "channel",
       time: "09:00",
       kind: "challenge",
     });
-    await run(new Date("2026-12-02T12:00:00Z"));
-    assert.equal(sent.length, 5);
-    assert.match(sent[4].embeds[0].toJSON().title, /Défi d'écriture du jour/);
+    await run(new Date("2026-12-03T12:00:00Z"));
+    assert.equal(sent.length, 6);
+    assert.match(sent[5].embeds[0].toJSON().title, /Défi d'écriture du jour/);
     const { writingChallenge } = require("../src/generators/writing");
     assert.equal(
-      sent[4].embeds[0].toJSON().description,
-      writingChallenge(new Date("2026-12-02T12:00:00Z"), "fr"),
+      sent[5].embeds[0].toJSON().description,
+      writingChallenge(new Date("2026-12-03T12:00:00Z"), "fr"),
     );
     await storage.setDailyPostSettings("guild", {
       enabled: false,
@@ -131,8 +148,8 @@ test("daily posts respect schedules and persist the last posted day", async () =
       time: "09:00",
       kind: "prompt",
     });
-    await run(new Date("2026-12-03T12:00:00Z"));
-    assert.equal(sent.length, 5);
+    await run(new Date("2026-12-04T12:00:00Z"));
+    assert.equal(sent.length, 6);
   } finally {
     await cleanup();
   }

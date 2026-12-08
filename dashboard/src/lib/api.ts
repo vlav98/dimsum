@@ -45,6 +45,7 @@ export type SavedPrompt = {
   kind: PromptKind;
   content: string;
   createdAt: string;
+  notes?: string;
 };
 
 async function checkResponse(response: Response): Promise<Response> {

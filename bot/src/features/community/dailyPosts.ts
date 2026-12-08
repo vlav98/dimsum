@@ -1,6 +1,7 @@
 import { Client, EmbedBuilder } from "discord.js";
 import { writingChannel } from "./channels";
-import { generatePrompt, writingChallenge } from "../../generators/writing";
+import { writingChallenge } from "../../generators/writing";
+import { generateGuildPrompt } from "../../generators/promptPools";
 import { savePromptButton } from "../../components/common/promptButtons/promptButtons";
 import { translate } from "../../i18n/messages";
 import {
@@ -37,7 +38,7 @@ export function createDailyPostRunner(client: Client) {
               ? new EmbedBuilder()
                   .setTitle(translate(locale, "dailyChallengeTitle", { date }))
                   .setDescription(writingChallenge(now, locale))
-              : generatePrompt({}, locale).setTitle(
+              : (await generateGuildPrompt(guildId, {}, locale)).setTitle(
                   translate(locale, "dailyPromptTitle", { date }),
                 );
           await channel.send({

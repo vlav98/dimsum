@@ -8,6 +8,7 @@ import {
 } from "discord.js";
 import type { Command } from "../../../../interfaces/Command";
 import { generateBlindBrief } from "../../../../generators/creativeActivities";
+import { generateGuildPrompt } from "../../../../generators/promptPools";
 import { resolveLocale } from "../../../../i18n";
 import { translate } from "../../../../i18n/messages";
 import { blindBriefControls } from "../../../../components/common/blindBriefControls/blindBriefControls";
@@ -67,7 +68,12 @@ export const blindBrief: Command = {
     let post: Message | undefined;
     try {
       post = await channel.send({
-        embeds: [generateBlindBrief(locale)],
+        embeds: [
+          generateBlindBrief(
+            locale,
+            await generateGuildPrompt(interaction.guildId, {}, locale),
+          ),
+        ],
         allowedMentions: { parse: [] },
       });
       const thread = await post.startThread({

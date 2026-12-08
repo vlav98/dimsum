@@ -37,7 +37,7 @@ export function initializeDatabase(): Promise<void> {
       const { rows } = await client.query<{ version: number }>(
         "SELECT version FROM schema_migrations",
       );
-      if (rows.some(({ version }) => ![1, 2, 3, 4].includes(version)))
+      if (rows.some(({ version }) => ![1, 2, 3, 4, 5].includes(version)))
         throw new Error(
           "The database schema is newer than this application supports.",
         );
@@ -89,6 +89,25 @@ export function initializeDatabase(): Promise<void> {
           );
         `);
         await client.query("INSERT INTO schema_migrations(version) VALUES (4)");
+      }
+      if (!rows.some(({ version }) => version === 5)) {
+        await client.query(`
+          CREATE TABLE guild_prompt_pool_settings (
+            guild_id text PRIMARY KEY,
+            mode text NOT NULL CHECK (mode IN ('builtin_custom', 'custom_only'))
+          );
+          CREATE TABLE guild_custom_prompts (
+            id text PRIMARY KEY,
+            guild_id text NOT NULL,
+            kind text NOT NULL CHECK (kind IN ('tag', 'twist', 'idea', 'personality')),
+            content text NOT NULL CHECK (char_length(content) BETWEEN 1 AND 1000),
+            enabled boolean NOT NULL DEFAULT true,
+            created_at timestamptz NOT NULL DEFAULT now()
+          );
+          CREATE INDEX guild_custom_prompts_lookup_idx
+            ON guild_custom_prompts (guild_id, kind, enabled);
+        `);
+        await client.query("INSERT INTO schema_migrations(version) VALUES (5)");
       }
       await client.query("COMMIT");
     } catch (error) {

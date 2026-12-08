@@ -63,6 +63,7 @@ export interface SavedPrompt {
   kind: SavedPromptKind;
   content: string;
   createdAt: string;
+  notes?: string;
 }
 
 export interface AdoptionOffer {
@@ -199,6 +200,19 @@ export async function getSavedPromptForUser(
   return result.rows[0]?.data ?? null;
 }
 
+export async function updateSavedOCNotes(
+  userId: string,
+  promptId: string,
+  notes: string,
+): Promise<SavedPrompt | null> {
+  const result = await database().query<{ data: SavedPrompt }>(
+    `UPDATE saved_prompts SET data = jsonb_set(data, '{notes}', to_jsonb($3::text))
+     WHERE user_id = $1 AND id = $2 AND kind = 'oc' RETURNING data`,
+    [userId, promptId, notes],
+  );
+  return result.rows[0]?.data ?? null;
+}
+
 export async function deleteSavedPromptForUser(
   userId: string,
   promptId: string,
@@ -225,7 +239,7 @@ export async function listSavedPromptsForGuild(
   guildId: string,
 ): Promise<SavedPrompt[]> {
   const result = await database().query<{ data: SavedPrompt }>(
-    "SELECT data FROM saved_prompts WHERE guild_id = $1 ORDER BY created_at DESC, id",
+    "SELECT data - 'notes' AS data FROM saved_prompts WHERE guild_id = $1 ORDER BY created_at DESC, id",
     [guildId],
   );
   return result.rows.map(({ data }) => data);

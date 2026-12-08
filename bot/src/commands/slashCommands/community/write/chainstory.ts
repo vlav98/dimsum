@@ -10,7 +10,7 @@ import {
 } from "discord.js";
 import type { Command } from "../../../../interfaces/Command";
 import { choose } from "../../../../generators/random";
-import { generatePrompt } from "../../../../generators/story";
+import { generateGuildPrompt } from "../../../../generators/promptPools";
 import { resolveLocale } from "../../../../i18n";
 import { translate } from "../../../../i18n/messages";
 import {
@@ -113,7 +113,7 @@ export const chainStory: Command = {
       const starter = interaction.options.getString("starter")?.trim();
       const embed = starter
         ? new EmbedBuilder().setDescription(starter)
-        : generatePrompt({}, locale);
+        : await generateGuildPrompt(interaction.guildId, {}, locale);
       post = await channel.send({
         content: translate(locale, "chainStoryPreparing"),
         embeds: [embed.setTitle(translate(locale, "chainStoryTitle"))],

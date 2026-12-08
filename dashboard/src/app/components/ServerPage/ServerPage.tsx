@@ -3,6 +3,7 @@ import type { DashboardData } from '../../../types/dashboard';
 import BotSettings from '../../../pages/BotSettings/BotSettings';
 import Commands from '../../../pages/Commands/Commands';
 import SavedPrompts from '../../../pages/SavedPrompts/SavedPrompts';
+import PromptPool from '../../../pages/PromptPool/PromptPool';
 
 export default function ServerPage({
   guild,
@@ -30,6 +31,8 @@ export default function ServerPage({
           guild={guild}
           commands={commands}
         />
+      ) : page === 'prompt-pool' ? (
+        <PromptPool key={`${guild.id}-prompt-pool`} guild={guild} />
       ) : (
         <BotSettings key={`${guild.id}-settings`} guild={guild} />
       )}

@@ -379,6 +379,164 @@ test("dashboard lists all user servers and scopes settings, emoji editing, and p
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       });
+    const poolRoute = "/api/guilds/guild-1/prompt-pool";
+    assert.equal((await request(`${baseUrl}${poolRoute}`)).status, 401);
+    assert.equal(
+      (
+        await request(
+          `${baseUrl}/api/guilds/guild-2/prompt-pool`,
+          cookieOptions,
+        )
+      ).status,
+      403,
+    );
+    assert.equal(
+      (
+        await request(
+          `${baseUrl}/api/guilds/guild-3/prompt-pool`,
+          cookieOptions,
+        )
+      ).status,
+      404,
+    );
+    assert.deepEqual(
+      await (await request(`${baseUrl}${poolRoute}`, cookieOptions)).json(),
+      {
+        mode: "builtin_custom",
+        entries: [],
+      },
+    );
+    assert.equal(
+      (await change(`${poolRoute}/mode`, "PUT", { mode: "bad" })).status,
+      400,
+    );
+    assert.equal(
+      (await change(`${poolRoute}/mode`, "PUT", { mode: "custom_only" }))
+        .status,
+      200,
+    );
+    assert.equal(
+      (
+        await change(`${poolRoute}/entries`, "POST", {
+          kind: "tag",
+          content: "x\nbad",
+          enabled: true,
+        })
+      ).status,
+      400,
+    );
+    assert.equal(
+      (
+        await change(`${poolRoute}/entries`, "POST", {
+          kind: "idea",
+          content: "\u0000",
+          enabled: true,
+        })
+      ).status,
+      400,
+    );
+    const createdResponse = await change(`${poolRoute}/entries`, "POST", {
+      kind: "tag",
+      content: "  moonlight  ",
+      enabled: true,
+    });
+    assert.equal(createdResponse.status, 201);
+    const created = await createdResponse.json();
+    assert.equal(created.content, "moonlight");
+    const entryRoute = `${poolRoute}/entries/${created.id}`;
+    assert.equal(
+      (
+        await change(
+          `/api/guilds/guild-2/prompt-pool/entries/${created.id}`,
+          "DELETE",
+        )
+      ).status,
+      403,
+    );
+    const updated = await (
+      await change(entryRoute, "PUT", {
+        kind: "twist",
+        content: "A new twist",
+        enabled: false,
+      })
+    ).json();
+    assert.equal(updated.enabled, false);
+    assert.equal(updated.kind, "twist");
+    assert.deepEqual(
+      await (await request(`${baseUrl}${poolRoute}`, cookieOptions)).json(),
+      {
+        mode: "custom_only",
+        entries: [updated],
+      },
+    );
+    assert.equal((await change(entryRoute, "DELETE")).status, 204);
+    assert.equal((await change(entryRoute, "DELETE")).status, 404);
+    await savePrompt({
+      id: "user-1:character",
+      sourceMessageId: "character",
+      userId: "user-1",
+      username: "test-user",
+      displayName: "Test User",
+      guildId: "guild-1",
+      guildName: "Managed server",
+      kind: "oc",
+      content: "Name: Ada",
+      createdAt: "2026-01-01T00:00:00.000Z",
+    });
+    const notesRoute = "/api/me/characters/user-1%3Acharacter/notes";
+    assert.equal(
+      (await request(`${baseUrl}${notesRoute}`, { method: "PUT" })).status,
+      401,
+    );
+    assert.equal((await change(notesRoute, "PUT", { notes: 1 })).status, 400);
+    assert.equal(
+      (await change(notesRoute, "PUT", { notes: "x".repeat(4001) })).status,
+      400,
+    );
+    assert.equal(
+      (
+        await change(
+          "/api/me/characters/other-user%3Aserver-save/notes",
+          "PUT",
+          {
+            notes: "Not mine",
+          },
+        )
+      ).status,
+      404,
+    );
+    assert.equal(
+      (
+        await change("/api/me/characters/user-1%3Amessage-1/notes", "PUT", {
+          notes: "Not an OC",
+        })
+      ).status,
+      404,
+    );
+    assert.equal(
+      (await (await change(notesRoute, "PUT", { notes: "Inventor" })).json())
+        .notes,
+      "Inventor",
+    );
+    assert.equal(
+      (await listSavedPromptsForUser("user-1", "oc"))[0].notes,
+      "Inventor",
+    );
+    const guildCharacters = await (
+      await request(
+        `${baseUrl}/api/guilds/guild-1/saved-prompts`,
+        cookieOptions,
+      )
+    ).json();
+    assert.equal(
+      guildCharacters.find((entry) => entry.id === "user-1:character").notes,
+      undefined,
+    );
+    assert.equal(
+      (await change("/api/me/saved-prompts/user-1%3Acharacter", "DELETE"))
+        .status,
+      204,
+    );
     const languageRoute = "/api/guilds/guild-1/settings/language";
     assert.deepEqual(
       await (await request(`${baseUrl}${languageRoute}`, cookieOptions)).json(),

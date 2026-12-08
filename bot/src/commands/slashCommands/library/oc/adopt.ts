@@ -8,6 +8,8 @@ import {
 import { Command } from "../../../../interfaces/Command";
 import { adoptionButton } from "../../../../features/adoptions/adoptions";
 import { generateOC } from "../../../../generators/writing";
+import { choosePoolValues } from "../../../../generators/promptPools";
+import { personalities } from "../../../../data/generators/character";
 import { nameStyles } from "../../../../config/generatorOptions";
 import { promptText } from "../../../../features/savedPrompts/savedPrompts";
 import { savedOCName } from "../../../../features/savedPrompts/oc";
@@ -60,7 +62,17 @@ export const adopt: Command = {
         ? new EmbedBuilder()
             .setTitle(translate(locale, "adoptionTitle"))
             .setDescription(savedOC.content)
-        : generateOC(interaction.options.getString("style"));
+        : generateOC(
+            interaction.options.getString("style"),
+            undefined,
+            {},
+            await choosePoolValues(
+              interaction.guildId,
+              "personality",
+              personalities,
+              2,
+            ),
+          );
       embed.setTitle(translate(locale, "adoptionTitle")).setFooter({
         text: translate(
           locale,
@@ -79,6 +91,7 @@ export const adopt: Command = {
       await interaction.editReply({
         embeds: [embed],
         components: [adoptionButton(message.id, false, locale)],
+        allowedMentions: { parse: [] },
       });
     } catch (error) {
       console.error("Could not create an OC adoption offer:", error);

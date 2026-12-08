@@ -4,6 +4,7 @@ import type { DashboardData, User } from '../../../types/dashboard';
 import Overview from '../../../pages/Overview/Overview';
 import Servers from '../../../pages/Servers/Servers';
 import SavedPrompts from '../../../pages/SavedPrompts/SavedPrompts';
+import Characters from '../../../pages/Characters/Characters';
 import ServerPage from '../ServerPage/ServerPage';
 
 export default function AppContent({
@@ -40,6 +41,7 @@ export default function AppContent({
       />
     );
   if (route === '#/saved') return <SavedPrompts key="personal" />;
+  if (route === '#/characters') return <Characters />;
   if (guild?.botPresent && serverPage)
     return (
       <ServerPage

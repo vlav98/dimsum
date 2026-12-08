@@ -13,7 +13,7 @@ export default function App() {
   const { user, dashboard, loading, error, logout, refresh } = useDashboard();
   const route = useHashRoute();
   const serverRoute = route.match(
-    /^#\/servers\/([^/]+)\/(settings|commands|saved)$/,
+    /^#\/servers\/([^/]+)\/(settings|commands|saved|prompt-pool)$/,
   );
   const guild = dashboard?.guilds.find(
     (entry) => entry.id === serverRoute?.[1],

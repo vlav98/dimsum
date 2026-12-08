@@ -1,0 +1,72 @@
+import type { Guild } from '../../lib/api';
+import ContentCard from '../../components/common/ContentCard/ContentCard';
+import Feedback from '../../components/common/Feedback/Feedback';
+import LoadState from '../../components/common/LoadState/LoadState';
+import PoolEntryForm from './PoolEntryForm';
+import PoolEntryRow from './PoolEntryRow';
+import { usePromptPool } from './usePromptPool';
+import './PromptPool.css';
+
+export default function PromptPool({ guild }: { guild: Guild }) {
+  const model = usePromptPool(guild.id);
+  return (
+    <ContentCard>
+      <h2>Custom prompt pools</h2>
+      <p>
+        Entries are used as written and are not translated; add English or
+        French text for your community.
+      </p>
+      <p>
+        Applies to writing tags, twists, unfiltered ideas, and OC sheet
+        personality traits, including community and scheduled prompts. Filtered
+        ideas use built-ins. Empty or undersized pools fall back to built-ins.
+      </p>
+      <Feedback error={model.error} />
+      {model.loading ? (
+        <LoadState label="Loading prompt pool…" onRetry={model.refresh} />
+      ) : !model.loaded ? (
+        <button onClick={model.refresh}>Retry</button>
+      ) : (
+        <>
+          <label htmlFor="pool-mode">Generator pool</label>
+          <select
+            id="pool-mode"
+            disabled={model.busy}
+            value={model.mode}
+            onChange={(event) =>
+              void model.saveMode(
+                event.target.value === 'custom_only'
+                  ? 'custom_only'
+                  : 'builtin_custom',
+              )
+            }
+          >
+            <option value="builtin_custom">Built-in + custom</option>
+            <option value="custom_only">Custom only (with fallback)</option>
+          </select>
+          <h3>Add an entry</h3>
+          <PoolEntryForm
+            busy={model.busy}
+            onSave={(entry) => model.save(entry)}
+          />
+          <h3>Entries</h3>
+          {model.entries.length ? (
+            <ul className="pool-entries">
+              {model.entries.map((entry) => (
+                <PoolEntryRow
+                  key={entry.id}
+                  entry={entry}
+                  busy={model.busy}
+                  onSave={(draft) => model.save(draft, entry.id)}
+                  onDelete={() => void model.remove(entry)}
+                />
+              ))}
+            </ul>
+          ) : (
+            <p>No custom entries yet.</p>
+          )}
+        </>
+      )}
+    </ContentCard>
+  );
+}

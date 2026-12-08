@@ -5,7 +5,7 @@ import {
   SlashCommandBuilder,
 } from "discord.js";
 import { Command } from "../../../../interfaces/Command";
-import { generatePrompt } from "../../../../generators/writing";
+import { generateGuildPrompt } from "../../../../generators/promptPools";
 import {
   CommunitySetupError,
   writingChannel,
@@ -57,7 +57,7 @@ export const groupPrompt: Command = {
         );
         return;
       }
-      const embed = generatePrompt({}, locale)
+      const embed = (await generateGuildPrompt(interaction.guildId, {}, locale))
         .setTitle(translate(locale, "communityTitle"))
         .setFooter({
           text: translate(locale, "communityFooter"),

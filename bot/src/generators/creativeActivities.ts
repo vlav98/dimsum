@@ -26,8 +26,11 @@ export function generateInterview(
     );
 }
 
-export function generateBlindBrief(locale: SupportedLocale) {
-  return generatePrompt({}, locale)
+export function generateBlindBrief(
+  locale: SupportedLocale,
+  prompt?: EmbedBuilder,
+) {
+  return (prompt ?? generatePrompt({}, locale))
     .setTitle(translate(locale, "blindBriefTitle"))
     .setFooter({ text: translate(locale, "blindBriefPublicFooter") });
 }

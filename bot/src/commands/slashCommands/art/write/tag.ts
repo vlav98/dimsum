@@ -2,7 +2,7 @@ import { EmbedBuilder, SlashCommandBuilder } from "discord.js";
 import { generatedCommand } from "../../../generatedCommand";
 import { keywords } from "../../../../data/generators/writing";
 import { frenchKeywords } from "../../../../data/generators/fr/writing";
-import { sample } from "../../../../generators/writing";
+import { choosePoolValues } from "../../../../generators/promptPools";
 import { resolveLocale } from "../../../../i18n";
 import { translate } from "../../../../i18n/messages";
 
@@ -18,17 +18,15 @@ export const tag = generatedCommand(
         .setMaxValue(5),
     ),
   "tag",
-  (interaction) =>
-    new EmbedBuilder()
+  async (interaction) => {
+    const values = await choosePoolValues(
+      interaction.guildId,
+      "tag",
+      resolveLocale(interaction.locale) === "fr" ? frenchKeywords : keywords,
+      interaction.options.getInteger("count") ?? 3,
+    );
+    return new EmbedBuilder()
       .setTitle(translate(resolveLocale(interaction.locale), "tagTitle"))
-      .setDescription(
-        sample(
-          resolveLocale(interaction.locale) === "fr"
-            ? frenchKeywords
-            : keywords,
-          interaction.options.getInteger("count") ?? 3,
-        )
-          .map((value) => `• ${value}`)
-          .join("\n"),
-      ),
+      .setDescription(values.map((value) => `• ${value}`).join("\n"));
+  },
 );

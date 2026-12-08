@@ -49,7 +49,18 @@ import {
   getDailyPostSettings,
   listArtChallengeHistory,
   setDailyPostSettings,
+  updateSavedOCNotes,
 } from "../storage";
+import {
+  createCustomPrompt,
+  deleteCustomPrompt,
+  getPromptPoolMode,
+  listCustomPrompts,
+  promptPoolKinds,
+  setPromptPoolMode,
+  updateCustomPrompt,
+  type CustomPrompt,
+} from "../storage/promptPools";
 
 interface DashboardUser {
   id: string;
@@ -332,6 +343,34 @@ function parseMappings(value: unknown): ReactionRoleMapping[] | null {
     mappings.push({ emoji: entry.emoji, roleId: entry.roleId });
   }
   return mappings;
+}
+
+function parseCustomPrompt(value: unknown): Omit<CustomPrompt, "id"> | null {
+  if (!value || typeof value !== "object") return null;
+  const entry = value as Record<string, unknown>;
+  const kind = promptPoolKinds.find((candidate) => candidate === entry.kind);
+  if (
+    !kind ||
+    typeof entry.content !== "string" ||
+    typeof entry.enabled !== "boolean"
+  )
+    return null;
+  const content = entry.content.trim();
+  const short = kind === "tag" || kind === "personality";
+  const hasControl = [...content].some((character) => {
+    const code = character.charCodeAt(0);
+    return (
+      (code < 32 && code !== 9 && code !== 10 && code !== 13) || code === 127
+    );
+  });
+  if (
+    !content ||
+    content.length > (short ? 100 : 1000) ||
+    hasControl ||
+    (short && /[\r\n]/u.test(content))
+  )
+    return null;
+  return { kind, content, enabled: entry.enabled };
 }
 
 function getRouteParam(req: Request, name: string): string {
@@ -667,6 +706,171 @@ export async function startDashboardServer(
       next(error);
     }
   });
+
+  app.get(
+    "/api/guilds/:guildId/prompt-pool",
+    requireLogin,
+    async (req, res, next) => {
+      try {
+        const guildId = getRouteParam(req, "guildId");
+        if (!(await userCanManageGuild(req, res, guildId))) return;
+        if (!client.guilds.cache.has(guildId)) {
+          res.status(404).json({ error: "DimSum is not in this server." });
+          return;
+        }
+        const [mode, entries] = await Promise.all([
+          getPromptPoolMode(guildId),
+          listCustomPrompts(guildId),
+        ]);
+        res.json({ mode, entries });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  app.put(
+    "/api/guilds/:guildId/prompt-pool/mode",
+    requireLogin,
+    async (req, res, next) => {
+      try {
+        const guildId = getRouteParam(req, "guildId");
+        if (!(await userCanManageGuild(req, res, guildId))) return;
+        if (!client.guilds.cache.has(guildId)) {
+          res.status(404).json({ error: "DimSum is not in this server." });
+          return;
+        }
+        const mode: unknown = req.body?.mode;
+        if (mode !== "builtin_custom" && mode !== "custom_only") {
+          res.status(400).json({ error: "Choose a valid prompt pool mode." });
+          return;
+        }
+        await setPromptPoolMode(guildId, mode);
+        res.json({ mode });
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  app.post(
+    "/api/guilds/:guildId/prompt-pool/entries",
+    requireLogin,
+    async (req, res, next) => {
+      try {
+        const guildId = getRouteParam(req, "guildId");
+        if (!(await userCanManageGuild(req, res, guildId))) return;
+        if (!client.guilds.cache.has(guildId)) {
+          res.status(404).json({ error: "DimSum is not in this server." });
+          return;
+        }
+        const entry = parseCustomPrompt(req.body);
+        if (!entry) {
+          res
+            .status(400)
+            .json({
+              error:
+                "Choose a valid category and enter text within the length limit.",
+            });
+          return;
+        }
+        res.status(201).json(await createCustomPrompt(guildId, entry));
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  app.put(
+    "/api/guilds/:guildId/prompt-pool/entries/:entryId",
+    requireLogin,
+    async (req, res, next) => {
+      try {
+        const guildId = getRouteParam(req, "guildId");
+        if (!(await userCanManageGuild(req, res, guildId))) return;
+        if (!client.guilds.cache.has(guildId)) {
+          res.status(404).json({ error: "DimSum is not in this server." });
+          return;
+        }
+        const entry = parseCustomPrompt(req.body);
+        if (!entry) {
+          res
+            .status(400)
+            .json({
+              error:
+                "Choose a valid category and enter text within the length limit.",
+            });
+          return;
+        }
+        const updated = await updateCustomPrompt(
+          guildId,
+          getRouteParam(req, "entryId"),
+          entry,
+        );
+        if (!updated) {
+          res.status(404).json({ error: "Prompt entry not found." });
+          return;
+        }
+        res.json(updated);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  app.delete(
+    "/api/guilds/:guildId/prompt-pool/entries/:entryId",
+    requireLogin,
+    async (req, res, next) => {
+      try {
+        const guildId = getRouteParam(req, "guildId");
+        if (!(await userCanManageGuild(req, res, guildId))) return;
+        if (!client.guilds.cache.has(guildId)) {
+          res.status(404).json({ error: "DimSum is not in this server." });
+          return;
+        }
+        if (
+          !(await deleteCustomPrompt(guildId, getRouteParam(req, "entryId")))
+        ) {
+          res.status(404).json({ error: "Prompt entry not found." });
+          return;
+        }
+        res.status(204).end();
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
+
+  app.put(
+    "/api/me/characters/:promptId/notes",
+    requireLogin,
+    async (req, res, next) => {
+      try {
+        const notes: unknown = req.body?.notes;
+        if (typeof notes !== "string" || notes.length > 4000) {
+          res
+            .status(400)
+            .json({ error: "Notes must be at most 4000 characters." });
+          return;
+        }
+        const prompt = await updateSavedOCNotes(
+          req.session.user!.id,
+          getRouteParam(req, "promptId"),
+          notes,
+        );
+        if (!prompt) {
+          res
+            .status(404)
+            .json({ error: "Character not found in your library." });
+          return;
+        }
+        res.json(prompt);
+      } catch (error) {
+        next(error);
+      }
+    },
+  );
 
   app.delete(
     "/api/me/saved-prompts/:promptId",

@@ -124,13 +124,14 @@ to a generator's data lists.
 ### Roll back the language migration
 
 Collaborative stories add schema version 3; per-participant blind-brief secrets
-add version 4. The language rollback script below only accepts schema versions
+add version 4; custom prompt pools add version 5. The language rollback script below only accepts schema versions
 1 and 2, and safely refuses later versions. Before returning to an older
 application, stop all bot instances and back up the database, then explicitly
 roll back newer tables and migration entries in reverse order:
+`guild_custom_prompts` and `guild_prompt_pool_settings` (version 5),
 `blind_brief_constraints` (version 4), then `chain_stories` (version 3) if needed.
-This removes private assignments and managed queues, not Discord thread
-messages; restore the backup to recover that state.
+This removes custom pools, private assignments and managed queues, not Discord
+thread messages; restore the backup to recover that state.
 
 An older bot version does not recognize database schema version 2. To return to
 that version, first stop **all** newer bot instances and back up the database.
@@ -270,7 +271,8 @@ The dashboard's sidebar separates **Overview** (bot status and commands) from
 **My servers**, which lists only servers where you have Manage Server or
 Administrator permission. The entire server card opens its settings when
 DimSum is present; cards without the bot are disabled. Each shared server has
-separate **Bot settings**, **Commands**, and saved-prompts pages.
+separate **Bot settings**, **Commands**, **Custom prompt pools**, and
+saved-prompts pages.
 **Bot settings** controls the server prefix and the bot's server nickname
 (requires Change Nickname permission). **Commands** has a tab per command theme.
 The catalog and option descriptions come from the bot's command definitions;
@@ -293,6 +295,18 @@ the roles being offered. Editing also needs Read Message History.
 The `/admin reactionroles create` slash command provides the same
 message-creation feature inside Discord. The bot adds a role when a member
 reacts and removes it when they remove their reaction.
+
+Managers can use **Custom prompt pools** to add, edit, enable, disable, and
+delete writing tags, plot twists, story ideas, and OC personality traits.
+Choose **Built-in + custom** or **Custom only** for the server. An empty
+custom pool falls back to built-ins; if a tag or trait request needs more
+distinct entries than the custom pool contains, built-ins fill the remainder.
+Filtered `/art write idea` requests always use built-ins because custom ideas
+have no filter metadata. Unfiltered community, blind-brief, chain-story, and
+scheduled story prompts also use the pool. Personality entries apply to styled
+OC sheets, generated adoption offers, and OC art vibes; the basic random OC
+does not have a personality field. Entries are used as written in every language
+and are not translated. DMs always use built-ins.
 
 Generated prompts include a **Save prompt** button. Users can view their own
 saved prompts in the dashboard; managers can also view prompts saved from the

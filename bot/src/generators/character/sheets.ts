@@ -84,6 +84,7 @@ export function generateOC(
   styleValue?: string | null,
   sectionValue?: string | null,
   options: CharacterOptions = {},
+  personalityChoices: readonly string[] = personalities,
 ) {
   const style = choose(nameStyles, styleValue);
   const section = sectionValue ? choose(ocSections, sectionValue) : "full";
@@ -99,7 +100,7 @@ export function generateOC(
     {
       properties: ["personality"],
       name: "Personality",
-      value: sample(personalities, 2).join(", "),
+      value: sample(personalityChoices, 2).join(", "),
       section: "personality",
     },
     {

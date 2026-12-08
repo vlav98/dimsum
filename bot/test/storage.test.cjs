@@ -429,8 +429,10 @@ test("upgrades version 1 databases and preserves existing settings", async () =>
     await database().query("DROP TABLE guild_languages");
     await database().query("DROP TABLE chain_stories");
     await database().query("DROP TABLE blind_brief_constraints");
+    await database().query("DROP TABLE guild_custom_prompts");
+    await database().query("DROP TABLE guild_prompt_pool_settings");
     await database().query(
-      "DELETE FROM schema_migrations WHERE version IN (2, 3, 4)",
+      "DELETE FROM schema_migrations WHERE version IN (2, 3, 4, 5)",
     );
     await closeDatabase();
     await initializeDatabase();
@@ -460,8 +462,10 @@ test("language migration can be rolled back and reapplied without losing data", 
     );
     await database().query("DROP TABLE chain_stories");
     await database().query("DROP TABLE blind_brief_constraints");
+    await database().query("DROP TABLE guild_custom_prompts");
+    await database().query("DROP TABLE guild_prompt_pool_settings");
     await database().query(
-      "DELETE FROM schema_migrations WHERE version IN (3, 4)",
+      "DELETE FROM schema_migrations WHERE version IN (3, 4, 5)",
     );
     await rollbackLanguageMigration();
     assert.deepEqual(
