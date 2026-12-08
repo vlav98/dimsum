@@ -1,7 +1,7 @@
 import Heading from '../../components/common/Heading/Heading';
 import type { DashboardData, User } from '../../types/dashboard';
 import ContentCard from '../../components/common/ContentCard/ContentCard';
-import Button from '../../components/common/Button/Button';
+import PageHeading from '../../components/common/PageHeading/PageHeading';
 import CommandSections from '../../features/commands/components/CommandSections/CommandSections';
 import './Overview.css';
 
@@ -30,13 +30,11 @@ export default function Overview({
   ];
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">OVERVIEW</p>
-          <Heading level={1}>Welcome back, {user.displayName}</Heading>
-        </div>
-        <Button onClick={onRefresh}>Refresh</Button>
-      </div>
+      <PageHeading
+        eyebrow="OVERVIEW"
+        title={`Welcome back, ${user.displayName}`}
+        onRefresh={onRefresh}
+      />
       <section className="overview-banner">
         <div>
           <p className="eyebrow">YOUR COMMUNITY, SIMPLIFIED</p>

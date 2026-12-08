@@ -5,6 +5,15 @@
   border-radius: 9px;
   background: var(--surface);
 }
+.feature-card {
+  display: grid;
+  min-width: 0;
+  align-content: start;
+  gap: 18px;
+}
+.feature-card h2 {
+  font-size: 20px;
+}
 
 @media (max-width: 420px) {
   .content-card {

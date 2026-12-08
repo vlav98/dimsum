@@ -1,6 +1,5 @@
-import Heading from '../../components/common/Heading/Heading';
 import type { Guild } from '../../lib/api';
-import Button from '../../components/common/Button/Button';
+import PageHeading from '../../components/common/PageHeading/PageHeading';
 import ServerList from './components/ServerList/ServerList';
 
 export default function Servers({
@@ -12,17 +11,17 @@ export default function Servers({
 }) {
   return (
     <>
-      <div className="page-heading">
-        <div>
-          <p className="eyebrow">SERVER MANAGEMENT</p>
-          <Heading level={1}>My servers</Heading>
-          <p className="intro">
+      <PageHeading
+        eyebrow="SERVER MANAGEMENT"
+        title="My servers"
+        description={
+          <>
             Choose a server where you have Administrator or Manage Server
             permission.
-          </p>
-        </div>
-        <Button onClick={onRefresh}>Refresh</Button>
-      </div>
+          </>
+        }
+        onRefresh={onRefresh}
+      />
       <ServerList guilds={guilds} />
     </>
   );

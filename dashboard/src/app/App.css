@@ -41,12 +41,6 @@
   color: var(--text);
   font-size: 12px;
 }
-.feature-card {
-  min-width: 0;
-}
-.feature-card h2 {
-  font-size: 20px;
-}
 .configured-list,
 .saved-prompt-list {
   display: grid;

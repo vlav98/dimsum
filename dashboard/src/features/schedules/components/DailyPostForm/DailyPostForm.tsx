@@ -19,7 +19,7 @@ export default function DailyPostForm({
 }) {
   return (
     <form onSubmit={(event) => void onSubmit(event)}>
-      <fieldset className="reaction-form" disabled={busy}>
+      <fieldset className="field-stack" disabled={busy}>
         <label>
           <input
             type="checkbox"

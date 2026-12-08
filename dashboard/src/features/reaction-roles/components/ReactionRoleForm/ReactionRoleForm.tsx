@@ -14,7 +14,7 @@ export default function ReactionRoleForm({
 }) {
   return (
     <form onSubmit={(event) => void editor.saveMessage(event)}>
-      <fieldset className="reaction-form" disabled={editor.busy}>
+      <fieldset className="field-stack" disabled={editor.busy}>
         <ReactionChannelFields channels={details.channels} editor={editor} />
         <label className="field-label" htmlFor="reaction-content">
           Message

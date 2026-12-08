@@ -22,7 +22,7 @@ export default function BotSettings({ guild }: { guild: Guild }) {
           onRetry={model.refresh}
         />
       ) : (
-        <fieldset className="reaction-form" disabled={model.busy}>
+        <fieldset className="field-stack" disabled={model.busy}>
           <SettingForm
             id="bot-nickname"
             label="Bot nickname"
