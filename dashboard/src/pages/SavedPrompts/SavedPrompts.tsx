@@ -5,8 +5,8 @@ import Feedback from '../../components/common/Feedback/Feedback';
 import TabList from '../../components/common/TabList/TabList';
 import Select from '../../components/common/Select/Select';
 import Button from '../../components/common/Button/Button';
-import SavedPromptList from '../../components/prompts/SavedPromptList/SavedPromptList';
-import { useSavedPrompts } from './hooks/useSavedPrompts';
+import SavedPromptList from '../../features/saved-prompts/components/SavedPromptList/SavedPromptList';
+import { useSavedPrompts } from '../../features/saved-prompts/hooks/useSavedPrompts';
 
 export default function SavedPrompts({ guild }: { guild?: Guild }) {
   const model = useSavedPrompts(guild);

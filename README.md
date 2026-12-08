@@ -151,10 +151,11 @@ while PostgreSQL is running.
 ## Source organization
 
 The `bot/` and `dashboard/` workspaces keep their own source and tests.
-Dashboard routes live in `dashboard/src/pages/<PageName>/`; page-only
-components belong in that page's `components/<ComponentName>/` folder.
-Reusable UI belongs in `dashboard/src/components/common/<ComponentName>/`,
-with component styles and tests beside it. The app shell lives in `src/app/`.
+Dashboard routes live in `dashboard/src/pages/<PageName>/`; domain-specific
+components and hooks live under `dashboard/src/features/<feature>/`.
+Domain-neutral UI reused across features belongs in
+`dashboard/src/components/common/<ComponentName>/`, with component styles and
+tests beside it. The app shell lives in `dashboard/src/app/`.
 
 The bot's slash handlers follow their root/group/subcommand hierarchy under
 `bot/src/commands/slashCommands/` (for example `art/lore/faction.ts`).

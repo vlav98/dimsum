@@ -3,10 +3,10 @@ import type { Guild } from '../../lib/api';
 import ContentCard from '../../components/common/ContentCard/ContentCard';
 import Feedback from '../../components/common/Feedback/Feedback';
 import LoadState from '../../components/common/LoadState/LoadState';
-import SettingForm from '../../components/common/SettingForm/SettingForm';
+import SettingForm from '../../features/bot-settings/components/SettingForm/SettingForm';
 import Select from '../../components/common/Select/Select';
 import Button from '../../components/common/Button/Button';
-import { useBotSettings } from './hooks/useBotSettings';
+import { useBotSettings } from '../../features/bot-settings/hooks/useBotSettings';
 
 export default function BotSettings({ guild }: { guild: Guild }) {
   const model = useBotSettings(guild.id);

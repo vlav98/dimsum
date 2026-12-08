@@ -79,16 +79,26 @@ src/
     hooks/                      Authentication/data loading and hash routing
     tests/                      Integration tests grouped by feature
   components/common/
-    ChannelCombobox/            Shared searchable channel selector
+    Button/, Heading/, Select/, TextInput/, TabList/
+    ChannelCombobox/, ContentCard/, Feedback/, LoadState/
+  features/
+    bot-settings/               Setting form and settings hook
+    characters/                 OC cards and personal library hook
+    commands/                   Command catalog, sections, and settings
+    community-writing/          Writing-channel settings
+    drawing-challenges/         Active/history views, controls, and pagination
+    prompt-pools/               Custom pool forms and entries
+    reaction-roles/             Role mappings, emoji picker, and editor
+    saved-prompts/              Saved prompt list and library hook
+    schedules/                  Daily post form and settings
   lib/                          API client
   pages/
     BotSettings/
+    Characters/
     Commands/
-      components/
-        DailyPostSettings/
-        EmojiInput/
     Login/
     Overview/
+    PromptPool/
     SavedPrompts/
     Servers/
       components/ServerList/
@@ -97,13 +107,14 @@ src/
   types/                        Shared dashboard types
 ```
 
-Give each component its own named folder. Place reusable components under
-`components/common/<ComponentName>/` and page-specific ones under
-`pages/<PageName>/components/<ComponentName>/`. Keep component-specific styles
-and unit tests alongside the component; app-wide styles stay in `app/App.css`.
-Keep stateful page logic in that page's `hooks/` folder and reusable UI in
-`components/common/`. Shared components include feedback, loading/retry states,
-tabs, setting forms, command lists, and the channel combobox.
+Keep domain-neutral components reused across features in
+`components/common/<ComponentName>/`. Place command- or data-specific UI,
+hooks, and types under `features/<feature>/`, even when multiple pages use
+them; page-only composition stays in `pages/`. Keep component-specific styles
+and unit tests alongside their components, and app-wide styles in `app/App.css`
+or `styles/`. Shared UI includes feedback, loading/retry states, tabs, and the
+channel combobox. Command lists, setting forms, and saved prompt lists belong
+to their respective features.
 
 Dashboard palette and semantic color tokens live in `src/styles/theme.css`.
 The light theme uses peach and mint surfaces, pink and teal primary accents,

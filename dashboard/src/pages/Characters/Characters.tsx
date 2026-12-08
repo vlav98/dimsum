@@ -3,8 +3,8 @@ import ContentCard from '../../components/common/ContentCard/ContentCard';
 import Button from '../../components/common/Button/Button';
 import Feedback from '../../components/common/Feedback/Feedback';
 import LoadState from '../../components/common/LoadState/LoadState';
-import CharacterCard from './CharacterCard';
-import { useCharacters } from './useCharacters';
+import CharacterCard from '../../features/characters/components/CharacterCard';
+import { useCharacters } from '../../features/characters/hooks/useCharacters';
 import './Characters.css';
 
 export default function Characters() {

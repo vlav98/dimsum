@@ -2,7 +2,7 @@ import Heading from '../../components/common/Heading/Heading';
 import type { DashboardData, User } from '../../types/dashboard';
 import ContentCard from '../../components/common/ContentCard/ContentCard';
 import Button from '../../components/common/Button/Button';
-import CommandSections from '../../components/common/CommandSections/CommandSections';
+import CommandSections from '../../features/commands/components/CommandSections/CommandSections';
 import './Overview.css';
 
 function formatUptime(uptimeMs: number | null) {

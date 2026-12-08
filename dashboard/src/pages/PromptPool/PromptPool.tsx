@@ -5,9 +5,9 @@ import Feedback from '../../components/common/Feedback/Feedback';
 import LoadState from '../../components/common/LoadState/LoadState';
 import Select from '../../components/common/Select/Select';
 import Button from '../../components/common/Button/Button';
-import PoolEntryForm from './PoolEntryForm';
-import PoolEntryRow from './PoolEntryRow';
-import { usePromptPool } from './usePromptPool';
+import PoolEntryForm from '../../features/prompt-pools/components/PoolEntryForm';
+import PoolEntryRow from '../../features/prompt-pools/components/PoolEntryRow';
+import { usePromptPool } from '../../features/prompt-pools/hooks/usePromptPool';
 import './PromptPool.css';
 
 export default function PromptPool({ guild }: { guild: Guild }) {

@@ -1,0 +1,13 @@
+.art-challenge-list {
+  display: grid;
+  gap: 16px;
+  padding-left: 20px;
+}
+.art-challenge-list p {
+  margin: 6px 0;
+}
+.art-challenge-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

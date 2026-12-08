@@ -4,15 +4,15 @@ import type { DashboardData } from '../../types/dashboard';
 import ContentCard from '../../components/common/ContentCard/ContentCard';
 import Feedback from '../../components/common/Feedback/Feedback';
 import LoadState from '../../components/common/LoadState/LoadState';
-import CommandThemeTabs from './components/CommandThemeTabs/CommandThemeTabs';
-import CommandCatalog from './components/CommandCatalog/CommandCatalog';
-import DailyPostSettings from './components/DailyPostSettings/DailyPostSettings';
-import ArtChallenges from './components/ArtChallenges/ArtChallenges';
-import ReactionRoles from './components/ReactionRoles/ReactionRoles';
-import WritingChannelSettings from './components/WritingChannelSettings/WritingChannelSettings';
-import { useCommandSettings } from './hooks/useCommandSettings';
-import { useReactionRoleEditor } from './hooks/useReactionRoleEditor';
-import { useWritingChannel } from './hooks/useWritingChannel';
+import CommandThemeTabs from '../../features/commands/components/CommandThemeTabs/CommandThemeTabs';
+import CommandCatalog from '../../features/commands/components/CommandCatalog/CommandCatalog';
+import DailyPostSettings from '../../features/schedules/components/DailyPostSettings/DailyPostSettings';
+import ArtChallenges from '../../features/drawing-challenges/components/ArtChallenges/ArtChallenges';
+import ReactionRoles from '../../features/reaction-roles/components/ReactionRoles/ReactionRoles';
+import WritingChannelSettings from '../../features/community-writing/components/WritingChannelSettings/WritingChannelSettings';
+import { useCommandSettings } from '../../features/commands/hooks/useCommandSettings';
+import { useReactionRoleEditor } from '../../features/reaction-roles/hooks/useReactionRoleEditor';
+import { useWritingChannel } from '../../features/community-writing/hooks/useWritingChannel';
 import './Commands.css';
 
 export default function Commands({

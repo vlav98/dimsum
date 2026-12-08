@@ -7,7 +7,7 @@ import {
   mockDashboard,
 } from '../../test/dashboard/mockDashboard';
 import { setupDashboardTests } from '../../test/dashboard/setup';
-import type { PoolEntry } from '../../pages/PromptPool/types';
+import type { PoolEntry } from '../../features/prompt-pools/types';
 
 setupDashboardTests();
 
