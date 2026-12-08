@@ -5,7 +5,7 @@ import reactHooks from 'eslint-plugin-react-hooks';
 import globals from 'globals';
 
 export default [
-  { ignores: ['dist/**', "src/app/tests/**"] },
+  { ignores: ['dist/**', 'src/app/tests/**'] },
   {
     files: ['src/**/*.{ts,tsx}', 'vite.config.ts'],
     languageOptions: {
