@@ -13,7 +13,9 @@ test('renders the page title and optional description and refreshes on click', a
       onRefresh={onRefresh}
     />,
   );
-  expect(screen.getByRole('heading', { level: 1, name: 'My servers' })).toBeVisible();
+  expect(
+    screen.getByRole('heading', { level: 1, name: 'My servers' }),
+  ).toBeVisible();
   expect(screen.getByText('Choose a server.')).toBeVisible();
   await userEvent.click(screen.getByRole('button', { name: 'Refresh' }));
   expect(onRefresh).toHaveBeenCalledOnce();
